@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String?
+  role          String    @default("user") // user, admin
+  university    String?
+  major         String?
+  phone         String?
+  avatar        String?
+  bio           String?
+  isOnboarded   Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  orders         Order[]
+  consultations  Consultation[]
+  aiGenerations  AiGeneration[]
+  reviews        Review[]
+}
+
+model Template {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  category      String    // Skripsi, Tesis, Disertasi
+  major         String    // Jurusan
+  specialization String?  // Keminatan
+  university    String?   // Format universitas
+  format        String    @default("DOCX")
+  coverImage    String?
+  price         Float     @default(0)
+  fileUrl       String?
+  samplePages   Int       @default(50)
+  isActive      Boolean   @default(true)
+  downloads     Int       @default(0)
+  rating        Float     @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  orders        Order[]
+  reviews       Review[]
+}
+
+model Order {
+  id            String    @id @default(cuid())
+  userId        String
+  templateId    String?
+  amount        Float
+  status        String    @default("pending") // pending, paid, completed, cancelled
+  paymentMethod String?
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id])
+  template      Template? @relation(fields: [templateId], references: [id])
+}
+
+model Consultation {
+  id            String    @id @default(cuid())
+  userId        String
+  topic         String
+  type          String    // Proposal, Bab 1-5, Olah Data, Proofreading, Sidang
+  description   String?
+  status        String    @default("requested") // requested, scheduled, in_progress, completed, cancelled
+  scheduledAt   DateTime?
+  completedAt   DateTime?
+  notes         String?
+  price         Float     @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id])
+}
+
+model AiGeneration {
+  id            String    @id @default(cuid())
+  userId        String
+  major         String
+  specialization String
+  prompt        String?
+  result        String?   // JSON string of generated titles
+  createdAt     DateTime  @default(now())
+
+  user          User      @relation(fields: [userId], references: [id])
+}
+
+model Review {
+  id            String    @id @default(cuid())
+  userId        String
+  templateId    String?
+  rating        Int       // 1-5
+  comment       String?
+  isApproved    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  user          User      @relation(fields: [userId], references: [id])
+  template      Template? @relation(fields: [templateId], references: [id])
+}
+
+model PricingPackage {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  price         Float
+  features      String    // JSON string of features list
+  isPopular     Boolean   @default(false)
+  sortOrder     Int       @default(0)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model SiteConfig {
+  id            String    @id @default(cuid())
+  key           String    @unique
+  value         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
