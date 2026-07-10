@@ -111,7 +111,7 @@ export function Header() {
               </div>
             ) : (
               <Button
-                onClick={() => handleNav('login')}
+                onClick={() => handleNav('register')}
                 className="hidden sm:flex bg-gold hover:bg-gold-dark text-white text-sm font-semibold shadow-md"
                 size="sm"
               >

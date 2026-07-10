@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { Loader2 } from 'lucide-react';
+import { Loader2, User, Mail, Phone, Building2, GraduationCap, Save } from 'lucide-react';
 import { useAppStore } from '@/store/app-store';
 import { useToast } from '@/hooks/use-toast';
 import { UNIVERSITIES, MAJORS_DATA } from '@/data/mock-data';
@@ -46,54 +46,88 @@ export function UserPengaturan() {
         <p className="text-sm text-muted-foreground mt-1">Kelola informasi profil Anda</p>
       </div>
 
-      <Card>
+      {/* Profile card */}
+      <Card className="dash-card overflow-hidden">
+        <div className="h-1.5 bg-gradient-to-r from-teal via-teal-light to-gold" />
+        <CardHeader className="pb-4">
+          <div className="flex items-center gap-4">
+            <div className="avatar-gradient-ring">
+              <div className="w-14 h-14 rounded-full bg-cream flex items-center justify-center text-xl font-bold text-teal-dark">
+                {user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2) || 'U'}
+              </div>
+            </div>
+            <div>
+              <CardTitle className="text-base">{user?.name}</CardTitle>
+              <p className="text-sm text-muted-foreground mt-0.5">{user?.email}</p>
+            </div>
+          </div>
+        </CardHeader>
+      </Card>
+
+      <Card className="dash-card">
         <CardHeader>
-          <CardTitle className="text-base">Informasi Pribadi</CardTitle>
+          <CardTitle className="text-base flex items-center gap-2">
+            <User className="w-4 h-4 text-teal" />
+            Informasi Pribadi
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSave} className="space-y-4">
+          <form onSubmit={handleSave} className="space-y-5">
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="set-name">Nama Lengkap</Label>
-                <Input
-                  id="set-name"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="bg-cream/50"
-                />
+                <Label htmlFor="set-name" className="text-sm font-medium">Nama Lengkap</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
+                  <Input
+                    id="set-name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    className="input-premium bg-cream/30 pl-10"
+                  />
+                </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="set-email">Email</Label>
-                <Input
-                  id="set-email"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="bg-cream/50"
-                />
+                <Label htmlFor="set-email" className="text-sm font-medium">Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
+                  <Input
+                    id="set-email"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className="input-premium bg-cream/30 pl-10"
+                  />
+                </div>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="set-phone">Nomor WhatsApp</Label>
-              <Input
-                id="set-phone"
-                type="tel"
-                placeholder="08xxxxxxxxxx"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="bg-cream/50"
-              />
+              <Label htmlFor="set-phone" className="text-sm font-medium">Nomor WhatsApp</Label>
+              <div className="relative">
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
+                <Input
+                  id="set-phone"
+                  type="tel"
+                  placeholder="08xxxxxxxxxx"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  className="input-premium bg-cream/30 pl-10"
+                />
+              </div>
             </div>
+
+            <Separator />
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Universitas</Label>
+                <Label className="text-sm font-medium flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-muted-foreground" /> Universitas
+                </Label>
                 <Select
                   value={form.university}
                   onValueChange={(v) => setForm({ ...form, university: v })}
                 >
-                  <SelectTrigger className="bg-cream/50">
+                  <SelectTrigger className="input-premium bg-cream/30">
                     <SelectValue placeholder="Pilih universitas" />
                   </SelectTrigger>
                   <SelectContent>
@@ -104,12 +138,14 @@ export function UserPengaturan() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Program Studi</Label>
+                <Label className="text-sm font-medium flex items-center gap-1.5">
+                  <GraduationCap className="w-3.5 h-3.5 text-muted-foreground" /> Program Studi
+                </Label>
                 <Select
                   value={form.major}
                   onValueChange={(v) => setForm({ ...form, major: v })}
                 >
-                  <SelectTrigger className="bg-cream/50">
+                  <SelectTrigger className="input-premium bg-cream/30">
                     <SelectValue placeholder="Pilih program studi" />
                   </SelectTrigger>
                   <SelectContent>
@@ -125,13 +161,13 @@ export function UserPengaturan() {
 
             <Button
               type="submit"
-              className="bg-teal hover:bg-teal-dark text-white font-semibold"
+              className="bg-teal hover:bg-teal-dark text-white font-semibold shadow-md shadow-teal/20 hover:shadow-lg hover:shadow-teal/25 transition-all duration-200"
               disabled={loading}
             >
               {loading ? (
                 <><Loader2 className="mr-2 w-4 h-4 animate-spin" /> Menyimpan...</>
               ) : (
-                'Simpan Perubahan'
+                <><Save className="mr-2 w-4 h-4" /> Simpan Perubahan</>
               )}
             </Button>
           </form>

@@ -10,6 +10,8 @@ import { AISection } from '@/components/landing/AISection';
 import { Testimonials } from '@/components/landing/Testimonials';
 import { Pricing as PricingSection } from '@/components/landing/PricingSection';
 import { ScrollToTop } from '@/components/landing/ScrollToTop';
+import { FAQSection } from '@/components/landing/FAQSection';
+import { WhatsAppButton } from '@/components/landing/WhatsAppButton';
 import { OnboardingModal } from '@/components/landing/OnboardingModal';
 import { TemplatesView } from '@/components/templates/TemplatesView';
 import { ConsultationView } from '@/components/consultation/ConsultationView';
@@ -124,6 +126,7 @@ export default function Home() {
             <AISection />
             <Testimonials />
             <PricingSection />
+            <FAQSection />
             <CTASection />
           </>
         )}
@@ -143,6 +146,7 @@ export default function Home() {
 
       {!isAuth && !isDashboard && <Footer />}
 
+      <WhatsAppButton />
       <ScrollToTop />
       <OnboardingModal />
     </div>

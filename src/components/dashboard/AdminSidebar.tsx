@@ -42,65 +42,67 @@ export function AdminSidebar({ activeTab, onTabChange }: AdminSidebarProps) {
 
   return (
     <aside
-      className={`bg-white border-r border-border flex flex-col h-full transition-all duration-300 ${
+      className={`bg-gradient-to-b from-charcoal to-charcoal-light text-white flex flex-col h-full transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
         sidebarCollapsed ? 'w-16' : 'w-64'
       }`}
     >
       {/* Header */}
       <div className="p-4 flex items-center gap-3 min-h-[64px]">
-        <Image
-          src="/images/logo.png"
-          alt="Logo"
-          width={32}
-          height={32}
-          className="rounded shrink-0"
-        />
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal to-teal-light flex items-center justify-center shrink-0 shadow-lg shadow-teal/20">
+          <Image
+            src="/images/logo.png"
+            alt="Logo"
+            width={18}
+            height={18}
+            className="rounded-sm"
+          />
+        </div>
         {!sidebarCollapsed && (
           <div className="min-w-0">
-            <span className="font-serif font-bold text-sm text-charcoal block">Pena Elit</span>
-            <span className="text-[10px] font-semibold text-gold-dark flex items-center gap-1">
+            <span className="font-serif font-bold text-sm text-white/95 block">Pena Elit</span>
+            <span className="text-[10px] font-semibold text-gold-light flex items-center gap-1 uppercase tracking-widest">
               <Shield className="w-2.5 h-2.5" /> Admin Panel
             </span>
           </div>
         )}
       </div>
 
-      <Separator />
+      <Separator className="opacity-10 bg-white" />
 
       {/* User info */}
       <div className={`p-4 ${sidebarCollapsed ? 'px-2' : ''}`}>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-gold/10 text-gold-dark flex items-center justify-center text-xs font-bold shrink-0">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gold/30 to-gold/10 flex items-center justify-center text-xs font-bold text-gold-light shrink-0 ring-1 ring-white/10">
             A
           </div>
           {!sidebarCollapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-medium text-charcoal truncate">{user?.name || 'Admin'}</p>
-              <p className="text-xs text-gold-dark font-semibold">Administrator</p>
+              <p className="text-sm font-medium text-white/90 truncate">{user?.name || 'Admin'}</p>
+              <p className="text-[10px] text-gold-light font-semibold uppercase tracking-wider">Administrator</p>
             </div>
           )}
         </div>
       </div>
 
-      <Separator />
+      <Separator className="opacity-10 bg-white" />
 
       {/* Navigation */}
-      <nav className="flex-1 p-2 space-y-1">
+      <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto">
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
           const button = (
             <button
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
-              className={`w-full flex items-center gap-3 rounded-lg transition-colors ${
+              className={`admin-nav-item ${isActive ? 'active' : ''} w-full flex items-center gap-3 rounded-lg ${
                 sidebarCollapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'
               } ${
                 isActive
-                  ? 'bg-teal-50 text-teal font-medium'
-                  : 'text-charcoal-light hover:bg-cream hover:text-charcoal'
+                  ? 'text-white font-medium'
+                  : 'text-white/45 hover:bg-white/[0.06] hover:text-white/75'
               }`}
             >
-              <tab.icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-teal' : ''}`} />
+              <tab.icon className={`w-[18px] h-[18px] shrink-0 transition-colors duration-200 ${isActive ? 'text-teal-light' : ''}`} />
               {!sidebarCollapsed && <span className="text-sm">{tab.label}</span>}
             </button>
           );
@@ -118,24 +120,24 @@ export function AdminSidebar({ activeTab, onTabChange }: AdminSidebarProps) {
         })}
       </nav>
 
-      <Separator />
+      <Separator className="opacity-10 bg-white" />
 
       {/* Bottom actions */}
-      <div className="p-2 space-y-1">
+      <div className="p-2 space-y-0.5">
         <button
           onClick={handleLogout}
-          className={`w-full flex items-center gap-3 rounded-lg text-red-500 hover:bg-red-50 transition-colors ${
+          className={`w-full flex items-center gap-3 rounded-lg text-rose-400/70 hover:bg-rose-500/10 hover:text-rose-400 transition-all duration-200 ${
             sidebarCollapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'
           }`}
         >
-          <LogOut className="w-4 h-4 shrink-0" />
+          <LogOut className="w-[18px] h-[18px] shrink-0" />
           {!sidebarCollapsed && <span className="text-sm">Keluar</span>}
         </button>
 
         <Button
           variant="ghost"
           size="sm"
-          className="w-full text-muted-foreground"
+          className="w-full text-white/30 hover:text-white/50 hover:bg-white/[0.06] transition-colors duration-200"
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
         >
           {sidebarCollapsed ? (

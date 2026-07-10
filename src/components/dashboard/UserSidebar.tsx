@@ -41,60 +41,64 @@ export function UserSidebar({ activeTab, onTabChange }: UserSidebarProps) {
 
   return (
     <aside
-      className={`bg-white border-r border-border flex flex-col h-full transition-all duration-300 ${
+      className={`bg-white border-r border-border flex flex-col h-full transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
         sidebarCollapsed ? 'w-16' : 'w-64'
       }`}
     >
       {/* Header */}
       <div className="p-4 flex items-center gap-3 min-h-[64px]">
-        <Image
-          src="/images/logo.png"
-          alt="Logo"
-          width={32}
-          height={32}
-          className="rounded shrink-0"
-        />
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal to-teal-dark flex items-center justify-center shrink-0 shadow-md shadow-teal/20">
+          <Image
+            src="/images/logo.png"
+            alt="Logo"
+            width={20}
+            height={20}
+            className="rounded-sm"
+          />
+        </div>
         {!sidebarCollapsed && (
           <span className="font-serif font-bold text-sm text-charcoal truncate">Pena Elit</span>
         )}
       </div>
 
-      <Separator />
+      <Separator className="opacity-60" />
 
       {/* User info */}
       <div className={`p-4 ${sidebarCollapsed ? 'px-2' : ''}`}>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-teal-10 text-teal flex items-center justify-center text-xs font-bold shrink-0">
-            {user?.name?.[0] || 'U'}
+          <div className="avatar-gradient-ring shrink-0">
+            <div className="w-9 h-9 rounded-full bg-cream flex items-center justify-center text-xs font-bold text-teal-dark">
+              {user?.name?.[0] || 'U'}
+            </div>
           </div>
           {!sidebarCollapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-medium text-charcoal truncate">{user?.name}</p>
+              <p className="text-sm font-semibold text-charcoal truncate">{user?.name}</p>
               <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
             </div>
           )}
         </div>
       </div>
 
-      <Separator />
+      <Separator className="opacity-60" />
 
       {/* Navigation */}
-      <nav className="flex-1 p-2 space-y-1">
+      <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto">
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
           const button = (
             <button
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
-              className={`w-full flex items-center gap-3 rounded-lg transition-colors ${
+              className={`sidebar-nav-item ${isActive ? 'active' : ''} w-full flex items-center gap-3 rounded-lg ${
                 sidebarCollapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'
               } ${
                 isActive
-                  ? 'bg-teal-50 text-teal font-medium'
-                  : 'text-charcoal-light hover:bg-cream hover:text-charcoal'
+                  ? 'text-teal font-medium'
+                  : 'text-charcoal-light hover:bg-cream/80 hover:text-charcoal'
               }`}
             >
-              <tab.icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-teal' : ''}`} />
+              <tab.icon className={`w-[18px] h-[18px] shrink-0 transition-colors duration-200 ${isActive ? 'text-teal' : ''}`} />
               {!sidebarCollapsed && <span className="text-sm">{tab.label}</span>}
             </button>
           );
@@ -112,24 +116,24 @@ export function UserSidebar({ activeTab, onTabChange }: UserSidebarProps) {
         })}
       </nav>
 
-      <Separator />
+      <Separator className="opacity-60" />
 
       {/* Bottom actions */}
-      <div className="p-2 space-y-1">
+      <div className="p-2 space-y-0.5">
         <button
           onClick={handleLogout}
-          className={`w-full flex items-center gap-3 rounded-lg text-red-500 hover:bg-red-50 transition-colors ${
+          className={`w-full flex items-center gap-3 rounded-lg text-red-400 hover:bg-red-50 hover:text-red-500 transition-all duration-200 ${
             sidebarCollapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'
           }`}
         >
-          <LogOut className="w-4 h-4 shrink-0" />
+          <LogOut className="w-[18px] h-[18px] shrink-0" />
           {!sidebarCollapsed && <span className="text-sm">Keluar</span>}
         </button>
 
         <Button
           variant="ghost"
           size="sm"
-          className="w-full text-muted-foreground"
+          className="w-full text-muted-foreground hover:text-charcoal-light hover:bg-cream/80 transition-colors duration-200"
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
         >
           {sidebarCollapsed ? (
