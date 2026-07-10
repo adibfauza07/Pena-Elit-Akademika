@@ -1,15 +1,87 @@
 'use client';
 
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { PRICING_DATA } from '@/data/mock-data';
 import { useAppStore } from '@/store/app-store';
-import { motion } from 'framer-motion';
-import { Check, Crown, Zap, ArrowRight, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Check, Crown, Zap, ArrowRight, Sparkles, CheckCircle2, X, ChevronDown } from 'lucide-react';
+
+type CellValue = string;
+
+interface ComparisonRow {
+  feature: string;
+  basic: CellValue;
+  professional: CellValue;
+  premium: CellValue;
+  isCheck?: boolean;
+}
+
+interface ComparisonCategory {
+  category: string;
+  rows: ComparisonRow[];
+}
+
+const COMPARISON_DATA: ComparisonCategory[] = [
+  {
+    category: 'Templat Skripsi',
+    rows: [
+      { feature: 'Jumlah Templat', basic: '3', professional: '8', premium: 'Unlimited' },
+      { feature: 'Format Universitas Spesifik', basic: '✓', professional: '✓', premium: '✓', isCheck: true },
+      { feature: 'Revisi Format', basic: '1x', professional: '3x', premium: 'Unlimited' },
+    ],
+  },
+  {
+    category: 'Konsultasi',
+    rows: [
+      { feature: 'Sesi Konsultasi', basic: '0', professional: '2', premium: '5' },
+      { feature: 'Olah Data', basic: '✗', professional: 'SPSS Dasar', premium: 'SPSS + AMOS' },
+      { feature: 'Simulasi Sidang', basic: '✗', professional: '✗', premium: '✓', isCheck: true },
+    ],
+  },
+  {
+    category: 'Jurnal & Tugas',
+    rows: [
+      { feature: 'Bantuan Jurnal', basic: '✗', professional: 'Draft', premium: 'Full Support' },
+      { feature: 'Proofreading', basic: '✗', professional: '1x', premium: '3x' },
+      { feature: 'Tugas Kuliah', basic: '✗', professional: '2 Tugas', premium: '5 Tugas' },
+    ],
+  },
+  {
+    category: 'Fitur AI',
+    rows: [
+      { feature: 'Generator Judul AI', basic: '3 Judul', professional: '10 Judul', premium: 'Unlimited' },
+      { feature: 'Riwayat AI', basic: '✗', professional: '✓', premium: '✓', isCheck: true },
+    ],
+  },
+  {
+    category: 'Support',
+    rows: [
+      { feature: 'Response Time', basic: '48 jam', professional: '24 jam', premium: '12 jam' },
+      { feature: 'Garansi', basic: '7 hari', professional: '14 hari', premium: '30 hari' },
+      { feature: 'Priority Support', basic: '✗', professional: '✓', premium: '✓', isCheck: true },
+    ],
+  },
+];
+
+function CellContent({ value, isCheck }: { value: CellValue; isCheck?: boolean }) {
+  if (isCheck) {
+    if (value === '✓') {
+      return <CheckCircle2 className="w-5 h-5 text-teal mx-auto" />;
+    }
+    return <X className="w-5 h-5 text-muted-foreground/40 mx-auto" />;
+  }
+  if (value === '✗') {
+    return <X className="w-5 h-5 text-muted-foreground/40 mx-auto" />;
+  }
+  return <span className="text-sm text-charcoal-light font-medium">{value}</span>;
+}
 
 export function Pricing() {
   const { setView, user } = useAppStore();
+  const [showComparison, setShowComparison] = useState(false);
 
   const handleOrder = (pkg: typeof PRICING_DATA[0]) => {
     if (!user) {
@@ -121,7 +193,158 @@ export function Pricing() {
             </motion.div>
           ))}
         </div>
+
+        {/* Feature Comparison Table Toggle */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.3 }}
+          className="mt-14 flex justify-center"
+        >
+          <button
+            onClick={() => setShowComparison(!showComparison)}
+            className="group inline-flex items-center gap-2 px-6 py-3 rounded-full border border-border/60 bg-cream/50 hover:bg-cream text-charcoal hover:text-charcoal transition-all duration-300 hover:border-teal/30 hover:shadow-md"
+          >
+            <span className="text-sm font-medium">Lihat Detail Perbandingan</span>
+            <motion.span
+              animate={{ rotate: showComparison ? 180 : 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <ChevronDown className="w-4 h-4 text-muted-foreground group-hover:text-teal transition-colors" />
+            </motion.span>
+          </button>
+        </motion.div>
+
+        {/* Feature Comparison Table */}
+        <AnimatePresence>
+          {showComparison && (
+            <motion.div
+              initial={{ opacity: 0, height: 0, marginTop: 0 }}
+              animate={{ opacity: 1, height: 'auto', marginTop: 32 }}
+              exit={{ opacity: 0, height: 0, marginTop: 0 }}
+              transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="max-w-5xl mx-auto rounded-2xl border border-border/40 shadow-xl overflow-hidden bg-white">
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full">
+                    {/* Header */}
+                    <thead>
+                      <tr className="border-b border-border/40">
+                        <th className="text-left py-4 px-6 text-sm font-semibold text-charcoal w-[40%]">
+                          Fitur
+                        </th>
+                        <th className="text-center py-4 px-4 text-sm font-semibold text-charcoal w-[20%]">
+                          <span className="font-serif">Basic</span>
+                        </th>
+                        <th className="text-center py-4 px-4 text-sm font-semibold text-white bg-teal/90 w-[20%]">
+                          <span className="font-serif">Professional</span>
+                        </th>
+                        <th className="text-center py-4 px-4 text-sm font-semibold text-charcoal w-[20%]">
+                          <span className="font-serif">Premium</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {COMPARISON_DATA.map((cat, catIdx) => (
+                        <ComparisonTableBody
+                          key={cat.category}
+                          category={cat.category}
+                          rows={cat.rows}
+                          isFirst={catIdx === 0}
+                        />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Stacked Cards */}
+                <div className="md:hidden p-4 space-y-4">
+                  {COMPARISON_DATA.map((cat) => (
+                    <div key={cat.category}>
+                      <h4 className="font-serif text-base font-semibold text-charcoal mb-3 px-1">
+                        {cat.category}
+                      </h4>
+                      <div className="space-y-3">
+                        {cat.rows.map((row) => (
+                          <div
+                            key={row.feature}
+                            className="rounded-xl border border-border/30 bg-cream/30 p-4"
+                          >
+                            <p className="text-sm font-medium text-charcoal mb-3">{row.feature}</p>
+                            <div className="grid grid-cols-3 gap-2">
+                              <div className="text-center">
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5 font-medium">Basic</p>
+                                <CellContent value={row.basic} isCheck={row.isCheck} />
+                              </div>
+                              <div className="text-center bg-teal/10 rounded-lg py-1.5">
+                                <p className="text-[10px] uppercase tracking-wider text-teal-dark mb-1.5 font-medium">Professional</p>
+                                <CellContent value={row.professional} isCheck={row.isCheck} />
+                              </div>
+                              <div className="text-center">
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5 font-medium">Premium</p>
+                                <CellContent value={row.premium} isCheck={row.isCheck} />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
+  );
+}
+
+function ComparisonTableBody({
+  category,
+  rows,
+  isFirst,
+}: {
+  category: string;
+  rows: ComparisonRow[];
+  isFirst: boolean;
+}) {
+  return (
+    <>
+      {/* Category Header */}
+      <tr className={!isFirst ? 'border-t border-border/30' : ''}>
+        <td
+          colSpan={4}
+          className="py-3 px-6 bg-cream/50"
+        >
+          <span className="font-serif text-sm font-semibold text-charcoal/80">{category}</span>
+        </td>
+      </tr>
+      {/* Rows */}
+      {rows.map((row, rowIdx) => (
+        <tr
+          key={row.feature}
+          className={`group transition-colors duration-200 hover:bg-teal/[0.03] ${
+            rowIdx === rows.length - 1 ? 'border-b border-border/20' : ''
+          }`}
+        >
+          <td className="py-3 px-6">
+            <span className="text-sm text-charcoal-light">{row.feature}</span>
+          </td>
+          <td className="py-3 px-4 text-center">
+            <CellContent value={row.basic} isCheck={row.isCheck} />
+          </td>
+          <td className="py-3 px-4 text-center bg-teal/[0.06] group-hover:bg-teal/[0.10] transition-colors duration-200">
+            <CellContent value={row.professional} isCheck={row.isCheck} />
+          </td>
+          <td className="py-3 px-4 text-center">
+            <CellContent value={row.premium} isCheck={row.isCheck} />
+          </td>
+        </tr>
+      ))}
+    </>
   );
 }

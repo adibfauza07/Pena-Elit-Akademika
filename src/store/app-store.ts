@@ -1,9 +1,23 @@
 import { create } from "zustand";
 import type { AppView, UserSession } from "@/types";
 
+const VIEW_ORDER: AppView[] = [
+  'landing', 'templates', 'consultation', 'jurnal', 'ai-generator',
+  'pricing', 'about', 'contact', 'login', 'register',
+  'user-dashboard', 'admin-dashboard',
+];
+
+function getViewDirection(from: AppView, to: AppView): number {
+  const fromIdx = VIEW_ORDER.indexOf(from);
+  const toIdx = VIEW_ORDER.indexOf(to);
+  if (fromIdx === -1 || toIdx === -1) return 1;
+  return toIdx > fromIdx ? 1 : -1;
+}
+
 interface AppState {
   currentView: AppView;
   previousView: AppView | null;
+  viewDirection: number;
   user: UserSession | null;
   isMobileMenuOpen: boolean;
   sidebarCollapsed: boolean;
@@ -23,6 +37,7 @@ interface AppState {
 export const useAppStore = create<AppState>((set) => ({
   currentView: "landing",
   previousView: null,
+  viewDirection: 1,
   user: null,
   isMobileMenuOpen: false,
   sidebarCollapsed: false,
@@ -33,6 +48,7 @@ export const useAppStore = create<AppState>((set) => ({
     set((state) => ({
       currentView: view,
       previousView: state.currentView,
+      viewDirection: getViewDirection(state.currentView, view),
       isMobileMenuOpen: false,
     })),
   goBack: () =>

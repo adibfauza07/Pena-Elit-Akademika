@@ -5,9 +5,11 @@ import { useAppStore } from '@/store/app-store';
 import type { AppView } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, X, LogIn, UserCircle, LayoutDashboard, LogOut } from 'lucide-react';
+import { Menu, X, LogIn, UserCircle, LayoutDashboard, LogOut, Sun, Moon } from 'lucide-react';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { NotificationCenter } from './NotificationCenter';
+import { useTheme } from 'next-themes';
 
 const NAV_ITEMS: { label: string; view: AppView }[] = [
   { label: 'Home', view: 'landing' },
@@ -22,7 +24,12 @@ const NAV_ITEMS: { label: string; view: AppView }[] = [
 
 export function Header() {
   const { currentView, setView, user, setUser, isMobileMenuOpen, setMobileMenuOpen } = useAppStore();
+  const { theme, setTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -63,26 +70,62 @@ export function Header() {
           </button>
 
           {/* Desktop Nav */}
-          <nav className="hidden xl:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.view}
-                onClick={() => handleNav(item.view)}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  currentView === item.view
-                    ? 'text-teal bg-teal/5'
-                    : scrolled
-                    ? 'text-charcoal-light hover:text-teal hover:bg-teal/5'
-                    : 'text-white/90 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          <nav className="hidden xl:flex items-center gap-0.5">
+            {NAV_ITEMS.map((item) => {
+              const isActive = currentView === item.view;
+              return (
+                <button
+                  key={item.view}
+                  onClick={() => handleNav(item.view)}
+                  className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                    isActive
+                      ? scrolled
+                        ? 'text-teal'
+                        : 'text-white'
+                      : scrolled
+                      ? 'text-charcoal-light hover:text-teal hover:bg-teal/[0.04]'
+                      : 'text-white/80 hover:text-white hover:bg-white/[0.08]'
+                  }`}
+                >
+                  {item.label}
+                  {/* Active indicator underline */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="nav-active-indicator"
+                      className={`absolute bottom-0 left-3.5 right-3.5 h-0.5 rounded-full ${
+                        scrolled ? 'bg-teal' : 'bg-gold'
+                      }`}
+                      style={{ originX: 0 }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            {/* Dark Mode Toggle */}
+            {mounted && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                className={`rounded-full ${!scrolled && !isDashboard ? 'text-white/80 hover:text-white hover:bg-white/10' : 'text-muted-foreground hover:text-charcoal'}`}
+                aria-label={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+              >
+                <motion.div
+                  key={theme}
+                  initial={{ rotate: -90, opacity: 0, scale: 0.5 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.3, type: 'spring', stiffness: 200 }}
+                >
+                  {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </motion.div>
+              </Button>
+            )}
+
             {user ? (
               <div className="hidden sm:flex items-center gap-1">
                 <div className={`mr-1 ${!scrolled && !isDashboard ? '[&>button]:text-white/80' : ''}`}>
@@ -131,12 +174,12 @@ export function Header() {
                   {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-80 p-0">
+              <SheetContent side="right" className="w-80 p-0 bg-white">
                 <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
-                <div className="p-6 border-b border-border">
+                <div className="p-5 border-b border-border/50">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-teal/10 flex items-center justify-center overflow-hidden">
-                      <Image src="/images/logo.png" alt="PENA ELIT" width={36} height={36} className="rounded-full object-cover" />
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal/10 to-gold/10 flex items-center justify-center overflow-hidden">
+                      <Image src="/images/logo.png" alt="PENA ELIT" width={36} height={36} className="rounded-lg object-cover" />
                     </div>
                     <div>
                       <span className="font-serif font-bold text-base text-charcoal block">PENA ELIT</span>
@@ -144,46 +187,61 @@ export function Header() {
                     </div>
                   </div>
                 </div>
-                <nav className="p-4 space-y-1">
-                  {NAV_ITEMS.map((item) => (
-                    <button
-                      key={item.view}
-                      onClick={() => handleNav(item.view)}
-                      className={`w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                        currentView === item.view
-                          ? 'bg-teal/10 text-teal'
-                          : 'text-charcoal-light hover:bg-cream hover:text-charcoal'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
+                <nav className="p-3 space-y-0.5 overflow-y-auto max-h-[calc(100vh-220px)]">
+                  {NAV_ITEMS.map((item, i) => {
+                    const isActive = currentView === item.view;
+                    return (
+                      <motion.button
+                        key={item.view}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.03, duration: 0.2 }}
+                        onClick={() => handleNav(item.view)}
+                        className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+                          isActive
+                            ? 'bg-teal/10 text-teal font-semibold'
+                            : 'text-charcoal-light hover:bg-cream/80 hover:text-charcoal'
+                        }`}
+                      >
+                        <span className={isActive ? 'border-l-2 border-teal pl-3 -ml-[2px]' : 'pl-4'}>
+                          {item.label}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
                   {user && (
-                    <button
+                    <motion.button
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: NAV_ITEMS.length * 0.03, duration: 0.2 }}
                       onClick={() => handleNav(user.role === 'admin' ? 'admin-dashboard' : 'user-dashboard')}
-                      className="w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-charcoal-light hover:bg-cream hover:text-charcoal flex items-center gap-2"
+                      className="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-charcoal-light hover:bg-cream/80 hover:text-charcoal flex items-center gap-2.5 transition-all duration-200"
                     >
                       <LayoutDashboard className="w-4 h-4" />
                       Dashboard
-                    </button>
+                    </motion.button>
                   )}
                 </nav>
-                <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-border">
+                <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-border/50">
                   {user ? (
-                    <div className="flex items-center gap-3 px-4 py-2">
-                      <UserCircle className="w-8 h-8 text-teal" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-charcoal truncate">{user.name}</p>
-                        <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                    <div className="flex items-center gap-3 px-3 py-2">
+                      <div className="avatar-gradient-ring">
+                        <div className="w-9 h-9 rounded-full bg-cream flex items-center justify-center">
+                          <UserCircle className="w-5 h-5 text-teal" />
+                        </div>
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => { setUser(null); handleNav('landing'); }}>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-charcoal truncate">{user.name}</p>
+                        <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>
+                      </div>
+                      <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-50 transition-colors" onClick={() => { setUser(null); handleNav('landing'); }}>
                         <LogOut className="w-4 h-4" />
                       </Button>
                     </div>
                   ) : (
-                    <div className="flex gap-2">
-                      <Button variant="outline" className="flex-1" onClick={() => handleNav('login')}>Masuk</Button>
-                      <Button className="flex-1 bg-teal hover:bg-teal-dark text-white" onClick={() => handleNav('register')}>Daftar</Button>
+                    <div className="flex gap-2.5">
+                      <Button variant="outline" className="flex-1 h-11 rounded-xl font-medium" onClick={() => handleNav('login')}>Masuk</Button>
+                      <Button className="flex-1 h-11 rounded-xl bg-teal-gradient hover:opacity-90 text-white font-semibold shadow-md shadow-teal/20" onClick={() => handleNav('register')}>Daftar</Button>
                     </div>
                   )}
                 </div>

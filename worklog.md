@@ -445,3 +445,465 @@ Stage Summary:
 5. **MEDIUM**: Implement real email/WhatsApp notification system for contact/booking forms
 6. **LOW**: Add loading skeleton states for all views
 7. **LOW**: Add page transition animations between views
+
+---
+Task ID: 4
+Agent: Sub Agent
+Task: Create scroll progress bar component
+
+Work Log:
+- Read worklog.md and project context (Tailwind v4, Zustand store, AppView type)
+- Verified custom theme colors (teal, gold) are registered via `@theme inline` in globals.css
+- Confirmed existing components use `from-teal` / `to-gold` gradient classes
+- Created `/src/components/landing/ScrollProgress.tsx` with production-quality implementation
+
+Implementation details:
+- Fixed 3px progress bar at z-[60] (above header z-50)
+- GPU-accelerated animation using `transform: scaleX()` with `origin-left` and `will-change-transform` instead of width changes
+- `requestAnimationFrame` throttling with proper cancellation to avoid redundant frames
+- Passive scroll + resize event listeners for performance
+- Visibility threshold at 100px scroll with opacity transition
+- Gradient from teal (#0D9488) to gold (#D4A853) with dual-color box-shadow glow
+- Hidden on dashboard and auth views via `HIDDEN_VIEWS` array checked against `useAppStore().currentView`
+- Selector-based Zustand subscription (`useAppStore((s) => s.currentView)`) to minimize re-renders
+- Progress resets on view change to avoid stale state
+- Accessibility: `aria-hidden="true"` and `role="presentation"`
+- Proper cleanup of RAF, scroll, and resize listeners in useEffect return
+
+Stage Summary:
+- ScrollProgress component ready for integration into LandingView
+- Uses transform-based animation for 60fps performance
+- Fully typed with AppView, follows project conventions
+
+---
+Task ID: 2 (Sub-task)
+Agent: Sub Agent
+Task: Create University Partners animated marquee section component
+
+Work Log:
+- Read worklog.md for project context (teal/cream/gold theme, Tailwind v4, existing patterns)
+- Checked existing globals.css for animation patterns and Features.tsx for dot pattern background usage
+- Verified mock data university list in mock-data.ts
+- Added `marquee` and `marquee-reverse` CSS keyframes to globals.css
+- Created `/src/components/landing/UniversityPartners.tsx`
+
+Implementation details:
+- 15 universities split into two rows (8 top, 7 bottom) scrolling in opposite directions
+- Pure CSS animation (no framer-motion dependency) using `translateX(-50%)` with duplicated items for seamless infinite loop
+- Row 1 scrolls left-to-right (35s), Row 2 scrolls right-to-left (40s, reverse)
+- Each university card: bg-white, border-border/40, rounded-xl, px-6 py-4, with teal abbreviation + muted full name
+- Hover effects: shadow-md, border-teal/30, -translate-y-0.5
+- Gradient fade overlays on both left/right edges (w-16 md:w-24) using `from-cream to-transparent`
+- Pause on hover via `group-hover/marquee:[animation-play-state:paused]`
+- Subtle dot pattern background matching Features section style (opacity-[0.03], 32px grid)
+- Header with gold "Trusted Partners" label and serif "50+ Universitas Terkemuka" with gold-gradient accent
+- Section: bg-cream, py-16 lg:py-20, max-w-7xl container
+- Mobile responsive: min-w-[140px] cards, responsive gradient widths
+- Component exported as named export `UniversityPartners`
+
+Files modified:
+- `/src/app/globals.css` — added marquee + marquee-reverse keyframes (lines 471-479)
+- `/src/components/landing/UniversityPartners.tsx` — new file (106 lines)
+
+Stage Summary:
+- UniversityPartners marquee component complete, ready for integration into LandingView
+- Uses CSS-only animation for performance (no JS animation overhead)
+- Matches premium teal/cream/gold design system
+
+---
+Task ID: 3
+Agent: Sub Agent (general-purpose)
+Task: Create Blog/Articles preview section for landing page
+
+Work Log:
+- Read worklog.md to understand project context, design system, and patterns
+- Analyzed existing landing components (Features.tsx, Testimonials.tsx) for animation and styling patterns
+- Reviewed shadcn Card component and Button component for proper usage
+- Reviewed globals.css for theme colors (teal, gold, cream, charcoal) and custom classes (section-divider)
+- Created `/src/components/landing/BlogSection.tsx` with all specified requirements
+
+Component Details:
+- 3 hardcoded article cards with Indonesian content
+- Each card: gradient thumbnail placeholder (h-48), category badge (absolute top-4 left-4), read time badge (top-4 right-4), title (line-clamp-2), excerpt (line-clamp-2), author avatar with initials + name + date, "Baca Selengkapnya" link
+- Category color coding: Tips Skripsi → teal, Panduan Akademik → gold, Karier & Pengembangan → emerald
+- Layout: responsive grid (1 col mobile, 2 col tablet md:, 3 col desktop lg:)
+- Section header with Diamond decorator, "Artikel & Tips Akademik" title, subtitle, "Lihat Semua Artikel" button
+- Framer-motion scroll reveal: staggered card entrance (0.15s delay each), header animations
+- Hover effects: -translate-y-2, shadow-2xl, gradient border hint, title color transition
+- Section bg: white, dot pattern texture overlay, decorative gradient orbs
+- Uses shadcn Card/CardContent and Button components
+- Exported as named export `BlogSection`
+
+Files created:
+- `/src/components/landing/BlogSection.tsx` — new file (~200 lines)
+
+Stage Summary:
+- BlogSection component complete with 3 featured article cards
+- Matches premium teal/cream/gold design system with per-category accent colors
+- Ready for integration into LandingView.tsx
+
+---
+Task ID: 5
+Agent: Sub Agent (general-purpose)
+Task: Enhance StatsBar with animated counting numbers
+
+Work Log:
+- Read worklog.md for project context (teal/cream/gold theme, framer-motion, Tailwind v4)
+- Read existing StatsBar.tsx (static text values, basic whileInView fade-in)
+- Verified text-gold-gradient CSS class exists in globals.css (gold gradient text with background-clip)
+- Confirmed framer-motion v12 available in dependencies
+- Rewrote StatsBar.tsx with animated count-up functionality
+
+Implementation details:
+- STATS data restructured: `value` changed from string ('500+') to number (500), added `suffix` field ('+' or '%')
+- Custom `useCountUp` hook using `requestAnimationFrame` for smooth 60fps animation
+- Easing: cubic ease-out (`1 - (1-t)^3`) for natural deceleration over ~2 seconds
+- `useInView` from framer-motion on container div with `{ once: true, amount: 0.3 }` — counts only once
+- Staggered counter starts: each stat delayed by 250ms (0ms, 250ms, 500ms, 750ms)
+- Entrance animation: `motion.div` with `scale: 0.92 → 1`, `opacity: 0 → 1`, `y: 24 → 0` over 0.6s per card (0.1s stagger)
+- Visual counting effect: number text switches to `text-gold-gradient` class + gold text-shadow glow while `isCounting` is true, transitions back to `text-charcoal` on completion
+- Suffix (+ or %) always displayed alongside the current number
+- `formatNumber` uses `toLocaleString('id-ID')` for proper thousand separators (e.g., 1.000)
+- Removed unused Separator import from original
+- All existing card design, layout, borders, and responsiveness preserved exactly
+
+Files modified:
+- `/src/components/landing/StatsBar.tsx` — complete rewrite (160 lines)
+
+Stage Summary:
+- StatsBar now features smooth animated count-up numbers triggered on scroll-into-view
+- Gold shimmer glow effect on numbers during counting, fading to normal on completion
+- Staggered entrance animation (scale + fade) on first view
+- Fires only once, preserves all original layout/responsiveness
+
+---
+Task ID: 5
+Agent: Sub Agent
+Task: Enhance Footer with newsletter subscription and better visual design
+
+Work Log:
+- Read worklog.md for project context (teal/cream/gold theme, charcoal background colors, serif headings)
+- Read existing Footer.tsx (118 lines, basic 4-column grid with brand, layanan, perusahaan, kontak)
+- Added newsletter subscription section at top of footer with gradient background (charcoal-light → charcoal)
+- Newsletter includes email input + "Berlangganan" button, success toast message, privacy note
+- Added decorative gradient line (h-1, teal → gold → teal) at very top of footer
+- Added subtle dot pattern background overlay (opacity 3%) for visual texture
+- Enhanced social media buttons with brand-specific hover colors (Instagram: pink gradient, Facebook: #1877F2, Twitter: #0F1419, YouTube: #FF0000) with scale + shadow transitions
+- Added aria-label and title attributes to all social buttons for accessibility
+- Added "↑ Kembali ke Atas" back-to-top button with ArrowUp icon in copyright row
+- Back-to-top uses smooth scroll to top on click, with hover:text-gold transition
+- All existing links, content, and navigation behavior preserved
+
+Files modified:
+- `/src/components/landing/Footer.tsx` — enhanced with newsletter, visual polish, social hover effects, back-to-top (148 lines)
+
+Stage Summary:
+- Footer now has a newsletter subscription form with email validation and inline success message
+- Visual polish: top gradient line, dot pattern overlay, brand-colored social hovers
+- Back-to-top button added for improved UX
+- All changes are self-contained in Footer.tsx, no other files modified
+
+---
+Task ID: 7
+Agent: Sub Agent
+Task: Create Cookie Consent Banner component
+
+Work Log:
+- Read worklog.md for project context (teal/cream/gold theme, Zustand store, shadcn/ui)
+- Reviewed app-store.ts for currentView types and AppView union (landing, templates, consultation, jurnal, ai-generator, pricing, about, contact, login, register, user-dashboard, admin-dashboard)
+- Verified shadcn/ui Switch component exists at /src/components/ui/switch.tsx
+- Created `/src/components/landing/CookieConsent.tsx` with full requirements:
+  - `'use client'` directive
+  - localStorage-based consent tracking (key: `pena-elit-cookie-consent`)
+  - Hidden on dashboard/auth views via `currentView` check from `useAppStore`
+  - Fixed bottom, z-40, rounded-t-2xl with border-top, white bg, shadow-lg
+  - Spring slide-up animation on mount (800ms delay), fade-out on dismiss via framer-motion
+  - Cookie icon (lucide-react), title "Kami Menggunakan Cookie", Indonesian description
+  - "Terima Semua" primary teal button with Check icon
+  - "Pengaturan" ghost underline button with Settings icon
+  - Inline settings panel with AnimatePresence height animation containing:
+    - Cookie Esensial (Switch always on, disabled)
+    - Cookie Analitik (Switch default on, teal when checked)
+    - Cookie Pemasaran (Switch default off)
+    - "Simpan Preferensi" button
+  - Mobile responsive: stacked vertical layout, centered text on small screens
+  - Max-width 2xl container centered
+  - Premium feel matching project theme
+
+Files created:
+- `/src/components/landing/CookieConsent.tsx` (170 lines)
+
+Stage Summary:
+- CookieConsent component fully implemented with localStorage persistence, framer-motion animations, shadcn Switch toggles, and responsive design
+- Banner shows once per browser session, hidden on dashboard/auth views
+- Settings panel expands inline with smooth height animation for granular cookie preferences
+
+---
+Task ID: 6
+Agent: Sub Agent
+Task: Create Search Command Palette (Ctrl+K / Cmd+K) component
+
+Work Log:
+- Created `/home/z/my-project/src/components/landing/SearchPalette.tsx`
+- Implemented Ctrl+K / Cmd+K keyboard shortcut to toggle the palette via window keydown listener with proper cleanup
+- Added floating search trigger button (bottom-left, fixed position) visible only on non-dashboard, non-auth views
+- Built dialog-based command palette using shadcn/ui Dialog component with rounded-2xl, max-w-lg, shadow-2xl styling
+- Search input auto-focuses on open with 50ms delay for dialog mount animation
+- 9 searchable items across 3 categories: Layanan (5), Halaman (2), Akun (2)
+- Real-time filtering against item label text
+- Arrow key (↑↓) navigation with wrapping; Enter to select; ESC hint button to clear query
+- Grouped results with uppercase category headers
+- Teal accent on selected item (bg-teal/10 text-teal), cream hover on unselected items
+- Each item shows: icon in rounded-lg container + label + "Enter ↵" hint when selected
+- Footer bar with keyboard shortcut hints (↑↓ Navigasi, ↵ Pilih, esc Tutup)
+- Selecting an item calls `useAppStore().setView()` and scrolls to top
+- All state resets on close (query, selectedIndex)
+- Typed data structure using `AppView` for type safety; omitted FAQ item (no 'faq' view in AppView union)
+- Component already imported and rendered in `src/app/page.tsx` (line 32, 159)
+- Zero TypeScript errors after final cleanup
+
+Stage Summary:
+- SearchPalette component fully functional with keyboard shortcut, floating trigger, real-time filtering, arrow-key navigation, and teal/cream/gold theming
+- Accessible: sr-only DialogTitle, aria-label on trigger, keyboard-navigable
+- Already integrated into the main page layout
+---
+Task ID: 8
+Agent: Sub-agent (general-purpose)
+Task: Enhance Testimonials section with auto-carousel, navigation controls, and better visual design
+
+Work Log:
+- Read existing Testimonials.tsx and worklog.md for project context
+- Analyzed TESTIMONIALS_DATA structure (6 testimonials) and Testimonial type from @/types
+- Reviewed Diamond decorator pattern from Features.tsx and BlogSection.tsx
+- Verified existing CSS classes: avatar-gradient-ring, quote-watermark, uni-badge, texture-overlay
+- Replaced shadcn/ui Carousel with custom framer-motion AnimatePresence carousel
+- Implemented useItemsPerSlide() responsive hook: 3 on lg+, 2 on md, 1 on mobile
+- Built chunkArray utility to group testimonials into slides per viewport
+- Added slideVariants with directional enter/center/exit translateX + opacity animations
+- Extracted TestimonialCard as separate component with enhanced design:
+  - University badge (uni-badge class) at top of card
+  - Quote watermark (quote-watermark class)
+  - Gradient left border (teal → teal-light → gold)
+  - 5-star rating with gold fill for rated stars
+  - Larger avatar (w-12 h-12) with avatar-gradient-ring
+  - Author name + major (university moved to badge)
+- Added auto-scroll every 5s with pause-on-hover (mouseEnter/mouseLeave)
+- Added circular prev/next navigation buttons (ChevronLeft/ChevronRight, hidden on mobile via hidden md:flex)
+  - bg-white, border-border/40, hover:bg-teal hover:text-white
+  - Positioned at left/right edges with -translate-x-1/2 / translate-x-1/2
+- Added dot indicators: 8px inactive (bg-border), 10px active (bg-teal with shadow), click-to-jump
+- Added Diamond decorator to section header matching Features/Blog pattern
+- Added subtle dot-grid background pattern (radial-gradient, 28px spacing, 2.5% opacity)
+- Infinite loop: next wraps to 0, prev wraps to last slide
+- Slide reset on breakpoint change
+- All existing testimonial data and university logos section preserved
+
+Stage Summary:
+- Custom auto-carousel with framer-motion AnimatePresence replacing shadcn/ui Carousel
+- Responsive: 2 slides on desktop (3 cards each), 3 on tablet (2 each), 6 on mobile (1 each)
+- Smooth translateX slide transitions with ease curve [0.25, 0.46, 0.45, 0.94]
+- Enhanced card design with university badge, larger avatar, star ratings
+- Diamond decorator header, dot-grid background texture, circular nav arrows, dot indicators
+- Zero TypeScript errors in Testimonials.tsx
+
+---
+Task ID: 8
+Agent: Pricing Comparison Table Agent
+Task: Add a feature comparison table to the Pricing section
+
+Work Log:
+- Read worklog.md and existing PricingSection.tsx for project context and color scheme
+- Read mock-data.ts to understand PRICING_DATA structure (3 packages: Basic/Professional/Premium)
+- Added `useState` for toggle state, imported `AnimatePresence`, `CheckCircle2`, `X`, `ChevronDown`
+- Created `COMPARISON_DATA` constant with 5 categories (Templat Skripsi, Konsultasi, Jurnal & Tugas, Fitur AI, Support) and 14 feature rows total
+- Built `CellContent` component to render CheckCircle2 (teal) / X (muted) icons or text values
+- Built `ComparisonTableBody` sub-component for category headers and data rows with hover effects
+- Added "Lihat Detail Perbandingan" toggle button with framer-motion animated chevron (collapsed by default)
+- Desktop: full 4-column table with Professional column highlighted (teal/90 header, teal/[0.06] row bg), alternating hover effects
+- Mobile: stacked card layout with 3-column grid per feature, Professional column with teal/10 background
+- Table container: rounded-2xl, border, shadow-xl, cream/50 category header backgrounds
+- All text in Bahasa Indonesia, font-serif for column/category headings, project color scheme (teal/cream/gold/charcoal)
+- Existing pricing cards left completely unchanged
+- Ran `bun run lint` — zero errors
+- Dev server compiled successfully
+
+Stage Summary:
+- Feature comparison table with 14 features across 5 categories added below pricing cards
+- Collapsible with framer-motion animation (collapsed by default)
+- Professional column highlighted with subtle teal background
+- Fully responsive: desktop table view, mobile stacked card view
+- Check/X icons with teal/muted color scheme
+
+---
+Task ID: 6
+Agent: Chat Widget Agent
+Task: Create an AI Chat Assistant floating widget
+
+Work Log:
+- Read worklog.md, page.tsx, and WhatsAppButton.tsx for project context and existing patterns
+- Read app-store.ts and types/index.ts to understand AppView type and store API
+- Created `/home/z/my-project/src/components/landing/ChatWidget.tsx` with:
+  - Floating button (bottom-24 right-6) with teal background, gold accent ring animation (ping + spinning dashed border), and "AI" gold badge
+  - MessageCircle icon (open/close with rotate animation via framer-motion)
+  - Chat panel (380px wide, 500px tall on desktop, full-width on mobile) with glass-morphism design (backdrop-blur, semi-transparent cream background, subtle teal border)
+  - Header: PENA ELIT branding with Sparkles icon, "AI Assistant Online" status with green dot, close button
+  - Empty state: welcome message + 4 quick-reply suggestion chips (Cara pesan templat?, Info paket harga, Konsultasi gratis, Generator judul AI)
+  - Keyword-based response system: templat/pesan/order → templates info, harga/paket/biaya → pricing info, konsultasi/bimbingan → consultation info, ai/judul/generator → AI generator info, default → greeting with contact link
+  - Each response includes action button (e.g., "Lihat Templat →") that navigates via setView
+  - Typing indicator with 3 bouncing dots (1-2s delay)
+  - Messages: assistant has teal left border, user has gold right border with teal gradient background
+  - Basic markdown bold rendering with teal/gold colors
+  - Hidden on auth and dashboard views
+  - All text in Bahasa Indonesia
+- Added ChatWidget import and render to page.tsx (positioned above WhatsAppButton)
+- Ran `bun run lint` — zero errors
+- Dev server compiled successfully
+
+Stage Summary:
+- Premium AI chat assistant widget created with glass-morphism design
+- 4 keyword-based response categories with navigation action buttons
+- Framer-motion open/close animations (scale + opacity + spring physics)
+- Quick-reply chips for zero-input onboarding
+- Responsive: full-width bottom-sheet style on mobile, fixed panel on desktop
+- Teal/gold/cream/charcoal color scheme maintained throughout
+
+---
+Task ID: cron-review-2
+Agent: Main Agent + Sub-agents
+Task: QA assessment, styling improvements, and new feature development
+
+Work Log:
+- Read full worklog.md (769 lines) to understand project history and current state
+- Verified ESLint passes clean (zero errors) before starting work
+- Attempted agent-browser QA but encountered network namespace issue (dev server unreachable from shell, only accessible via preview panel)
+- Dev server confirmed running and serving 200 responses via preview panel
+- Analyzed 15+ component files for styling gaps and feature opportunities
+
+## Changes Made:
+
+### 1. Page View Transitions (Task ID: 3)
+- Added `viewDirection` field to Zustand store with `VIEW_ORDER` array for directional transitions
+- Updated `setView` to compute direction based on view index ordering
+- Wrapped all views in `AnimatePresence mode="wait"` with directional slide+fade (20px x-offset, 0.25s)
+- Replaced conditional rendering with cleaner `switch` statement in `renderView()`
+
+### 2. Enhanced Login/Register Forms (Task ID: 4)
+**LoginForm.tsx:**
+- Added Google and GitHub social login buttons with hover/tap animations
+- Added "atau masuk dengan email" divider line
+- Added "Ingat saya" (Remember Me) checkbox with link styling
+- Added "Lupa password?" link
+- Added top accent gradient line on Card
+- Enhanced label styling with icon prefixes (Mail, Lock)
+- Improved loading spinner (border-based) and button animations (arrow slide-in)
+- Better demo mode notice card with backdrop blur
+- Staggered entrance animations for all elements
+
+**RegisterForm.tsx:**
+- Added Google and GitHub social register buttons
+- Added "atau daftar manual" divider
+- Added password strength indicator (4-segment bar: red/amber/teal)
+- Added terms & conditions checkbox with link buttons
+- Added icon prefixes on all labels (User, Mail, Lock, Building2, BookOpen)
+- Enhanced button with gradient and arrow animation
+- Better field styling with consistent border-radius
+
+### 3. Dark Mode CSS (Task ID: 5)
+- Added 30+ `.dark` CSS overrides to globals.css covering:
+  - `.bg-cream` → dark blue-gray (#1E2A38)
+  - Scrollbar thumb → teal
+  - Template cards → adjusted borders and shadows
+  - Dashboard cards, table rows, consultation cards
+  - AI history cards, result cards
+  - Status badges (completed/progress/pending)
+  - Premium input, quote watermark, dot patterns
+  - Gold gradient text (brighter for dark backgrounds)
+  - Sidebar nav, pricing features, university badges
+  - Filter pills, mobile tabs
+  - Shimmer and stat-shimmer animations
+  - Glow effects (teal/gold, more visible in dark)
+- Added smooth theme transition (0.3s) on all elements
+- Fast transition (0.15s) for interactive elements (buttons, inputs, links)
+
+### 4. AI Chat Assistant Widget (Task ID: 6) - by sub-agent
+- Created `/src/components/landing/ChatWidget.tsx` (359 lines)
+- Floating button with teal gradient, gold accent ring animation, "AI" badge
+- Chat panel (380x500 desktop, full-width mobile) with glass-morphism design
+- Header with PENA ELIT branding, green "Online" status dot
+- 4 quick-reply suggestion chips
+- Keyword-based response system (templat, harga, konsultasi, ai, default)
+- Action buttons in responses that navigate via Zustand store
+- Typing indicator with bouncing dots
+- Basic **bold** markdown rendering
+- Hidden on auth/dashboard views
+
+### 5. Pricing Comparison Table (Task ID: 8) - by sub-agent
+- Enhanced `/src/components/landing/PricingSection.tsx` (350 lines)
+- Toggle button "Lihat Detail Perbandingan" with animated chevron
+- 4-column desktop table (Feature | Basic | Professional | Premium)
+- Professional column highlighted with teal background
+- 5 category groups: Templat Skripsi, Konsultasi, Jurnal & Tugas, Fitur AI, Support
+- 14 feature rows with Check/X icons
+- Responsive mobile layout (stacked cards)
+- Framer-motion expand/collapse animation
+
+### 6. Header Enhancement (Task ID: 7)
+- Added animated active indicator underline using `layoutId="nav-active-indicator"` (spring physics)
+- Active state: teal underline on scrolled header, gold underline on transparent header
+- Redesigned mobile Sheet menu:
+  - Logo area with gradient background
+  - Staggered entrance animations for nav items (0.03s delay each)
+  - Active state with teal left border accent
+  - User profile section with avatar gradient ring
+  - Logout button with rose hover color
+  - Improved CTA buttons (rounded-xl, gradient, shadow)
+  - Scrollable nav area with max-height
+  - Sticky bottom user/auth section
+
+### 7. Loading Skeletons (Task ID: 9)
+- Created `/src/components/common/LoadingSkeletons.tsx`
+- `TemplateSkeleton`: header + filters + 6-card grid with staggered animation
+- `DashboardSkeleton`: sidebar + stats + table layout for both user and admin
+
+Stage Summary:
+- 7 major improvements/features implemented in this session
+- ESLint: zero errors
+- Dev server: compiles successfully (verified via log)
+- New files: ChatWidget.tsx, LoadingSkeletons.tsx
+- Modified files: app-store.ts, page.tsx, LoginForm.tsx, RegisterForm.tsx, Header.tsx, globals.css, PricingSection.tsx
+
+## Current Project Status
+- Fully functional premium academic services website (PENA ELIT AKADEMIKA)
+- Single-page application with Zustand-based view routing and directional page transitions
+- 15+ API backend routes with AI thesis title generator
+- Multi-user system: User Dashboard + Admin Dashboard
+- **NEW**: AI Chat Assistant widget with keyword-based responses
+- **NEW**: Pricing comparison table (toggleable, responsive)
+- **NEW**: Smooth page view transitions with directional animation
+- **NEW**: Social login buttons (Google/GitHub) on Login and Register
+- **NEW**: Password strength indicator on Register
+- **NEW**: Complete dark mode CSS support (30+ overrides)
+- **NEW**: Animated active nav indicator in Header
+- **NEW**: Loading skeleton components
+- **NEW**: Enhanced mobile Sheet menu with staggered animations
+- Premium visual design: teal/cream/gold/charcoal palette, framer-motion animations
+- 88+ component files, 14+ API routes, 12 SPA views
+- Dark mode toggle in Header (ThemeProvider configured)
+
+## Unresolved Issues / Risks
+- agent-browser cannot connect to dev server from shell (network namespace isolation) - preview panel works fine
+- Hero background image is AI-generated (may need professional stock photo replacement)
+- Database not seeded (frontend uses mock data)
+- No real payment integration (expected for demo)
+- Password storage is plaintext in demo mode
+- Dark mode theme transition on `html *` may affect performance on very complex pages (mitigated by faster transition on interactive elements)
+
+## Priority Recommendations for Next Phase
+1. **HIGH**: Test dark mode thoroughly across all 12 views (some custom bg-cream sections may need adjustment)
+2. **HIGH**: Seed the database so API routes return real data instead of falling back to mock
+3. **HIGH**: Add real product images/thumbnails for template cards (currently using generic FileText icon)
+4. **MEDIUM**: Implement page-specific loading states (use the skeleton components during API calls)
+5. **MEDIUM**: Add blog/Article detail pages (currently BlogSection only shows cards)
+6. **MEDIUM**: Implement real email/WhatsApp notification system
+7. **LOW**: Add keyboard shortcut for SearchPalette (Cmd+K / Ctrl+K)
+8. **LOW**: Add page transition sound effects (subtle click)

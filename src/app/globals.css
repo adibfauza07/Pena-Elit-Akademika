@@ -468,6 +468,16 @@
   border: 1px solid rgba(113, 128, 150, 0.15);
 }
 
+/* Marquee animations */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes marquee-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
 /* Dashboard card base */
 .dash-card {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -526,4 +536,186 @@
 }
 .dash-card:hover .admin-stat-icon::after {
   opacity: 0.4;
+}
+
+/* ===== Dark Mode Overrides ===== */
+
+/* Dark mode: cream backgrounds become dark */
+.dark .bg-cream {
+  background-color: #1E2A38 !important;
+}
+.dark .bg-cream-dark {
+  background-color: #243042 !important;
+}
+
+/* Dark mode: scrollbar */
+.dark ::-webkit-scrollbar-thumb {
+  background: #14B8A6;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #2DD4BF;
+}
+
+/* Dark mode: card backgrounds */
+.dark .template-card {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.dark .template-card:hover {
+  box-shadow: 0 20px 40px rgba(20, 184, 166, 0.08), 0 0 0 1px rgba(232, 201, 122, 0.15);
+  border-color: rgba(232, 201, 122, 0.3);
+}
+
+/* Dark mode: dashboard cards */
+.dark .dash-card {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.dark .dash-card:hover {
+  border-color: rgba(20, 184, 166, 0.2);
+  box-shadow: 0 4px 16px rgba(20, 184, 166, 0.08);
+}
+.dark .dash-table-row:nth-child(even) {
+  background-color: rgba(26, 32, 44, 0.5);
+}
+.dark .dash-table-row:hover {
+  background-color: rgba(20, 184, 166, 0.06);
+}
+
+/* Dark mode: consultation cards */
+.dark .consult-card {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.dark .consult-card:hover {
+  border-color: rgba(232, 201, 122, 0.25);
+  box-shadow: 0 8px 24px rgba(232, 201, 122, 0.06);
+}
+
+/* Dark mode: AI history cards */
+.dark .ai-history-card {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Dark mode: result cards */
+.dark .result-card {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(45, 55, 72, 0.5);
+}
+
+/* Dark mode: status badges */
+.dark .status-badge-completed {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.15), rgba(20, 184, 166, 0.08));
+  color: #5EEAD4;
+  border-color: rgba(20, 184, 166, 0.25);
+}
+.dark .status-badge-progress {
+  background: linear-gradient(135deg, rgba(232, 201, 122, 0.15), rgba(232, 201, 122, 0.08));
+  color: #E8C97A;
+  border-color: rgba(232, 201, 122, 0.3);
+}
+.dark .status-badge-pending {
+  background: rgba(160, 174, 192, 0.1);
+  color: #A0AEC0;
+  border-color: rgba(160, 174, 192, 0.2);
+}
+
+/* Dark mode: premium input */
+.dark .input-premium {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(45, 55, 72, 0.5);
+}
+.dark .input-premium:focus {
+  border-color: #14B8A6;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+/* Dark mode: quote watermark */
+.dark .quote-watermark {
+  color: rgba(232, 201, 122, 0.04);
+}
+
+/* Dark mode: dot pattern adjustments */
+.dark .bg-dots-pattern {
+  background-image: radial-gradient(circle, rgba(20, 184, 166, 0.4) 0.8px, transparent 0.8px);
+}
+
+/* Dark mode: gold gradient text (brighter for dark) */
+.dark .text-gold-gradient {
+  background: linear-gradient(135deg, #E8C97A, #F0D98C, #E8C97A);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Dark mode: sidebar nav active */
+.dark .sidebar-nav-item.active {
+  background: linear-gradient(90deg, rgba(20, 184, 166, 0.12), rgba(20, 184, 166, 0.05));
+}
+
+/* Dark mode: pricing feature hover */
+.dark .pricing-feature:hover {
+  background: linear-gradient(90deg, rgba(20, 184, 166, 0.08), transparent);
+}
+
+/* Dark mode: university badge */
+.dark .uni-badge {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.dark .uni-badge:hover {
+  border-color: rgba(20, 184, 166, 0.3);
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.1);
+}
+
+/* Dark mode: filter pill */
+.dark .filter-pill {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Dark mode: mobile tab */
+.dark .mobile-tab.active {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.15), rgba(20, 184, 166, 0.08));
+  color: #5EEAD4;
+}
+
+/* Dark mode: shimmer */
+.dark .shimmer {
+  background: linear-gradient(90deg, transparent, rgba(232, 201, 122, 0.08), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+/* Dark mode: stat card shimmer */
+.dark .stat-card-shimmer::after {
+  background: linear-gradient(90deg, transparent, rgba(232, 201, 122, 0.04), transparent);
+}
+
+/* Dark mode: section divider (subtle) */
+.dark .section-divider::after {
+  opacity: 0.6;
+}
+
+/* Dark mode: card-premium hover */
+.dark .card-premium:hover {
+  border-color: #E8C97A;
+  box-shadow: 0 8px 30px rgba(20, 184, 166, 0.1), 0 0 0 1px rgba(232, 201, 122, 0.15);
+}
+
+/* Dark mode: glow effects (more visible) */
+.dark .glow-teal {
+  box-shadow: 0 0 25px rgba(20, 184, 166, 0.2), 0 0 60px rgba(20, 184, 166, 0.08);
+}
+.dark .glow-gold {
+  box-shadow: 0 0 30px rgba(232, 201, 122, 0.25), 0 0 80px rgba(232, 201, 122, 0.1);
+}
+
+/* Smooth theme transition on all elements */
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+html * {
+  transition-property: background-color, border-color, box-shadow;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+}
+/* Override transition for elements that need instant response */
+html button, html a, html input, html select, html textarea {
+  transition-duration: 0.15s;
 }
