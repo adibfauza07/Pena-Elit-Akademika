@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import { Menu, X, LogIn, UserCircle, LayoutDashboard, LogOut } from 'lucide-react';
 import Image from 'next/image';
+import { NotificationCenter } from './NotificationCenter';
 
 const NAV_ITEMS: { label: string; view: AppView }[] = [
   { label: 'Home', view: 'landing' },
@@ -83,7 +84,10 @@ export function Header() {
           {/* Right Actions */}
           <div className="flex items-center gap-2">
             {user ? (
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-1">
+                <div className={`mr-1 ${!scrolled && !isDashboard ? '[&>button]:text-white/80' : ''}`}>
+                  <NotificationCenter />
+                </div>
                 <Button
                   variant="ghost"
                   size="sm"

@@ -44,7 +44,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15 }}
-            className="font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-tight mb-6"
+            className="font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-[1.1] mb-4 tracking-tight"
           >
             Pena Elit Akademika:{' '}
             <span className="text-gold-gradient">Jalan Pintas Menuju Kelulusan Premium.</span>
@@ -54,7 +54,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-lg sm:text-xl text-white/80 leading-relaxed mb-8 max-w-2xl"
+            className="text-base sm:text-lg text-white/70 leading-relaxed mb-10 max-w-2xl"
           >
             Satu-satunya partner Anda untuk Templat Skripsi Siap Pakai, Konsultasi Ahli, 
             dan Dukungan Jurnal Internasional. Lulus Tepat Waktu dengan Kualitas Elit.
@@ -64,21 +64,21 @@ export function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45 }}
-            className="flex flex-col sm:flex-row gap-4"
+            className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center"
           >
             <Button
               size="lg"
               onClick={() => { setView('templates'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className="bg-teal hover:bg-teal-dark text-white text-base px-8 py-6 shadow-lg shadow-teal/30 group"
+              className="bg-teal hover:bg-teal-dark text-white text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 shadow-lg shadow-teal/25 group w-full sm:w-auto justify-center"
             >
               Pesan Templat
-              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
             <Button
               size="lg"
               variant="outline"
               onClick={() => { setView('consultation'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className="border-gold text-gold hover:bg-gold hover:text-white text-base px-8 py-6"
+              className="border-white/30 text-white hover:bg-white/10 hover:text-white text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 backdrop-blur-sm w-full sm:w-auto justify-center"
             >
               Jadwalkan Konsultasi
             </Button>

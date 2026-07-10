@@ -45,8 +45,8 @@ export function Footer() {
 
           {/* Layanan */}
           <div>
-            <h4 className="font-serif font-semibold text-white mb-4">Layanan</h4>
-            <ul className="space-y-2.5">
+            <h4 className="font-serif font-semibold text-white text-sm mb-5">Layanan</h4>
+            <ul className="space-y-3">
               {[
                 { label: 'Templat Skripsi', view: 'templates' as const },
                 { label: 'Jasa Konsultasi', view: 'consultation' as const },
@@ -65,8 +65,8 @@ export function Footer() {
 
           {/* Perusahaan */}
           <div>
-            <h4 className="font-serif font-semibold text-white mb-4">Perusahaan</h4>
-            <ul className="space-y-2.5">
+            <h4 className="font-serif font-semibold text-white text-sm mb-5">Perusahaan</h4>
+            <ul className="space-y-3">
               {[
                 { label: 'Tentang Kami', view: 'about' as const },
                 { label: 'Hubungi Kami', view: 'contact' as const },
@@ -85,8 +85,8 @@ export function Footer() {
 
           {/* Kontak */}
           <div>
-            <h4 className="font-serif font-semibold text-white mb-4">Hubungi Kami</h4>
-            <ul className="space-y-3">
+            <h4 className="font-serif font-semibold text-white text-sm mb-5">Hubungi Kami</h4>
+            <ul className="space-y-3.5">
               <li className="flex items-start gap-3 text-sm text-white/60">
                 <Mail className="w-4 h-4 mt-0.5 text-gold shrink-0" />
                 <span>info@penaelit.co.id</span>

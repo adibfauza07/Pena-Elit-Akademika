@@ -36,7 +36,7 @@ export function LoginForm() {
         // Demo login fallback
         const demoUser = email.includes('admin')
           ? { id: 'admin-1', email, name: 'Admin Pena Elit', role: 'admin' as const, isOnboarded: true }
-          : { id: 'user-1', email, name: email.split('@')[0], role: 'user' as const, isOnboarded: true };
+          : { id: 'user-1', email, name: email.split('@')[0], role: 'user' as const, isOnboarded: false };
         setUser(demoUser);
         toast.success(`Selamat datang, ${demoUser.name}! (Demo Mode)`);
         setView(demoUser.role === 'admin' ? 'admin-dashboard' : 'user-dashboard');
