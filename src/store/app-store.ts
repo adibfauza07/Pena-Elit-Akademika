@@ -3,7 +3,7 @@ import type { AppView, UserSession } from "@/types";
 
 const VIEW_ORDER: AppView[] = [
   'landing', 'templates', 'consultation', 'jurnal', 'ai-generator',
-  'pricing', 'about', 'contact', 'login', 'register',
+  'pricing', 'blog-detail', 'about', 'contact', 'privacy', 'terms', 'login', 'register',
   'user-dashboard', 'admin-dashboard',
 ];
 
@@ -23,6 +23,7 @@ interface AppState {
   sidebarCollapsed: boolean;
   userDashTab: string;
   adminDashTab: string;
+  selectedArticleId: number | null;
 
   setView: (view: AppView) => void;
   goBack: () => void;
@@ -32,6 +33,7 @@ interface AppState {
   setSidebarCollapsed: (collapsed: boolean) => void;
   setUserDashTab: (tab: string) => void;
   setAdminDashTab: (tab: string) => void;
+  setSelectedArticleId: (id: number | null) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -43,6 +45,7 @@ export const useAppStore = create<AppState>((set) => ({
   sidebarCollapsed: false,
   userDashTab: "overview",
   adminDashTab: "overview",
+  selectedArticleId: null,
 
   setView: (view) =>
     set((state) => ({
@@ -63,4 +66,5 @@ export const useAppStore = create<AppState>((set) => ({
   setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
   setUserDashTab: (tab) => set({ userDashTab: tab }),
   setAdminDashTab: (tab) => set({ adminDashTab: tab }),
+  setSelectedArticleId: (id) => set({ selectedArticleId: id }),
 }));

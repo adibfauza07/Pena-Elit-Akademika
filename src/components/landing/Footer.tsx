@@ -155,12 +155,12 @@ export function Footer() {
               {[
                 { label: 'Tentang Kami', view: 'about' as const },
                 { label: 'Hubungi Kami', view: 'contact' as const },
-                { label: 'Kebijakan Privasi', view: undefined },
-                { label: 'Syarat & Ketentuan', view: undefined },
+                { label: 'Kebijakan Privasi', view: 'privacy' as const },
+                { label: 'Syarat & Ketentuan', view: 'terms' as const },
                 { label: 'FAQ', view: 'pricing' as const },
-              ].map((item, i) => (
-                <li key={i}>
-                  <button onClick={() => handleFooterLink(item.label, item.view)} className="text-sm text-white/60 hover:text-gold transition-colors">
+              ].map((item) => (
+                <li key={item.view}>
+                  <button onClick={() => handleNav(item.view)} className="text-sm text-white/60 hover:text-gold transition-colors">
                     {item.label}
                   </button>
                 </li>

@@ -1,13 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { PRICING_DATA } from '@/data/mock-data';
 import { useAppStore } from '@/store/app-store';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Crown, Zap, ArrowRight, Sparkles, CheckCircle2, X, ChevronDown } from 'lucide-react';
+import { Check, Crown, Zap, ArrowRight, Sparkles, CheckCircle2, X, ChevronDown, Info } from 'lucide-react';
 
 type CellValue = string;
 
@@ -79,6 +78,39 @@ function CellContent({ value, isCheck }: { value: CellValue; isCheck?: boolean }
   return <span className="text-sm text-charcoal-light font-medium">{value}</span>;
 }
 
+function FloatingDots() {
+  const dots = useMemo(() =>
+    Array.from({ length: 12 }, (_, i) => ({
+      id: i,
+      left: `${(i * 8.5 + 3) % 95}%`,
+      top: `${(i * 13 + 7) % 90}%`,
+      size: 3 + (i % 3),
+      delay: i * 1.5,
+      duration: 18 + (i % 5) * 2,
+      opacity: 0.08 + (i % 3) * 0.04,
+    })),
+  []);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {dots.map((dot) => (
+        <div
+          key={dot.id}
+          className="absolute rounded-full bg-teal"
+          style={{
+            left: dot.left,
+            top: dot.top,
+            width: dot.size,
+            height: dot.size,
+            opacity: dot.opacity,
+            animation: `float-dot ${6 + (dot.id % 3) * 2}s ease-in-out infinite ${dot.delay % 5}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function Pricing() {
   const { setView, user } = useAppStore();
   const [showComparison, setShowComparison] = useState(false);
@@ -94,9 +126,12 @@ export function Pricing() {
 
   return (
     <section id="pricing" className="py-20 lg:py-28 bg-white relative overflow-hidden">
-      {/* Subtle background orbs */}
-      <div className="absolute top-1/2 left-0 w-72 h-72 rounded-full bg-teal/[0.02] blur-3xl -translate-y-1/2" />
-      <div className="absolute top-1/3 right-0 w-64 h-64 rounded-full bg-gold/[0.02] blur-3xl" />
+      {/* Floating dots background */}
+      <FloatingDots />
+
+      {/* Gradient orbs */}
+      <div className="absolute top-1/2 left-0 w-72 h-72 rounded-full bg-teal/[0.03] blur-3xl -translate-y-1/2" />
+      <div className="absolute top-1/3 right-0 w-64 h-64 rounded-full bg-gold/[0.03] blur-3xl" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
@@ -105,6 +140,17 @@ export function Pricing() {
           viewport={{ once: true }}
           className="text-center mb-14"
         >
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 mb-4"
+          >
+            <div className="h-px w-8 bg-gradient-to-r from-transparent to-teal/30" />
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal">Investasi Cerdas</p>
+            <div className="h-px w-8 bg-gradient-to-l from-transparent to-teal/30" />
+          </motion.div>
           <h2 className="font-serif text-3xl lg:text-4xl font-bold text-charcoal mb-4 section-divider">
             Paket Harga Premium
           </h2>
@@ -122,21 +168,21 @@ export function Pricing() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.15, type: 'spring', stiffness: 100, damping: 20 }}
             >
-              <Card className={`relative h-full flex flex-col overflow-hidden rounded-2xl transition-all duration-400 ${
+              <Card className={`relative h-full flex flex-col overflow-hidden rounded-2xl group ${
                 pkg.isPopular
-                  ? 'border-2 border-gold/60 glow-gold scale-[1.03] shadow-2xl'
-                  : 'bg-white border border-border/40 shadow-lg hover:shadow-xl hover:border-gold/30 hover:-translate-y-1'
+                  ? 'border-2 border-gold/60 glow-gold scale-[1.03] shadow-2xl pricing-card-premium'
+                  : 'bg-white border border-border/40 shadow-lg hover:shadow-xl hover:border-gold/30 hover:-translate-y-1 transition-all duration-400'
               }`}>
                 {pkg.isPopular && (
                   <>
-                    {/* Top banner */}
-                    <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-gold-dark via-gold to-gold-light text-white text-center py-2 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 z-20">
+                    {/* Shimmer ribbon banner */}
+                    <div className="absolute top-0 left-0 right-0 ribbon-shimmer text-white text-center py-2 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 z-20">
                       <Crown className="w-3.5 h-3.5" />
-                      Best Value
+                      Paket Terpopuler
                     </div>
-                    {/* Save badge */}
+                    {/* Save badge with pulse */}
                     <div className="absolute -top-1 right-4 z-30">
-                      <div className="bg-gradient-to-br from-rose-500 to-rose-600 text-white text-[10px] font-bold px-3 py-1 rounded-b-lg shadow-lg shadow-rose-500/20 flex items-center gap-1">
+                      <div className="bg-gradient-to-br from-rose-500 to-rose-600 text-white text-[10px] font-bold px-3 py-1 rounded-b-lg shadow-lg shadow-rose-500/20 flex items-center gap-1 badge-pulse">
                         <Sparkles className="w-2.5 h-2.5" />
                         Hemat 25%
                       </div>
@@ -164,7 +210,14 @@ export function Pricing() {
                 <CardContent className="flex-1 pt-2 pb-6 px-6">
                   <ul className="space-y-1 mb-8">
                     {pkg.features.map((f, fi) => (
-                      <li key={fi} className="pricing-feature flex items-start gap-2.5 text-sm">
+                      <motion.li
+                        key={fi}
+                        initial={{ opacity: 0, x: -10 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.3 + fi * 0.08, duration: 0.3 }}
+                        className="pricing-feature flex items-start gap-2.5 text-sm"
+                      >
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
                           pkg.isPopular
                             ? 'bg-gold/10'
@@ -173,20 +226,29 @@ export function Pricing() {
                           <Check className={`w-3 h-3 ${pkg.isPopular ? 'text-gold-dark' : 'text-teal'}`} />
                         </div>
                         <span className="text-charcoal-light leading-snug">{f}</span>
-                      </li>
+                      </motion.li>
                     ))}
                   </ul>
+
+                  {/* Hover reveal: extra info */}
+                  <div className="overflow-hidden max-h-0 group-hover:max-h-10 transition-all duration-500 opacity-0 group-hover:opacity-100 -mt-4 mb-4">
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <Info className="w-3 h-3" />
+                      <span>{pkg.isPopular ? 'Termasuk 2 bonus eksklusif' : 'Bisa upgrade kapan saja'}</span>
+                    </div>
+                  </div>
+
                   <Button
                     onClick={() => handleOrder(pkg)}
-                    className={`w-full py-5 text-sm font-semibold rounded-xl transition-all duration-300 group ${
+                    className={`w-full py-5 text-sm font-semibold rounded-xl transition-all duration-300 group/btn shimmer-btn ${
                       pkg.isPopular
                         ? 'bg-gradient-to-r from-gold-dark via-gold to-gold-light hover:from-gold hover:via-gold-light hover:to-gold text-white shadow-lg shadow-gold/25 hover:shadow-xl hover:shadow-gold/30'
                         : 'bg-teal-gradient hover:opacity-90 text-white shadow-lg shadow-teal/20 hover:shadow-xl hover:shadow-teal/25'
                     }`}
                   >
-                    <Zap className="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform" />
+                    <Zap className="w-4 h-4 mr-2 group-hover/btn:rotate-12 transition-transform" />
                     Pesan Sekarang
-                    <ArrowRight className="w-4 h-4 ml-1.5 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+                    <ArrowRight className="w-4 h-4 ml-1.5 opacity-0 -translate-x-2 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all duration-300" />
                   </Button>
                 </CardContent>
               </Card>

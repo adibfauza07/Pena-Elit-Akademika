@@ -1,7 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Search, FileText, Sparkles, ArrowRight, Check, Trophy } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { Search, FileText, Sparkles, ArrowRight, Check, Trophy, Quote } from 'lucide-react';
 import { useAppStore } from '@/store/app-store';
 import { Button } from '@/components/ui/button';
 
@@ -33,6 +34,8 @@ const STEPS = [
   },
 ];
 
+const CONFETTI_COLORS = ['#0D9488', '#D4A853', '#14B8A6', '#E8C97A', '#0F766E', '#B8922E'];
+
 function AnimatedCheckmark() {
   return (
     <motion.div
@@ -54,11 +57,53 @@ function AnimatedCheckmark() {
   );
 }
 
-export function HowItWorks() {
-  const { setView } = useAppStore();
+function ConfettiParticles() {
+  const [particles] = useState(() =>
+    Array.from({ length: 12 }, (_, i) => ({
+      id: i,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      left: `${15 + Math.random() * 70}%`,
+      delay: Math.random() * 0.5,
+      size: 4 + Math.random() * 4,
+      rotation: Math.random() * 360,
+    }))
+  );
 
   return (
-    <section className="py-20 lg:py-28 bg-white relative overflow-hidden">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="confetti-particle"
+          style={{
+            backgroundColor: p.color,
+            left: p.left,
+            top: '20%',
+            width: p.size,
+            height: p.size,
+            borderRadius: Math.random() > 0.5 ? '50%' : '1px',
+            transform: `rotate(${p.rotation}deg)`,
+            animationDelay: `${p.delay}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function HowItWorks() {
+  const { setView } = useAppStore();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  // Parallax: subtle Y movement
+  const parallaxY = useTransform(scrollYProgress, [0, 1], [30, -30]);
+
+  return (
+    <section ref={sectionRef} className="py-20 lg:py-28 bg-white relative overflow-hidden">
       {/* Subtle background decoration */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-cream/50 to-transparent rounded-full blur-3xl" />
 
@@ -100,8 +145,8 @@ export function HowItWorks() {
           </motion.p>
         </motion.div>
 
-        {/* Steps Container */}
-        <div className="relative">
+        {/* Steps Container with parallax */}
+        <motion.div style={{ y: parallaxY }} className="relative">
           {/* Desktop: horizontal gradient progress line */}
           <div className="hidden lg:block absolute top-[3.25rem] left-[12%] right-[12%] h-[2px]">
             <div className="w-full h-full bg-gradient-to-r from-teal/20 via-teal/40 to-emerald-400/40 rounded-full" />
@@ -138,6 +183,9 @@ export function HowItWorks() {
                 className="relative"
               >
                 <div className={`relative bg-white rounded-2xl p-6 sm:p-7 border border-border/30 shadow-sm hover:shadow-xl hover:shadow-charcoal/[0.06] hover:-translate-y-1.5 transition-all duration-300 ${item.isFinal ? 'ring-1 ring-emerald-400/20 bg-gradient-to-br from-emerald-50/50 to-white' : 'hover:border-teal/20'}`}>
+                  {/* Confetti particles on final step */}
+                  {item.isFinal && <ConfettiParticles />}
+
                   {/* Step icon with gradient background */}
                   <div className="relative mb-5">
                     <div className={`w-[3.25rem] h-[3.25rem] rounded-2xl ${item.isFinal ? 'bg-gradient-to-br from-emerald-400/15 to-emerald-400/5' : 'bg-gradient-to-br from-teal/15 to-teal/5'} flex items-center justify-center transition-all duration-300`}>
@@ -147,7 +195,6 @@ export function HowItWorks() {
                     {/* Step number badge with glow */}
                     <div className={`absolute -top-1.5 -right-1.5 w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-lg ${item.isFinal ? 'bg-gradient-to-br from-emerald-400 to-emerald-500 shadow-emerald-400/30' : 'bg-gradient-to-br from-teal to-teal-dark shadow-teal/30'}`}>
                       {item.step}
-                      {/* Subtle glow ring */}
                       <div className={`absolute inset-0 rounded-full ${item.isFinal ? 'bg-emerald-400/30' : 'bg-teal/30'} blur-sm -z-10`} />
                     </div>
 
@@ -162,7 +209,15 @@ export function HowItWorks() {
                   <h3 className={`font-serif text-lg font-bold mb-2 ${item.isFinal ? 'text-emerald-700' : 'text-charcoal'}`}>
                     {item.title}
                   </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}
+
+                    {/* Hover reveal extra info */}
+                    {item.isFinal && (
+                      <span className="block mt-2 text-xs text-emerald-600/70 font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                        Selamat! 🎓
+                      </span>
+                    )}
+                  </p>
 
                   {/* Decorative bottom accent on hover */}
                   <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-gradient-to-r from-transparent via-teal to-transparent group-hover:w-3/4 transition-all duration-500 rounded-full" />
@@ -183,7 +238,35 @@ export function HowItWorks() {
               </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
+
+        {/* Testimonial Quote */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.5, duration: 0.6 }}
+          className="mt-16 lg:mt-20"
+        >
+          <div className="relative max-w-2xl mx-auto card-premium p-6 sm:p-8 rounded-2xl">
+            <div className="quote-watermark">"</div>
+            <Quote className="w-6 h-6 text-gold/40 mb-3" />
+            <blockquote className="font-serif text-base sm:text-lg text-charcoal/80 leading-relaxed italic mb-4">
+              &ldquo;Dari awal pilih templat sampai sidang, semua berjalan lancar. Konsultan yang membimbing saya sangat profesional dan responsif. Skripsi saya mendapat nilai A!&rdquo;
+            </blockquote>
+            <div className="flex items-center gap-3">
+              <div className="avatar-gradient-ring">
+                <div className="w-10 h-10 rounded-full bg-cream flex items-center justify-center">
+                  <span className="text-sm font-bold text-teal-dark">RA</span>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-charcoal">Rina Anjani</p>
+                <p className="text-xs text-muted-foreground">Mahasiswa Manajemen — Universitas Indonesia</p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -194,7 +277,7 @@ export function HowItWorks() {
         >
           <Button
             onClick={() => { setView('templates'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="bg-teal hover:bg-teal-dark text-white font-semibold shadow-lg shadow-teal/20 hover:shadow-xl hover:shadow-teal/30 transition-all duration-300 hover:scale-[1.02] px-8"
+            className="bg-teal hover:bg-teal-dark text-white font-semibold shadow-lg shadow-teal/20 hover:shadow-xl hover:shadow-teal/30 transition-all duration-300 hover:scale-[1.02] px-8 shimmer-btn"
           >
             Mulai Sekarang
             <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />

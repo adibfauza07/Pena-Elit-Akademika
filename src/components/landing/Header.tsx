@@ -48,26 +48,35 @@ export function Header() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled || isDashboard
-          ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-border'
+          ? 'bg-white/95 backdrop-blur-md shadow-sm header-glow'
           : 'bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
-          <button onClick={() => handleNav('landing')} className="flex items-center gap-3 shrink-0">
+          <motion.button
+            onClick={() => handleNav('landing')}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex items-center gap-3 shrink-0 group"
+          >
             <div className="w-10 h-10 rounded-full bg-teal/10 flex items-center justify-center overflow-hidden">
               <Image src="/images/logo.png" alt="PENA ELIT" width={36} height={36} className="rounded-full object-cover" />
             </div>
             <div className="hidden sm:block">
-              <span className="font-serif font-bold text-base lg:text-lg text-charcoal leading-tight block">
+              <span className={`font-serif font-bold text-base lg:text-lg leading-tight block transition-all duration-300 ${
+                scrolled || isDashboard ? 'text-charcoal group-hover:logo-shimmer' : 'text-white'
+              }`}>
                 PENA ELIT
               </span>
-              <span className="text-[10px] lg:text-xs text-muted-foreground tracking-[0.15em] uppercase block">
+              <span className={`text-[10px] lg:text-xs tracking-[0.15em] uppercase block transition-all duration-300 ${
+                scrolled || isDashboard ? 'text-muted-foreground' : 'text-white/60'
+              }`}>
                 Akademika
               </span>
             </div>
-          </button>
+          </motion.button>
 
           {/* Desktop Nav */}
           <nav className="hidden xl:flex items-center gap-0.5">
@@ -88,15 +97,15 @@ export function Header() {
                   }`}
                 >
                   {item.label}
-                  {/* Active indicator underline */}
+                  {/* Active indicator - sliding dot */}
                   {isActive && (
                     <motion.div
-                      layoutId="nav-active-indicator"
-                      className={`absolute bottom-0 left-3.5 right-3.5 h-0.5 rounded-full ${
+                      layoutId="nav-active-dot"
+                      className={`absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full ${
                         scrolled ? 'bg-teal' : 'bg-gold'
                       }`}
-                      style={{ originX: 0 }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                      style={{ originX: 0.5 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                     />
                   )}
                 </button>
@@ -174,7 +183,7 @@ export function Header() {
                   {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-80 p-0 bg-background">
+              <SheetContent side="right" className="w-80 p-0 glass-card border-l border-white/20" style={{ backdropFilter: 'blur(32px)', WebkitBackdropFilter: 'blur(32px)' }}>
                 <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
                 <div className="p-5 border-b border-border/50">
                   <div className="flex items-center gap-3">
@@ -193,9 +202,9 @@ export function Header() {
                     return (
                       <motion.button
                         key={item.view}
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.03, duration: 0.2 }}
+                        initial={{ opacity: 0, x: 30, filter: 'blur(4px)' }}
+                        animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                        transition={{ delay: 0.08 + i * 0.05, duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
                         onClick={() => handleNav(item.view)}
                         className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                           isActive
@@ -211,9 +220,9 @@ export function Header() {
                   })}
                   {user && (
                     <motion.button
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: NAV_ITEMS.length * 0.03, duration: 0.2 }}
+                      initial={{ opacity: 0, x: 30, filter: 'blur(4px)' }}
+                      animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                      transition={{ delay: 0.08 + NAV_ITEMS.length * 0.05, duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
                       onClick={() => handleNav(user.role === 'admin' ? 'admin-dashboard' : 'user-dashboard')}
                       className="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-charcoal-light hover:bg-cream/80 hover:text-charcoal flex items-center gap-2.5 transition-all duration-200"
                     >

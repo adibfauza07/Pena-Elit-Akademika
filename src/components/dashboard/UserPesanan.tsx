@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
 import {
   FileText,
   Download,
@@ -30,15 +31,31 @@ import {
   CreditCard,
   ClipboardList,
   PackageCheck,
-  X,
+  RefreshCw,
+  MessageSquare,
+  FileDown,
+  HardDrive,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '@/lib/utils';
 
 // ---------------------------------------------------------------------------
 // Types & Data
 // ---------------------------------------------------------------------------
 
 type OrderStatus = 'Menunggu' | 'Pembayaran' | 'Proses' | 'Selesai';
+
+interface OrderItem {
+  name: string;
+  format: string;
+  university: string;
+}
+
+interface OrderFile {
+  name: string;
+  size: string;
+  type: string;
+}
 
 interface Order {
   id: string;
@@ -48,14 +65,30 @@ interface Order {
   status: OrderStatus;
   date: string;
   estimatedDelivery?: string;
+  items?: OrderItem[];
+  files?: OrderFile[];
+  timelineNotes?: string[];
 }
 
 const MOCK_ORDERS: Order[] = [
-  { id: 'ORD-001', title: 'Templat Skripsi Manajemen Keuangan', type: 'Templat', price: 'Rp 149.000', status: 'Selesai', date: '2025-01-10' },
-  { id: 'ORD-002', title: 'Konsultasi Proposal Skripsi', type: 'Konsultasi', price: 'Rp 1.500.000', status: 'Proses', date: '2025-01-12', estimatedDelivery: '2025-01-25' },
-  { id: 'ORD-003', title: 'Proofreading Bab 1-3', type: 'Proofreading', price: 'Rp 500.000', status: 'Selesai', date: '2024-12-28' },
-  { id: 'ORD-004', title: 'Simulasi Sidang', type: 'Konsultasi', price: 'Rp 750.000', status: 'Menunggu', date: '2025-01-15', estimatedDelivery: '2025-02-01' },
-  { id: 'ORD-005', title: 'Templat Tesis Psikologi Klinis', type: 'Templat', price: 'Rp 199.000', status: 'Pembayaran', date: '2025-01-14', estimatedDelivery: '2025-01-30' },
+  {
+    id: 'ORD-001',
+    title: 'Templat Skripsi Manajemen Keuangan',
+    type: 'Templat',
+    price: 'Rp 149.000',
+    status: 'Selesai',
+    date: '2025-01-10',
+    items: [{ name: 'Templat Skripsi Manajemen Keuangan - Format UI', format: 'DOCX', university: 'Universitas Indonesia' }],
+    files: [
+      { name: 'Templat_Skripsi_Manajemen_Keuangan_UI.docx', size: '2.4 MB', type: 'docx' },
+      { name: 'Panduan_Pengisian_Templat.pdf', size: '856 KB', type: 'pdf' },
+    ],
+    timelineNotes: ['Pesanan diterima sistem', 'Pembayaran verified otomatis', 'File templat dikirim via email', 'Pesanan diselesaikan'],
+  },
+  { id: 'ORD-002', title: 'Konsultasi Proposal Skripsi', type: 'Konsultasi', price: 'Rp 1.500.000', status: 'Proses', date: '2025-01-12', estimatedDelivery: '2025-01-25', items: [{ name: 'Konsultasi Proposal Skripsi - 3 Sesi', format: '-', university: 'Universitas Indonesia' }], timelineNotes: ['Pesanan dibuat', 'Menunggu pembayaran', 'Konsultan assigned: Dr. Sari Dewi', 'Sedang berjalan'] },
+  { id: 'ORD-003', title: 'Proofreading Bab 1-3', type: 'Proofreading', price: 'Rp 500.000', status: 'Selesai', date: '2024-12-28', items: [{ name: 'Proofreading Bab 1-3 Skripsi', format: 'DOCX', university: 'Universitas Gadjah Mada' }], files: [{ name: 'Bab1-3_Revised.docx', size: '1.8 MB', type: 'docx' }], timelineNotes: ['Pesanan diterima', 'Pembayaran dikonfirmasi', 'Proofreading selesai dalam 2 hari', 'File revisi dikirim'] },
+  { id: 'ORD-004', title: 'Simulasi Sidang', type: 'Konsultasi', price: 'Rp 750.000', status: 'Menunggu', date: '2025-01-15', estimatedDelivery: '2025-02-01', items: [{ name: 'Simulasi Sidang Skripsi - 2 Sesi', format: '-', university: 'Universitas Airlangga' }], timelineNotes: ['Pesanan dibuat', 'Menunggu pembayaran', 'Menunggu tahap sebelumnya', 'Menunggu tahap sebelumnya'] },
+  { id: 'ORD-005', title: 'Templat Tesis Psikologi Klinis', type: 'Templat', price: 'Rp 199.000', status: 'Pembayaran', date: '2025-01-14', estimatedDelivery: '2025-01-30', items: [{ name: 'Templat Tesis Psikologi Klinis - Format UGM', format: 'DOCX', university: 'Universitas Gadjah Mada' }], timelineNotes: ['Pesanan dibuat', 'Pembayaran sedang diverifikasi', 'Menunggu tahap sebelumnya', 'Menunggu tahap sebelumnya'] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -63,11 +96,18 @@ const MOCK_ORDERS: Order[] = [
 // ---------------------------------------------------------------------------
 
 const ORDER_STEPS = [
-  { key: 'Menunggu', label: 'Pesanan', icon: ClipboardList },
-  { key: 'Pembayaran', label: 'Pembayaran', icon: CreditCard },
-  { key: 'Proses', label: 'Proses', icon: Truck },
+  { key: 'Menunggu', label: 'Pesanan Dibuat', icon: ClipboardList },
+  { key: 'Pembayaran', label: 'Pembayaran Dikonfirmasi', icon: CreditCard },
+  { key: 'Proses', label: 'Sedang Dikerjakan', icon: Truck },
   { key: 'Selesai', label: 'Selesai', icon: PackageCheck },
 ] as const;
+
+const TIMELINE_DATES = [
+  '10 Jan 2025, 14:30',
+  '10 Jan 2025, 14:35',
+  '12 Jan 2025, 09:00',
+  '15 Jan 2025, 16:45',
+];
 
 const STATUS_ORDER: OrderStatus[] = ['Menunggu', 'Pembayaran', 'Proses', 'Selesai'];
 
@@ -84,18 +124,14 @@ function OrderProgressTracker({ status }: { status: OrderStatus }) {
 
   return (
     <div className="w-full">
-      {/* Step indicators */}
       <div className="flex items-center justify-between relative">
-        {/* Background line */}
         <div className="absolute top-5 left-5 right-5 h-0.5 bg-border/60 z-0" />
-        {/* Progress line */}
         <motion.div
           className="absolute top-5 left-5 h-0.5 bg-teal z-0"
           initial={false}
           animate={{ width: `${(currentIdx / (ORDER_STEPS.length - 1)) * (100 - 10)}%` }}
           transition={{ duration: 0.6, ease: 'easeInOut' }}
         />
-
         {ORDER_STEPS.map((step, idx) => {
           const isCompleted = idx < currentIdx;
           const isCurrent = idx === currentIdx;
@@ -104,7 +140,6 @@ function OrderProgressTracker({ status }: { status: OrderStatus }) {
 
           return (
             <div key={step.key} className="flex flex-col items-center relative z-10 flex-1">
-              {/* Circle */}
               <motion.div
                 className={cn(
                   'w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors duration-300',
@@ -121,7 +156,6 @@ function OrderProgressTracker({ status }: { status: OrderStatus }) {
                   <StepIcon className="w-4 h-4" />
                 )}
               </motion.div>
-              {/* Label */}
               <span
                 className={cn(
                   'text-[10px] sm:text-[11px] mt-2 font-medium text-center leading-tight',
@@ -163,135 +197,275 @@ function getStatusIcon(status: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Order Detail Dialog with Timeline
+// File Icon
 // ---------------------------------------------------------------------------
+
+function FileIcon({ type }: { type: string }) {
+  return (
+    <div className="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
+      <FileDown className="w-4.5 h-4.5 text-red-500" />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Enhanced Order Detail Dialog with Vertical Timeline, Files & Actions
+// ---------------------------------------------------------------------------
+
+const dialogVariants = {
+  hidden: { opacity: 0, scale: 0.95, y: 10 },
+  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } },
+  exit: { opacity: 0, scale: 0.95, y: 10, transition: { duration: 0.2 } },
+};
 
 function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open: boolean; onClose: () => void }) {
   if (!order) return null;
   const currentIdx = getStatusIndex(order.status);
   const isInProgress = order.status === 'Proses' || order.status === 'Pembayaran' || order.status === 'Menunggu';
+  const isCompleted = order.status === 'Selesai';
+
+  // Generate dynamic timeline dates based on order date
+  const orderDate = new Date(order.date);
+  const timelineDates = ORDER_STEPS.map((_, idx) => {
+    const d = new Date(orderDate);
+    d.setDate(d.getDate() + idx * 3);
+    d.setHours(14 + idx * 2, 30 + idx * 15);
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  });
+
+  const notes = order.timelineNotes || [
+    'Pesanan diterima sistem',
+    'Menunggu pembayaran',
+    'Menunggu tahap sebelumnya',
+    'Menunggu tahap sebelumnya',
+  ];
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md p-0 gap-0 rounded-2xl border-border/40 shadow-2xl overflow-hidden">
-        <DialogHeader className="bg-gradient-to-r from-teal to-teal-dark p-5 relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.1),transparent_60%)]" />
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-white/70 text-xs font-mono">{order.id}</span>
-              <span className="text-[10px] bg-white/20 backdrop-blur-sm text-white px-2 py-0.5 rounded-full">
-                {order.type}
-              </span>
-            </div>
-            <DialogTitle className="font-serif text-lg text-white leading-tight">{order.title}</DialogTitle>
-            <DialogDescription className="text-white/70 text-xs mt-1">
-              Dipesan pada {new Date(order.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </DialogDescription>
-          </div>
-        </DialogHeader>
-
-        <div className="p-5 space-y-5">
-          {/* Price */}
-          <div className="flex items-center justify-between p-3 bg-cream/80 rounded-xl border border-border/30">
-            <span className="text-sm text-muted-foreground">Total Harga</span>
-            <span className="font-serif text-lg font-bold text-charcoal">{order.price}</span>
-          </div>
-
-          {/* Estimated delivery */}
-          {isInProgress && order.estimatedDelivery && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-3 p-3 bg-gold/5 rounded-xl border border-gold/20"
-            >
-              <div className="w-9 h-9 rounded-lg bg-gold/10 flex items-center justify-center shrink-0">
-                <Calendar className="w-4 h-4 text-gold" />
+      <AnimatePresence>
+        {open && (
+          <DialogContent className="sm:max-w-lg p-0 gap-0 rounded-2xl border-border/40 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+            <motion.div variants={dialogVariants} initial="hidden" animate="visible" exit="exit">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-teal to-teal-dark p-5 relative overflow-hidden">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.1),transparent_60%)]" />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-white/70 text-xs font-mono">{order.id}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] bg-white/20 backdrop-blur-sm text-white px-2 py-0.5 rounded-full">
+                        {order.type}
+                      </span>
+                      <span className={cn(
+                        'text-[10px] px-2 py-0.5 rounded-full font-medium',
+                        isCompleted ? 'bg-emerald-400/20 text-emerald-100' :
+                        isInProgress ? 'bg-gold/20 text-gold-light' :
+                        'bg-white/15 text-white/80'
+                      )}>
+                        {order.status}
+                      </span>
+                    </div>
+                  </div>
+                  <DialogTitle className="font-serif text-lg text-white leading-tight">{order.title}</DialogTitle>
+                  <DialogDescription className="text-white/70 text-xs mt-1">
+                    Dipesan pada {new Date(order.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                  </DialogDescription>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Estimasi Selesai</p>
-                <p className="text-sm font-semibold text-gold-dark">
-                  {new Date(order.estimatedDelivery).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
-                </p>
+
+              <div className="p-5 space-y-5">
+                {/* Price */}
+                <div className="flex items-center justify-between p-3 bg-cream/80 rounded-xl border border-border/30">
+                  <span className="text-sm text-muted-foreground">Total Harga</span>
+                  <span className="font-serif text-lg font-bold text-charcoal">{order.price}</span>
+                </div>
+
+                {/* Order Items */}
+                {order.items && order.items.length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-charcoal mb-3 flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-teal" />
+                      Detail Item
+                    </h4>
+                    {order.items.map((item, idx) => (
+                      <div key={idx} className="p-3 rounded-xl bg-white border border-border/40 space-y-2">
+                        <p className="text-sm font-medium text-charcoal">{item.name}</p>
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                          <span className="bg-cream/80 px-2 py-0.5 rounded-md">Format: {item.format}</span>
+                          <span className="bg-cream/80 px-2 py-0.5 rounded-md">{item.university}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Estimated delivery */}
+                {isInProgress && order.estimatedDelivery && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex items-center gap-3 p-3 bg-gold/5 rounded-xl border border-gold/20"
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-gold/10 flex items-center justify-center shrink-0">
+                      <Calendar className="w-4 h-4 text-gold" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Estimasi Selesai</p>
+                      <p className="text-sm font-semibold text-gold-dark">
+                        {new Date(order.estimatedDelivery).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* Progress Tracker (horizontal) */}
+                <div>
+                  <h4 className="text-sm font-semibold text-charcoal mb-4">Status Pesanan</h4>
+                  <OrderProgressTracker status={order.status} />
+                </div>
+
+                <Separator />
+
+                {/* Vertical Timeline */}
+                <div>
+                  <h4 className="text-sm font-semibold text-charcoal mb-4 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-teal" />
+                    Timeline Pesanan
+                  </h4>
+                  <div className="relative space-y-0">
+                    {ORDER_STEPS.map((step, idx) => {
+                      const isCompleted = idx < currentIdx;
+                      const isCurrent = idx === currentIdx;
+                      const isFuture = idx > currentIdx;
+                      const StepIcon = step.icon;
+                      const isLast = idx === ORDER_STEPS.length - 1;
+
+                      return (
+                        <motion.div
+                          key={step.key}
+                          initial={false}
+                          animate={{ opacity: isFuture ? 0.4 : 1 }}
+                          className="flex gap-4"
+                        >
+                          {/* Timeline line & dot */}
+                          <div className="flex flex-col items-center">
+                            <div className={cn(
+                              'w-8 h-8 rounded-full flex items-center justify-center border-2 shrink-0 transition-colors duration-300',
+                              isCompleted && 'bg-teal border-teal text-white',
+                              isCurrent && 'border-gold bg-gold/10 text-gold',
+                              isFuture && 'bg-white border-border text-muted-foreground/40'
+                            )}>
+                              {isCompleted ? (
+                                <CheckCircle className="w-4 h-4" />
+                              ) : (
+                                <StepIcon className="w-3.5 h-3.5" />
+                              )}
+                            </div>
+                            {!isLast && (
+                              <div className={cn(
+                                'w-0.5 flex-1 min-h-[24px] transition-colors duration-300',
+                                isCompleted ? 'bg-teal' : 'bg-border/50'
+                              )} />
+                            )}
+                          </div>
+
+                          {/* Content */}
+                          <div className={cn('pb-5', isLast && 'pb-0')}>
+                            <p className={cn(
+                              'text-sm font-medium',
+                              isCompleted && 'text-charcoal',
+                              isCurrent && 'text-gold-dark',
+                              isFuture && 'text-muted-foreground'
+                            )}>
+                              {step.label}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground mt-0.5">{timelineDates[idx]}</p>
+                            <p className="text-xs text-muted-foreground/80 mt-0.5 italic">
+                              {notes[idx]}
+                            </p>
+                            {isCurrent && (
+                              <span className="inline-flex items-center gap-1.5 text-[10px] text-gold-dark bg-gold/5 border border-gold/15 px-2 py-0.5 rounded-full mt-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+                                Sedang berlangsung
+                              </span>
+                            )}
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* File Attachments */}
+                {order.files && order.files.length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-charcoal mb-3 flex items-center gap-2">
+                      <HardDrive className="w-4 h-4 text-teal" />
+                      File Terlampir
+                    </h4>
+                    <div className="space-y-2">
+                      {order.files.map((file, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-3 p-3 rounded-xl bg-white border border-border/40 hover:border-teal/20 hover:shadow-sm transition-all duration-200 group cursor-pointer"
+                        >
+                          <FileIcon type={file.type} />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-charcoal truncate">{file.name}</p>
+                            <p className="text-[11px] text-muted-foreground">{file.size}</p>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0 text-teal opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-teal/5"
+                          >
+                            <Download className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="space-y-2 pt-1">
+                  {isCompleted && (
+                    <Button className="w-full bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 font-semibold">
+                      <Download className="w-4 h-4 mr-2" />Unduh File
+                    </Button>
+                  )}
+                  {isCompleted && (
+                    <Button
+                      variant="outline"
+                      className="w-full border-border/60 hover:border-gold/30 hover:bg-gold/5 hover:text-gold-dark py-5 rounded-xl transition-all duration-200 font-medium"
+                    >
+                      <RefreshCw className="w-4 h-4 mr-2" />Minta Revisi
+                    </Button>
+                  )}
+                  {isInProgress && (
+                    <Button
+                      variant="outline"
+                      className="w-full border-border/60 hover:border-teal/30 hover:bg-teal/5 hover:text-teal py-5 rounded-xl transition-all duration-200 font-medium"
+                    >
+                      <MessageSquare className="w-4 h-4 mr-2" />Hubungi Konsultan
+                    </Button>
+                  )}
+                  {!isCompleted && (
+                    <Button
+                      variant="outline"
+                      className="w-full border-border/60 hover:border-teal/30 hover:bg-teal/5 hover:text-teal py-5 rounded-xl transition-all duration-200 font-medium"
+                    >
+                      <MessageSquare className="w-4 h-4 mr-2" />Hubungi Konsultan
+                    </Button>
+                  )}
+                </div>
               </div>
             </motion.div>
-          )}
-
-          {/* Progress Tracker */}
-          <div>
-            <h4 className="text-sm font-semibold text-charcoal mb-4">Status Pesanan</h4>
-            <OrderProgressTracker status={order.status} />
-          </div>
-
-          {/* Step details */}
-          <div className="space-y-3 pt-2">
-            {ORDER_STEPS.map((step, idx) => {
-              const isCompleted = idx < currentIdx;
-              const isCurrent = idx === currentIdx;
-              const isFuture = idx > currentIdx;
-              const StepIcon = step.icon;
-
-              return (
-                <motion.div
-                  key={step.key}
-                  initial={false}
-                  animate={{ opacity: isFuture ? 0.4 : 1 }}
-                  className="flex items-center gap-3"
-                >
-                  <div
-                    className={cn(
-                      'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors',
-                      isCompleted && 'bg-teal/10 text-teal',
-                      isCurrent && 'bg-gold/10 text-gold',
-                      isFuture && 'bg-cream text-muted-foreground/40'
-                    )}
-                  >
-                    {isCompleted ? (
-                      <CheckCircle className="w-3.5 h-3.5" />
-                    ) : (
-                      <StepIcon className="w-3.5 h-3.5" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className={cn(
-                      'text-sm font-medium',
-                      isCompleted && 'text-charcoal',
-                      isCurrent && 'text-gold-dark',
-                      isFuture && 'text-muted-foreground'
-                    )}>
-                      {step.label}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {isCompleted && 'Telah selesai'}
-                      {isCurrent && 'Sedang berlangsung…'}
-                      {isFuture && 'Menunggu tahap sebelumnya'}
-                    </p>
-                  </div>
-                  {isCurrent && (
-                    <div className="w-2 h-2 rounded-full bg-gold animate-pulse shrink-0" />
-                  )}
-                </motion.div>
-              );
-            })}
-          </div>
-
-          {/* Action */}
-          {order.status === 'Selesai' && (
-            <Button className="w-full bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20">
-              <Download className="w-4 h-4 mr-2" />Unduh File
-            </Button>
-          )}
-        </div>
-      </DialogContent>
+          </DialogContent>
+        )}
+      </AnimatePresence>
     </Dialog>
   );
-}
-
-// ---------------------------------------------------------------------------
-// Helper
-// ---------------------------------------------------------------------------
-
-function cn(...classes: (string | false | null | undefined)[]) {
-  return classes.filter(Boolean).join(' ');
 }
 
 // ---------------------------------------------------------------------------
@@ -336,7 +510,6 @@ export function UserPesanan() {
                     </span>
                   </div>
 
-                  {/* Mini progress bar for non-completed orders */}
                   {isTracking && (
                     <div className="pl-12">
                       <div className="flex items-center gap-1">
@@ -398,12 +571,12 @@ export function UserPesanan() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {MOCK_ORDERS.map((o, idx) => {
+              {MOCK_ORDERS.map((o) => {
                 const isTracking = o.status !== 'Selesai';
                 return (
                   <TableRow
                     key={o.id}
-                    className={`dash-table-row border-border/40 cursor-pointer hover:bg-teal/[0.03]`}
+                    className="dash-table-row border-border/40 cursor-pointer hover:bg-teal/[0.03]"
                     onClick={() => setSelectedOrder(o)}
                   >
                     <TableCell className="text-xs text-muted-foreground font-mono">{o.id}</TableCell>

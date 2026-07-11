@@ -1,10 +1,18 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { MessageCircle, X, Send, Sparkles, ArrowRight, ChevronRight } from 'lucide-react';
+import {
+  MessageCircle,
+  X,
+  Send,
+  Sparkles,
+  ChevronRight,
+  Trash2,
+  AlertCircle,
+  Bot,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAppStore } from '@/store/app-store';
-import { Button } from '@/components/ui/button';
 import type { AppView } from '@/types';
 
 interface ChatMessage {
@@ -12,6 +20,8 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;
   actions?: { label: string; view: AppView }[];
+  timestamp: Date;
+  isError?: boolean;
 }
 
 const QUICK_REPLIES = [
@@ -21,46 +31,53 @@ const QUICK_REPLIES = [
   'Generator judul AI',
 ];
 
-function getResponse(message: string): { text: string; actions?: { label: string; view: AppView }[] } {
+// Fallback keyword responses when API fails
+function getFallbackResponse(message: string): { text: string; actions?: { label: string; view: AppView }[] } {
   const lower = message.toLowerCase();
 
   if (lower.includes('templat') || lower.includes('pesan') || lower.includes('order')) {
     return {
-      text: 'Untuk memesan templat skripsi, Anda bisa:\n\n1. Kunjungi halaman Templat kami\n2. Pilih templat sesuai jurusan\n3. Tambahkan ke keranjang dan lakukan pembayaran\n\nSemua templat sudah disesuaikan dengan format universitas ternama di Indonesia dan dilengkapi panduan penggunaan lengkap.',
+      text: 'Untuk memesan templat skripsi, Anda bisa:\n\n1. Kunjungi halaman Templat kami\n2. Pilih templat sesuai jurusan\n3. Tambahkan ke keranjang dan lakukan pembayaran\n\nSemua templat sudah disesuaikan dengan format universitas ternama di Indonesia.',
       actions: [{ label: 'Lihat Templat', view: 'templates' }],
     };
   }
 
   if (lower.includes('harga') || lower.includes('paket') || lower.includes('biaya')) {
     return {
-      text: 'Kami menyediakan 3 paket harga:\n\n• **Starter** — Rp 149.000 (3 templat + panduan dasar)\n• **Premium** — Rp 349.000 (8 templat + konsultasi 2x + AI generator)\n• **Platinum** — Rp 599.000 (Semua akses + konsultasi tak terbatas + prioritas)\n\nSemua paket sudah termasuk garansi revisi dan dukungan 24/7!',
+      text: 'Kami menyediakan 3 paket harga:\n\n• Paket Templat — Rp 149.000\n• Paket Proposal — Rp 1.500.000\n• Paket Skripsi Lengkap — Rp 4.500.000\n\nSemua paket sudah termasuk garansi revisi dan dukungan!',
       actions: [{ label: 'Lihat Paket Harga', view: 'pricing' }],
     };
   }
 
   if (lower.includes('konsultasi') || lower.includes('bimbingan')) {
     return {
-      text: 'Layanan konsultasi kami mencakup:\n\n• Bimbingan metodologi penelitian\n• Review proposal dan bab-bab skripsi\n• Konsultasi statistik dan analisis data\n• Panduan format dan citation\n\nTim kami terdiri dari 50+ konsultan bersertifikasi dari berbagai universitas ternama.',
+      text: 'Layanan konsultasi kami mencakup:\n\n• Bimbingan metodologi penelitian\n• Review proposal dan bab-bab skripsi\n• Konsultasi statistik dan analisis data\n• Panduan format dan citation',
       actions: [{ label: 'Booking Konsultasi', view: 'consultation' }],
     };
   }
 
   if (lower.includes('ai') || lower.includes('judul') || lower.includes('generator')) {
     return {
-      text: 'Generator Judul AI kami dapat membantu Anda:\n\n• Membuat 10+ judul skripsi yang relevan\n• Berdasarkan jurusan dan topik minat Anda\n• Sudah dicek orisinalitasnya\n• Dilengkapi dengan deskripsi singkat tiap judul\n\nCoba sekarang — gratis untuk pengguna terdaftar!',
+      text: 'Generator Judul AI kami dapat membantu Anda:\n\n• Membuat 10+ judul skripsi yang relevan\n• Berdasarkan jurusan dan topik minat Anda\n• Sudah dicek orisinalitasnya\n\nCoba sekarang — gratis untuk pengguna terdaftar!',
       actions: [{ label: 'Coba Generator AI', view: 'ai-generator' }],
     };
   }
 
   return {
-    text: 'Halo! 👋 Terima kasih telah menghubungi Pena Elit Akademika.\n\nKami siap membantu perjalanan akademik Anda. Untuk bantuan lebih personal, silakan hubungi kami melalui halaman kontak atau WhatsApp.',
-    actions: [{ label: 'Hubungi Kami', view: 'contact' }],
+    text: 'Halo! 👋 Terima kasih telah menghubungi Pena Elit Akademika.\n\nKami siap membantu perjalanan akademik Anda. Silakan tanyakan tentang layanan kami.',
   };
+}
+
+function formatTime(date: Date): string {
+  return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 }
 
 function TypingIndicator() {
   return (
     <div className="flex items-end gap-2 px-4">
+      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-teal to-teal-dark flex items-center justify-center flex-shrink-0 shadow-sm">
+        <Sparkles className="w-3.5 h-3.5 text-white" />
+      </div>
       <div className="bg-cream border-l-[3px] border-l-teal rounded-xl rounded-bl-sm px-4 py-3 shadow-sm">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-teal/50 animate-bounce" style={{ animationDelay: '0ms' }} />
@@ -71,6 +88,9 @@ function TypingIndicator() {
     </div>
   );
 }
+
+// Session ID for conversation continuity
+const SESSION_ID = `session-${Date.now()}`;
 
 export function ChatWidget() {
   const { currentView, setView } = useAppStore();
@@ -101,34 +121,86 @@ export function ChatWidget() {
     }
   }, [isOpen]);
 
+  const clearChat = useCallback(async () => {
+    setMessages([]);
+    try {
+      await fetch(`/api/chat?sessionId=${SESSION_ID}`, { method: 'DELETE' });
+    } catch {
+      // silently fail
+    }
+  }, []);
+
   const sendMessage = useCallback(
-    (text: string) => {
+    async (text: string) => {
       if (!text.trim()) return;
 
       const userMsg: ChatMessage = {
         id: `user-${Date.now()}`,
         role: 'user',
         text: text.trim(),
+        timestamp: new Date(),
       };
 
       setMessages((prev) => [...prev, userMsg]);
       setInput('');
       setIsTyping(true);
 
-      const delay = 1000 + Math.random() * 1000;
-      setTimeout(() => {
-        const response = getResponse(text);
+      // Build history from last 10 messages
+      const history = messages
+        .filter((m) => !m.isError)
+        .slice(-10)
+        .map((m) => ({ role: m.role, content: m.text }));
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text.trim(),
+            history,
+            sessionId: SESSION_ID,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (data.success && data.response) {
+          const botMsg: ChatMessage = {
+            id: `bot-${Date.now()}`,
+            role: 'assistant',
+            text: data.response,
+            timestamp: new Date(),
+          };
+          setMessages((prev) => [...prev, botMsg]);
+        } else {
+          // API returned error — use fallback
+          const fallback = getFallbackResponse(text);
+          const botMsg: ChatMessage = {
+            id: `bot-${Date.now()}`,
+            role: 'assistant',
+            text: fallback.text,
+            timestamp: new Date(),
+            actions: fallback.actions,
+          };
+          setMessages((prev) => [...prev, botMsg]);
+        }
+      } catch {
+        // Network error — use fallback
+        const fallback = getFallbackResponse(text);
         const botMsg: ChatMessage = {
           id: `bot-${Date.now()}`,
           role: 'assistant',
-          text: response.text,
-          actions: response.actions,
+          text: fallback.text,
+          timestamp: new Date(),
+          actions: fallback.actions,
+          isError: true,
         };
         setMessages((prev) => [...prev, botMsg]);
+      } finally {
         setIsTyping(false);
-      }, delay);
+      }
     },
-    []
+    [messages]
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -160,7 +232,7 @@ export function ChatWidget() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, y: 20 }}
             transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-            className="w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] max-h-[70vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl shadow-black/15"
+            className="w-[calc(100vw-2rem)] sm:w-[380px] h-[520px] max-h-[75vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl shadow-black/15"
             style={{
               background: 'rgba(250, 247, 242, 0.82)',
               backdropFilter: 'blur(20px) saturate(1.6)',
@@ -169,40 +241,69 @@ export function ChatWidget() {
             }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-teal/10" style={{ background: 'rgba(13, 148, 136, 0.06)' }}>
+            <div
+              className="flex items-center justify-between px-5 py-3.5 border-b border-teal/10"
+              style={{ background: 'rgba(13, 148, 136, 0.06)' }}
+            >
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal to-teal-dark flex items-center justify-center shadow-md shadow-teal/20">
                   <Sparkles className="w-4.5 h-4.5 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-serif text-sm font-bold text-charcoal leading-tight">PENA ELIT</h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-serif text-sm font-bold text-charcoal leading-tight">
+                      Elita
+                    </h3>
+                    <span className="text-[9px] font-semibold text-teal bg-teal/10 px-1.5 py-0.5 rounded-full">
+                      AI
+                    </span>
+                  </div>
                   <p className="text-[11px] text-teal font-medium flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
-                    AI Assistant Online
+                    PENA ELIT Assistant
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-charcoal/40 hover:text-charcoal hover:bg-charcoal/5 transition-all"
-                aria-label="Tutup chat"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1">
+                {hasMessages && (
+                  <button
+                    onClick={clearChat}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-charcoal/40 hover:text-red-500 hover:bg-red-50 transition-all"
+                    aria-label="Hapus riwayat chat"
+                    title="Hapus riwayat"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-charcoal/40 hover:text-charcoal hover:bg-charcoal/5 transition-all"
+                  aria-label="Tutup chat"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto py-4 space-y-3" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(13,148,136,0.2) transparent' }}>
+            <div
+              className="flex-1 overflow-y-auto py-4 space-y-3"
+              style={{
+                scrollbarWidth: 'thin',
+                scrollbarColor: 'rgba(13,148,136,0.2) transparent',
+              }}
+            >
               {!hasMessages ? (
                 <div className="flex flex-col items-center justify-center h-full px-6 text-center">
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal/10 to-gold/10 flex items-center justify-center mb-4">
-                    <MessageCircle className="w-7 h-7 text-teal" />
+                    <Bot className="w-7 h-7 text-teal" />
                   </div>
                   <h4 className="font-serif text-base font-bold text-charcoal mb-1.5">
-                    Hai, ada yang bisa dibantu? 😊
+                    Hai, saya Elita! 😊
                   </h4>
                   <p className="text-xs text-charcoal/50 mb-6 leading-relaxed">
-                    Tanyakan apa saja tentang layanan akademik kami
+                    Asisten AI Pena Elit Akademika. Tanyakan apa saja tentang
+                    layanan akademik kami.
                   </p>
 
                   {/* Quick Reply Chips */}
@@ -228,11 +329,19 @@ export function ChatWidget() {
                       transition={{ duration: 0.3 }}
                       className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} px-4`}
                     >
+                      {/* Elita avatar for assistant */}
+                      {msg.role === 'assistant' && (
+                        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-teal to-teal-dark flex items-center justify-center flex-shrink-0 shadow-sm mr-2 mt-1">
+                          <Sparkles className="w-3.5 h-3.5 text-white" />
+                        </div>
+                      )}
                       <div
                         className={`max-w-[80%] rounded-xl px-4 py-3 shadow-sm text-sm leading-relaxed whitespace-pre-line ${
                           msg.role === 'user'
                             ? 'bg-gradient-to-br from-teal to-teal-dark text-white rounded-br-sm border-r-[3px] border-r-gold'
-                            : 'bg-cream text-charcoal rounded-bl-sm border-l-[3px] border-l-teal'
+                            : msg.isError
+                              ? 'bg-red-50 text-red-800 rounded-bl-sm border-l-[3px] border-l-red-400'
+                              : 'bg-cream text-charcoal rounded-bl-sm border-l-[3px] border-l-teal'
                         }`}
                       >
                         {/* Render text with basic markdown bold support */}
@@ -241,7 +350,14 @@ export function ChatWidget() {
                             {line.split(/(\*\*.*?\*\*)/).map((part, j) => {
                               if (part.startsWith('**') && part.endsWith('**')) {
                                 return (
-                                  <span key={j} className={msg.role === 'user' ? 'font-bold text-gold' : 'font-bold text-teal'}>
+                                  <span
+                                    key={j}
+                                    className={
+                                      msg.role === 'user'
+                                        ? 'font-bold text-gold'
+                                        : 'font-bold text-teal'
+                                    }
+                                  >
                                     {part.slice(2, -2)}
                                   </span>
                                 );
@@ -251,9 +367,28 @@ export function ChatWidget() {
                           </p>
                         ))}
 
+                        {/* Timestamp */}
+                        <p
+                          className={`text-[10px] mt-2 ${
+                            msg.role === 'user'
+                              ? 'text-white/60'
+                              : msg.isError
+                                ? 'text-red-400'
+                                : 'text-charcoal/35'
+                          } text-right`}
+                        >
+                          {formatTime(msg.timestamp)}
+                          {msg.isError && (
+                            <span className="inline-flex items-center gap-0.5 ml-1">
+                              <AlertCircle className="w-2.5 h-2.5" />
+                              offline
+                            </span>
+                          )}
+                        </p>
+
                         {/* Action Buttons */}
                         {msg.actions && msg.actions.length > 0 && (
-                          <div className="mt-3 pt-2 border-t border-white/10">
+                          <div className="mt-2 pt-2 border-t border-current/10">
                             {msg.actions.map((action) => (
                               <button
                                 key={action.label}
@@ -282,7 +417,10 @@ export function ChatWidget() {
             </div>
 
             {/* Input Area */}
-            <div className="px-4 py-3 border-t border-teal/10" style={{ background: 'rgba(250, 247, 242, 0.5)' }}>
+            <div
+              className="px-4 py-3 border-t border-teal/10"
+              style={{ background: 'rgba(250, 247, 242, 0.5)' }}
+            >
               <form onSubmit={handleSubmit} className="flex items-center gap-2">
                 <input
                   ref={inputRef}
@@ -320,8 +458,14 @@ export function ChatWidget() {
         aria-label="Buka chat AI Assistant"
       >
         {/* Gold accent ring animation */}
-        <span className="absolute inset-0 rounded-full animate-ping opacity-20" style={{ backgroundColor: '#D4A853' }} />
-        <span className="absolute -inset-[3px] rounded-full border-2 border-gold/40 animate-[spin_8s_linear_infinite] border-dashed" style={{ borderTopColor: 'transparent' }} />
+        <span
+          className="absolute inset-0 rounded-full animate-ping opacity-20"
+          style={{ backgroundColor: '#D4A853' }}
+        />
+        <span
+          className="absolute -inset-[3px] rounded-full border-2 border-gold/40 animate-[spin_8s_linear_infinite] border-dashed"
+          style={{ borderTopColor: 'transparent' }}
+        />
 
         <AnimatePresence mode="wait">
           {isOpen ? (
@@ -347,7 +491,7 @@ export function ChatWidget() {
           )}
         </AnimatePresence>
 
-        {/* Unread badge when first loading (decorative) */}
+        {/* Unread badge */}
         {!isOpen && (
           <span className="absolute -top-1 -right-1 w-4 h-4 bg-gold rounded-full flex items-center justify-center">
             <span className="text-[8px] font-bold text-white">AI</span>

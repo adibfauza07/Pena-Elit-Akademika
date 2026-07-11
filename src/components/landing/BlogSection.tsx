@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { ArrowRight, Clock, BookOpen, Diamond } from 'lucide-react';
+import { useAppStore } from '@/store/app-store';
 
 interface Article {
   id: number;
@@ -69,8 +70,16 @@ const articles: Article[] = [
 ];
 
 export function BlogSection() {
+  const { setView, setSelectedArticleId } = useAppStore();
+
+  const handleArticleClick = (id: number) => {
+    setSelectedArticleId(id);
+    setView('blog-detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <section className="relative py-20 lg:py-28 bg-white overflow-hidden">
+    <section className="relative py-20 lg:py-28 bg-white overflow-hidden" data-blog-section>
       {/* Subtle background texture */}
       <div
         className="absolute inset-0 opacity-[0.02]"
@@ -130,7 +139,14 @@ export function BlogSection() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.15, duration: 0.6 }}
             >
-              <div className="relative group h-full">
+              <div
+                className="relative group h-full cursor-pointer"
+                onClick={() => handleArticleClick(article.id)}
+                data-blog-card
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleArticleClick(article.id); } }}
+              >
                 {/* Gradient border hint on hover */}
                 <div
                   className={`absolute -inset-[1px] rounded-2xl bg-gradient-to-br from-transparent via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 ${
@@ -217,13 +233,12 @@ export function BlogSection() {
                     </div>
 
                     {/* Read more link */}
-                    <a
-                      href="#"
-                      className={`inline-flex items-center gap-1.5 mt-4 text-sm font-semibold ${article.accentText} hover:underline underline-offset-4 transition-all duration-300 group/link`}
+                    <span
+                      className={`inline-flex items-center gap-1.5 mt-4 text-sm font-semibold ${article.accentText} group-hover:underline underline-offset-4 transition-all duration-300 group/link`}
                     >
                       Baca Selengkapnya
                       <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform duration-300" />
-                    </a>
+                    </span>
                   </CardContent>
                 </Card>
               </div>

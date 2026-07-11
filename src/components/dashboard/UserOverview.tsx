@@ -73,6 +73,7 @@ export function UserOverview() {
               </div>
               <p className="font-serif text-2xl font-bold text-charcoal">{s.value}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{s.label}</p>
+              <p className="text-[10px] text-muted-foreground/50 mt-1">Diperbarui 2 menit lalu</p>
             </CardContent>
           </Card>
         ))}

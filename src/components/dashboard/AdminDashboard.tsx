@@ -3,15 +3,21 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { useAppStore } from '@/store/app-store';
 import {
   LayoutDashboard, FileText, Package, Users, Settings, LogOut,
-  ChevronRight, TrendingUp, DollarSign, Eye, Star, BarChart3, UserPlus, ArrowUpRight
+  ChevronRight, ShoppingCart, MessageSquare, UserPlus, Shield,
 } from 'lucide-react';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+import { AdminOverview } from './AdminOverview';
+import { AdminTemplat } from './AdminTemplat';
+import { AdminUsers } from './AdminUsers';
+import { AdminPesanan } from './AdminPesanan';
+import { DashboardBreadcrumb } from './DashboardBreadcrumb';
 
 const ADMIN_SIDEBAR = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -21,43 +27,18 @@ const ADMIN_SIDEBAR = [
   { id: 'settings-admin', label: 'Pengaturan', icon: Settings },
 ];
 
-const STATS_ADMIN = [
-  { label: 'Total Pendapatan', value: 'Rp 45.2 Jt', change: '+12%', up: true, icon: DollarSign, bg: 'bg-gradient-to-br from-teal/15 to-teal/5' },
-  { label: 'Total Pesanan', value: '324', change: '+8%', up: true, icon: Package, bg: 'bg-gradient-to-br from-gold/15 to-gold/5' },
-  { label: 'Total User', value: '542', change: '+15%', up: true, icon: Users, bg: 'bg-gradient-to-br from-teal/15 to-teal/5' },
-  { label: 'Rating Rata-rata', value: '4.87', change: '+0.2', up: true, icon: Star, bg: 'bg-gradient-to-br from-gold/15 to-gold/5' },
-];
-
-const RECENT_USERS = [
-  { name: 'Anisa Rahma', email: 'anisa@ui.ac.id', university: 'UI', date: '2025-01-20', orders: 2 },
-  { name: 'Budi Santoso', email: 'budi@itb.ac.id', university: 'ITB', date: '2025-01-19', orders: 1 },
-  { name: 'Cindy Wijaya', email: 'cindy@ugm.ac.id', university: 'UGM', date: '2025-01-18', orders: 3 },
-  { name: 'Dimas Pratama', email: 'dimas@unair.ac.id', university: 'UNAIR', date: '2025-01-17', orders: 1 },
-  { name: 'Eva Melinda', email: 'eva@ub.ac.id', university: 'UB', date: '2025-01-16', orders: 2 },
-];
-
-const RECENT_ORDERS = [
-  { id: 'ORD-101', user: 'Anisa Rahma', item: 'Templat Skripsi Manajemen - UI', amount: 149000, status: 'completed', date: '2025-01-20' },
-  { id: 'ORD-102', user: 'Budi Santoso', item: 'Paket Skripsi Lengkap', amount: 4500000, status: 'in_progress', date: '2025-01-19' },
-  { id: 'ORD-103', user: 'Cindy Wijaya', item: 'Konsultasi Analisis Data', amount: 1000000, status: 'scheduled', date: '2025-01-18' },
-  { id: 'ORD-104', user: 'Dimas Pratama', item: 'Templat Skripsi TI - ITB', amount: 179000, status: 'pending', date: '2025-01-17' },
-];
-
-const getOrderStatusStyle = (status: string) => {
-  switch (status) {
-    case 'completed': return 'status-badge status-badge-completed';
-    case 'in_progress': return 'status-badge status-badge-progress';
-    default: return 'status-badge status-badge-pending';
-  }
+const TAB_LABELS: Record<string, string> = {
+  'overview': 'Overview',
+  'templates-mgmt': 'Kelola Templat',
+  'orders-mgmt': 'Kelola Pesanan',
+  'users-mgmt': 'Users',
+  'settings-admin': 'Pengaturan',
 };
 
-const getOrderStatusLabel = (status: string) => {
-  switch (status) {
-    case 'completed': return 'Selesai';
-    case 'in_progress': return 'Diproses';
-    case 'scheduled': return 'Terjadwal';
-    default: return 'Menunggu';
-  }
+const tabTransition = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } },
+  exit: { opacity: 0, y: -8, transition: { duration: 0.15 } },
 };
 
 export function AdminDashboard() {
@@ -71,6 +52,9 @@ export function AdminDashboard() {
   if (!user) return null;
 
   const handleLogout = () => { setUser(null); setView('landing'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  const currentTabLabel = TAB_LABELS[adminDashTab] || 'Overview';
+  const currentTabItem = ADMIN_SIDEBAR.find(i => i.id === adminDashTab);
 
   return (
     <div className="pt-16 min-h-screen flex bg-cream">
@@ -135,264 +119,71 @@ export function AdminDashboard() {
 
       <main className={`flex-1 lg:ml-64 ${collapsed ? 'lg:ml-[70px]' : ''} transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] pt-14 lg:pt-0`}>
         <div className="p-4 sm:p-6 lg:p-8">
-          {adminDashTab === 'overview' && (
-            <div className="space-y-6">
-              <div>
-                <h1 className="font-serif text-2xl font-bold text-charcoal">Dashboard Admin</h1>
-                <p className="text-sm text-muted-foreground mt-1">Kelola seluruh operasional Pena Elit Akademika.</p>
-              </div>
+          <AnimatePresence mode="wait">
+            {/* Overview */}
+            {adminDashTab === 'overview' && (
+              <motion.div key="overview" {...tabTransition}>
+                <DashboardBreadcrumb items={[{ label: 'Overview', icon: LayoutDashboard }]} />
+                <AdminOverview />
+              </motion.div>
+            )}
 
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger-children">
-                {STATS_ADMIN.map((stat) => (
-                  <Card key={stat.label} className="dash-card stat-card-shimmer group">
-                    <CardContent className="p-4 sm:p-5">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className={`admin-stat-icon w-11 h-11 rounded-xl ${stat.bg} flex items-center justify-center`}>
-                          <stat.icon className="w-5 h-5 text-teal" />
-                        </div>
-                        <div className={`flex items-center gap-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full ${stat.up ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'}`}>
-                          <ArrowUpRight className="w-3 h-3" />
-                          {stat.change}
-                        </div>
+            {/* Templates */}
+            {adminDashTab === 'templates-mgmt' && (
+              <motion.div key="templates-mgmt" {...tabTransition}>
+                <DashboardBreadcrumb items={[{ label: 'Kelola Templat', icon: FileText }]} />
+                <AdminTemplat />
+              </motion.div>
+            )}
+
+            {/* Orders */}
+            {adminDashTab === 'orders-mgmt' && (
+              <motion.div key="orders-mgmt" {...tabTransition}>
+                <DashboardBreadcrumb items={[{ label: 'Kelola Pesanan', icon: Package }]} />
+                <AdminPesanan />
+              </motion.div>
+            )}
+
+            {/* Users */}
+            {adminDashTab === 'users-mgmt' && (
+              <motion.div key="users-mgmt" {...tabTransition}>
+                <DashboardBreadcrumb items={[{ label: 'Users', icon: Users }]} />
+                <AdminUsers />
+              </motion.div>
+            )}
+
+            {/* Settings */}
+            {adminDashTab === 'settings-admin' && (
+              <motion.div key="settings-admin" {...tabTransition}>
+                <DashboardBreadcrumb items={[{ label: 'Pengaturan', icon: Settings }]} />
+                <div className="space-y-6 max-w-2xl">
+                  <h1 className="font-serif text-2xl font-bold text-charcoal">Pengaturan Sistem</h1>
+                  <Card className="dash-card overflow-hidden">
+                    <div className="h-1.5 bg-gradient-to-r from-charcoal via-teal to-gold" />
+                    <CardContent className="p-6 space-y-5">
+                      <h3 className="font-semibold text-charcoal flex items-center gap-2">
+                        <Settings className="w-4 h-4 text-teal" />
+                        Informasi Website
+                      </h3>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-muted-foreground">Nama Website</label>
+                        <Input defaultValue="PENA ELIT AKADEMIKA" className="input-premium bg-cream/30" />
                       </div>
-                      <p className="text-2xl font-bold text-charcoal">{stat.value}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{stat.label}</p>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-muted-foreground">Email Kontak</label>
+                        <Input defaultValue="info@penaelit.co.id" className="input-premium bg-cream/30" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-muted-foreground">No. WhatsApp</label>
+                        <Input defaultValue="+62 812-3456-7890" className="input-premium bg-cream/30" />
+                      </div>
+                      <Button className="bg-teal hover:bg-teal-dark text-white font-semibold shadow-md shadow-teal/20 hover:shadow-lg hover:shadow-teal/25 transition-all duration-200">Simpan</Button>
                     </CardContent>
                   </Card>
-                ))}
-              </div>
-
-              <div className="grid lg:grid-cols-2 gap-6">
-                {/* Recent Orders */}
-                <Card className="dash-card">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-base font-semibold flex items-center gap-2">
-                        <Package className="w-4 h-4 text-teal" />
-                        Pesanan Terbaru
-                      </CardTitle>
-                      <Button variant="ghost" size="sm" className="text-teal text-xs hover:bg-teal/5" onClick={() => setAdminDashTab('orders-mgmt')}>Lihat Semua</Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-1">
-                      {RECENT_ORDERS.map((o) => (
-                        <div key={o.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-cream/60 transition-colors duration-200 group">
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-charcoal truncate">{o.item}</p>
-                            <p className="text-xs text-muted-foreground mt-0.5">{o.user} · {o.date}</p>
-                          </div>
-                          <div className="text-right shrink-0 ml-3">
-                            <p className="text-sm font-semibold text-charcoal">Rp{(o.amount / 1000).toFixed(0)}k</p>
-                            <span className={`inline-block mt-0.5 text-[10px] ${getOrderStatusStyle(o.status)}`}>
-                              {getOrderStatusLabel(o.status)}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Recent Users */}
-                <Card className="dash-card">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-base font-semibold flex items-center gap-2">
-                        <UserPlus className="w-4 h-4 text-gold" />
-                        User Terbaru
-                      </CardTitle>
-                      <Button variant="ghost" size="sm" className="text-teal text-xs hover:bg-teal/5" onClick={() => setAdminDashTab('users-mgmt')}>Lihat Semua</Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-1">
-                      {RECENT_USERS.map((u) => (
-                        <div key={u.email} className="flex items-center justify-between p-3 rounded-lg hover:bg-cream/60 transition-colors duration-200">
-                          <div className="flex items-center gap-3">
-                            <div className="avatar-gradient-ring">
-                              <Avatar className="w-8 h-8">
-                                <AvatarFallback className="bg-cream text-teal-dark text-xs font-semibold">{u.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                              </Avatar>
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium text-charcoal">{u.name}</p>
-                              <p className="text-xs text-muted-foreground">{u.university} · {u.orders} pesanan</p>
-                            </div>
-                          </div>
-                          <p className="text-xs text-muted-foreground">{u.date}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          )}
-
-          {adminDashTab === 'templates-mgmt' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h1 className="font-serif text-2xl font-bold text-charcoal">Kelola Templat</h1>
-                <Button className="bg-teal hover:bg-teal-dark text-white shadow-md shadow-teal/20 hover:shadow-lg hover:shadow-teal/25 transition-all duration-200"><FileText className="w-4 h-4 mr-2" />Tambah Templat</Button>
-              </div>
-              <Card className="dash-card overflow-hidden">
-                <CardContent className="p-0 overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-border bg-cream/40 hover:bg-cream/40">
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Judul</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Jurusan</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Harga</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Downloads</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Status</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {[
-                        { title: 'Templat Skripsi Manajemen - UI', major: 'Manajemen', price: '149k', downloads: 234, active: true },
-                        { title: 'Templat Skripsi TI - ITB', major: 'Teknik Informatika', price: '179k', downloads: 312, active: true },
-                        { title: 'Templat Skripsi Hukum - UGM', major: 'Hukum', price: '149k', downloads: 189, active: true },
-                        { title: 'Templat Tesis SDM - UI', major: 'Manajemen', price: '249k', downloads: 98, active: false },
-                      ].map((t, i) => (
-                        <tr key={i} className="dash-table-row border-b border-border/40">
-                          <td className="p-4 text-sm font-medium text-charcoal">{t.title}</td>
-                          <td className="p-4"><span className="text-xs text-muted-foreground bg-cream/60 px-2 py-0.5 rounded-md">{t.major}</span></td>
-                          <td className="p-4 text-sm font-semibold text-charcoal">Rp {t.price}</td>
-                          <td className="p-4 text-sm text-muted-foreground">{t.downloads}</td>
-                          <td className="p-4">
-                            <span className={`status-badge ${t.active ? 'status-badge-completed' : 'status-badge-pending'}`}>
-                              {t.active ? 'Aktif' : 'Nonaktif'}
-                            </span>
-                          </td>
-                          <td className="p-4">
-                            <Button variant="ghost" size="sm" className="text-teal text-xs hover:bg-teal/5 transition-colors">Edit</Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-
-          {adminDashTab === 'orders-mgmt' && (
-            <div className="space-y-6">
-              <h1 className="font-serif text-2xl font-bold text-charcoal">Kelola Pesanan</h1>
-              <Card className="dash-card overflow-hidden">
-                <CardContent className="p-0 overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-border bg-cream/40 hover:bg-cream/40">
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">ID</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">User</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Item</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Jumlah</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Status</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {RECENT_ORDERS.map((o) => (
-                        <tr key={o.id} className="dash-table-row border-b border-border/40">
-                          <td className="p-4 text-sm font-mono text-teal">{o.id}</td>
-                          <td className="p-4 text-sm text-charcoal">{o.user}</td>
-                          <td className="p-4 text-sm text-charcoal-light">{o.item}</td>
-                          <td className="p-4 text-sm font-semibold text-charcoal">Rp{(o.amount / 1000).toFixed(0)}k</td>
-                          <td className="p-4">
-                            <span className={getOrderStatusStyle(o.status)}>
-                              {getOrderStatusLabel(o.status)}
-                            </span>
-                          </td>
-                          <td className="p-4">
-                            <Button variant="ghost" size="sm" className="text-teal text-xs hover:bg-teal/5 transition-colors">Detail</Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-
-          {adminDashTab === 'users-mgmt' && (
-            <div className="space-y-6">
-              <h1 className="font-serif text-2xl font-bold text-charcoal">Manajemen Users</h1>
-              <Card className="dash-card overflow-hidden">
-                <CardContent className="p-0 overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-border bg-cream/40 hover:bg-cream/40">
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">User</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Universitas</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Bergabung</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Pesanan</th>
-                        <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground p-4">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {RECENT_USERS.map((u) => (
-                        <tr key={u.email} className="dash-table-row border-b border-border/40">
-                          <td className="p-4">
-                            <div className="flex items-center gap-3">
-                              <div className="avatar-gradient-ring">
-                                <Avatar className="w-8 h-8">
-                                  <AvatarFallback className="bg-cream text-teal-dark text-xs font-semibold">{u.name[0]}</AvatarFallback>
-                                </Avatar>
-                              </div>
-                              <div>
-                                <p className="text-sm font-medium text-charcoal">{u.name}</p>
-                                <p className="text-xs text-muted-foreground">{u.email}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="p-4 text-sm text-charcoal-light">{u.university}</td>
-                          <td className="p-4 text-sm text-muted-foreground">{u.date}</td>
-                          <td className="p-4">
-                            <span className="text-sm font-medium text-charcoal">{u.orders}</span>
-                          </td>
-                          <td className="p-4">
-                            <span className="status-badge status-badge-completed">Aktif</span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-
-          {adminDashTab === 'settings-admin' && (
-            <div className="space-y-6 max-w-2xl">
-              <h1 className="font-serif text-2xl font-bold text-charcoal">Pengaturan Sistem</h1>
-              <Card className="dash-card overflow-hidden">
-                <div className="h-1.5 bg-gradient-to-r from-charcoal via-teal to-gold" />
-                <CardContent className="p-6 space-y-5">
-                  <h3 className="font-semibold text-charcoal flex items-center gap-2">
-                    <Settings className="w-4 h-4 text-teal" />
-                    Informasi Website
-                  </h3>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">Nama Website</label>
-                    <Input defaultValue="PENA ELIT AKADEMIKA" className="input-premium bg-cream/30" />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">Email Kontak</label>
-                    <Input defaultValue="info@penaelit.co.id" className="input-premium bg-cream/30" />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">No. WhatsApp</label>
-                    <Input defaultValue="+62 812-3456-7890" className="input-premium bg-cream/30" />
-                  </div>
-                  <Button className="bg-teal hover:bg-teal-dark text-white font-semibold shadow-md shadow-teal/20 hover:shadow-lg hover:shadow-teal/25 transition-all duration-200">Simpan</Button>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </main>
     </div>

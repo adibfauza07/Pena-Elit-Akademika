@@ -50,57 +50,61 @@ export function ContactView() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
             >
-              <Card className="border border-border/40 shadow-lg overflow-hidden">
-                <div className="bg-gradient-to-r from-teal to-teal-dark p-5">
-                  <h2 className="font-serif text-xl font-bold text-white flex items-center gap-2">
-                    <Send className="w-5 h-5" />
-                    Kirim Pesan
-                  </h2>
-                  <p className="text-sm text-white/70 mt-1">Isi formulir di bawah dan kami akan merespon dalam 24 jam.</p>
-                </div>
-                <CardContent className="p-6 lg:p-8">
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
-                        <Label className="text-sm font-medium">Nama</Label>
-                        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1.5 rounded-xl" placeholder="Nama lengkap" required />
+              <div className="animated-border">
+                <Card className="border-0 shadow-xl overflow-hidden">
+                  <div className="bg-gradient-to-r from-teal to-teal-dark p-5 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,rgba(255,255,255,0.1),transparent_50%)]" />
+                    <h2 className="font-serif text-xl font-bold text-white flex items-center gap-2 relative z-10">
+                      <Send className="w-5 h-5" />
+                      Kirim Pesan
+                    </h2>
+                    <p className="text-sm text-white/70 mt-1 relative z-10">Isi formulir di bawah dan kami akan merespon dalam 24 jam.</p>
+                  </div>
+                  <CardContent className="p-6 lg:p-8">
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-sm font-medium">Nama</Label>
+                          <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1.5 rounded-xl premium-input" placeholder="Nama lengkap" required />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium">Email</Label>
+                          <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="mt-1.5 rounded-xl premium-input" placeholder="nama@email.com" required />
+                        </div>
+                      </div>
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-sm font-medium">No. WhatsApp</Label>
+                          <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="mt-1.5 rounded-xl premium-input" placeholder="+62 8xx" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium">Subjek</Label>
+                          <Input value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} className="mt-1.5 rounded-xl premium-input" placeholder="Topik pesan" required />
+                        </div>
                       </div>
                       <div>
-                        <Label className="text-sm font-medium">Email</Label>
-                        <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="mt-1.5 rounded-xl" placeholder="nama@email.com" required />
+                        <Label className="text-sm font-medium">Pesan</Label>
+                        <Textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Tuliskan pesan Anda..." className="mt-1.5 min-h-[120px] rounded-xl premium-input" required />
                       </div>
-                    </div>
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
-                        <Label className="text-sm font-medium">No. WhatsApp</Label>
-                        <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="mt-1.5 rounded-xl" placeholder="+62 8xx" />
-                      </div>
-                      <div>
-                        <Label className="text-sm font-medium">Subjek</Label>
-                        <Input value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} className="mt-1.5 rounded-xl" placeholder="Topik pesan" required />
-                      </div>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium">Pesan</Label>
-                      <Textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Tuliskan pesan Anda..." className="mt-1.5 min-h-[120px] rounded-xl" required />
-                    </div>
-                    <Button type="submit" disabled={loading} className="w-full bg-teal hover:bg-teal-dark text-white py-5 shadow-lg shadow-teal/20 font-semibold">
-                      <Send className="w-4 h-4 mr-2" />{loading ? 'Mengirim...' : 'Kirim Pesan'}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
+                      <Button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-teal to-teal-dark hover:from-teal-dark hover:to-teal-dark text-white py-5 shadow-lg shadow-teal/20 font-semibold shimmer-btn rounded-xl">
+                        <Send className="w-4 h-4 mr-2" />{loading ? 'Mengirim...' : 'Kirim Pesan'}
+                      </Button>
+                    </form>
+                  </CardContent>
+                </Card>
+              </div>
             </motion.div>
           </div>
 
           {/* Sidebar Info */}
           <div className="space-y-6">
+            {/* Contact Info Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <Card className="bg-gradient-to-br from-teal to-teal-dark text-white border-0 shadow-xl overflow-hidden">
+              <Card className="bg-gradient-to-br from-teal to-teal-dark text-white border-0 shadow-xl overflow-hidden hover-lift">
                 <CardContent className="p-6 space-y-5">
                   <h3 className="font-serif text-lg font-bold flex items-center gap-2">
                     <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
@@ -114,7 +118,7 @@ export function ContactView() {
                     { icon: MapPin, label: 'Alamat', value: 'Jakarta Selatan, DKI Jakarta, Indonesia' },
                     { icon: Clock, label: 'Jam Operasional', value: 'Senin - Sabtu, 08:00 - 21:00 WIB' },
                   ].map((c) => (
-                    <div key={c.label} className="flex items-start gap-3 bg-white/[0.06] rounded-xl p-3 hover:bg-white/[0.1] transition-colors">
+                    <div key={c.label} className="flex items-start gap-3 bg-white/[0.06] rounded-xl p-3 hover:bg-white/[0.12] transition-colors">
                       <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
                         <c.icon className="w-4 h-4 text-white/80" />
                       </div>
@@ -128,12 +132,45 @@ export function ContactView() {
               </Card>
             </motion.div>
 
+            {/* Decorative Map Illustration */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
+              transition={{ delay: 0.28 }}
             >
-              <Card className="border border-border/40 shadow-sm">
+              <Card className="border border-border/40 shadow-sm overflow-hidden hover-lift">
+                <CardContent className="p-0">
+                  <div className="relative h-40 bg-gradient-to-br from-teal-50 to-cream-dark flex items-center justify-center overflow-hidden">
+                    {/* Decorative grid pattern */}
+                    <div className="absolute inset-0 opacity-[0.08]" style={{
+                      backgroundImage: 'linear-gradient(rgba(13,148,136,1) 1px, transparent 1px), linear-gradient(90deg, rgba(13,148,136,1) 1px, transparent 1px)',
+                      backgroundSize: '24px 24px'
+                    }} />
+                    {/* Decorative roads */}
+                    <div className="absolute inset-0">
+                      <div className="absolute top-1/2 left-0 right-0 h-px bg-teal/15" />
+                      <div className="absolute top-0 bottom-0 left-1/2 w-px bg-teal/15" />
+                      <div className="absolute top-1/3 left-0 right-0 h-px bg-teal/10 rotate-12 origin-left" />
+                      <div className="absolute bottom-1/3 left-0 right-0 h-px bg-teal/10 -rotate-6 origin-left" />
+                    </div>
+                    {/* Pulsing pin */}
+                    <div className="relative z-10 flex flex-col items-center">
+                      <div className="w-5 h-5 rounded-full bg-teal relative pulse-pin shadow-lg shadow-teal/30" />
+                      <div className="w-2 h-2 rounded-full bg-teal-dark mt-1" />
+                      <span className="text-[10px] text-teal font-medium mt-1.5 tracking-wide">Jakarta Selatan</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Social Media Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35 }}
+            >
+              <Card className="border border-border/40 shadow-sm hover-lift">
                 <CardContent className="p-6">
                   <h3 className="font-semibold text-charcoal mb-3 flex items-center gap-2">
                     <div className="w-6 h-6 rounded-md bg-teal/10 flex items-center justify-center">

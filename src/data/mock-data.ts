@@ -65,7 +65,7 @@ export const TEMPLATES_DATA: Template[] = [
     samplePages: 65,
     downloads: 234,
     rating: 4.8,
-    coverImage: null,
+    coverImage: "/images/templates/template-1.png",
   },
   {
     id: "tpl-002",
@@ -80,7 +80,7 @@ export const TEMPLATES_DATA: Template[] = [
     samplePages: 58,
     downloads: 189,
     rating: 4.7,
-    coverImage: null,
+    coverImage: "/images/templates/template-2.png",
   },
   {
     id: "tpl-003",
@@ -95,7 +95,7 @@ export const TEMPLATES_DATA: Template[] = [
     samplePages: 72,
     downloads: 312,
     rating: 4.9,
-    coverImage: null,
+    coverImage: "/images/templates/template-3.png",
   },
   {
     id: "tpl-004",
@@ -110,7 +110,7 @@ export const TEMPLATES_DATA: Template[] = [
     samplePages: 60,
     downloads: 156,
     rating: 4.6,
-    coverImage: null,
+    coverImage: "/images/templates/template-4.png",
   },
   {
     id: "tpl-005",
@@ -125,7 +125,7 @@ export const TEMPLATES_DATA: Template[] = [
     samplePages: 55,
     downloads: 143,
     rating: 4.5,
-    coverImage: null,
+    coverImage: "/images/templates/template-5.png",
   },
   {
     id: "tpl-006",
@@ -140,7 +140,7 @@ export const TEMPLATES_DATA: Template[] = [
     samplePages: 85,
     downloads: 98,
     rating: 4.8,
-    coverImage: null,
+    coverImage: "/images/templates/template-6.png",
   },
   {
     id: "tpl-007",
@@ -155,7 +155,7 @@ export const TEMPLATES_DATA: Template[] = [
     samplePages: 52,
     downloads: 87,
     rating: 4.4,
-    coverImage: null,
+    coverImage: "/images/templates/template-7.png",
   },
   {
     id: "tpl-008",
@@ -170,7 +170,7 @@ export const TEMPLATES_DATA: Template[] = [
     samplePages: 48,
     downloads: 112,
     rating: 4.5,
-    coverImage: null,
+    coverImage: "/images/templates/template-8.png",
   },
 ];
 
