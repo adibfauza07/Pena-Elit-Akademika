@@ -134,6 +134,63 @@
   }
 }
 
+/* ===== Landing Page Styling Enhancements ===== */
+
+/* Typing cursor blink animation */
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.typing-cursor {
+  animation: blink-cursor 1s step-end infinite;
+}
+
+/* Animated gradient border for CTA buttons */
+@keyframes gradient-border-spin {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.cta-gradient-border-anim {
+  background: linear-gradient(135deg, #0D9488, #D4A853, #14B8A6, #D4A853, #0D9488);
+  background-size: 300% 300%;
+  animation: gradient-border-spin 3s ease infinite;
+  z-index: 0;
+}
+.cta-gradient-border-anim-outline {
+  background: linear-gradient(135deg, rgba(212,168,83,0.6), rgba(13,148,136,0.6), rgba(212,168,83,0.6), rgba(13,148,136,0.6));
+  background-size: 300% 300%;
+  animation: gradient-border-spin 3s ease infinite;
+  z-index: 0;
+}
+
+/* Feature card hover glow effects */
+.feature-glow-teal {
+  box-shadow: 0 0 40px rgba(13, 148, 136, 0.12), 0 0 80px rgba(13, 148, 136, 0.05);
+}
+.feature-glow-gold {
+  box-shadow: 0 0 40px rgba(212, 168, 83, 0.12), 0 0 80px rgba(212, 168, 83, 0.05);
+}
+
+/* Stat number shimmer after count-up completes */
+@keyframes stat-number-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.stat-shimmer-active {
+  background: linear-gradient(90deg, #2D3748 30%, rgba(212, 168, 83, 0.25) 50%, #2D3748 70%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: stat-number-shimmer 4s ease-in-out infinite;
+}
+
+/* Testimonial card gradient overlay on hover */
+.testimonial-gradient-overlay {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.02), rgba(212, 168, 83, 0.03), rgba(13, 148, 136, 0.01));
+}
+
 /* Premium scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -696,6 +753,43 @@
 .dark .card-premium:hover {
   border-color: #E8C97A;
   box-shadow: 0 8px 30px rgba(20, 184, 166, 0.1), 0 0 0 1px rgba(232, 201, 122, 0.15);
+}
+
+/* Dark mode: typing cursor */
+.dark .typing-cursor {
+  background-color: rgba(232, 201, 122, 0.7);
+}
+
+/* Dark mode: CTA gradient border */
+.dark .cta-gradient-border-anim {
+  background: linear-gradient(135deg, #14B8A6, #E8C97A, #2DD4BF, #E8C97A, #14B8A6);
+  background-size: 300% 300%;
+}
+.dark .cta-gradient-border-anim-outline {
+  background: linear-gradient(135deg, rgba(232,201,122,0.5), rgba(20,184,166,0.5), rgba(232,201,122,0.5), rgba(20,184,166,0.5));
+  background-size: 300% 300%;
+}
+
+/* Dark mode: feature glow effects */
+.dark .feature-glow-teal {
+  box-shadow: 0 0 50px rgba(20, 184, 166, 0.18), 0 0 100px rgba(20, 184, 166, 0.08);
+}
+.dark .feature-glow-gold {
+  box-shadow: 0 0 50px rgba(232, 201, 122, 0.18), 0 0 100px rgba(232, 201, 122, 0.08);
+}
+
+/* Dark mode: stat shimmer */
+.dark .stat-shimmer-active {
+  background: linear-gradient(90deg, #F7FAFC 30%, rgba(232, 201, 122, 0.3) 50%, #F7FAFC 70%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Dark mode: testimonial gradient overlay */
+.dark .testimonial-gradient-overlay {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.04), rgba(232, 201, 122, 0.05), rgba(20, 184, 166, 0.02));
 }
 
 /* Dark mode: glow effects (more visible) */

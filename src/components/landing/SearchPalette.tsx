@@ -201,12 +201,19 @@ export function SearchPalette() {
               ref={inputRef}
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSelectedIndex(0);
+              }}
               onKeyDown={handleInputKeyDown}
-              placeholder="Cari layanan, halaman, atau akun… ⌘K"
+              placeholder="Cari layanan, halaman, atau akun…"
               className="flex-1 bg-transparent text-sm text-charcoal placeholder:text-muted-foreground outline-none"
             />
-            {query && (
+            {!query ? (
+              <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded-md border border-border bg-cream/80 px-2 py-1 font-mono text-[11px] text-muted-foreground select-none pointer-events-none">
+                <span className="text-xs">⌘</span>K
+              </kbd>
+            ) : (
               <button
                 onClick={() => {
                   setQuery('');
@@ -294,24 +301,30 @@ export function SearchPalette() {
           </div>
 
           {/* Footer hint */}
-          <div className="flex items-center gap-4 border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
-            <span className="flex items-center gap-1">
+          <div className="flex items-center gap-3 sm:gap-4 border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground overflow-x-auto">
+            <span className="flex items-center gap-1 shrink-0">
+              <kbd className="rounded border border-border bg-cream px-1 py-px font-mono text-[10px]">
+                <span className="text-[9px]">⌘</span>K
+              </kbd>
+              <span className="hidden sm:inline">Buka / Tutup</span>
+            </span>
+            <span className="flex items-center gap-1 shrink-0">
               <kbd className="rounded border border-border bg-cream px-1 py-px font-mono text-[10px]">
                 ↑↓
               </kbd>
-              Navigasi
+              <span className="hidden sm:inline">Navigasi</span>
             </span>
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1 shrink-0">
               <kbd className="rounded border border-border bg-cream px-1 py-px font-mono text-[10px]">
                 ↵
               </kbd>
-              Pilih
+              <span className="hidden sm:inline">Pilih</span>
             </span>
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1 shrink-0">
               <kbd className="rounded border border-border bg-cream px-1 py-px font-mono text-[10px]">
                 esc
               </kbd>
-              Tutup
+              <span className="hidden sm:inline">Tutup</span>
             </span>
           </div>
         </DialogContent>

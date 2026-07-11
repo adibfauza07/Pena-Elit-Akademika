@@ -235,7 +235,7 @@ export default function Home() {
     <div className="min-h-screen flex flex-col">
       {!isAuth && !isDashboard && <Header />}
 
-      <main className="flex-1 overflow-hidden">
+      <main className="flex-1">
         <AnimatePresence mode="wait" custom={viewDirection}>
           <motion.div
             key={currentView}

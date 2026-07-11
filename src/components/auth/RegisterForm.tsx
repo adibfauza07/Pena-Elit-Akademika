@@ -302,7 +302,7 @@ export function RegisterForm() {
                 <Button
                   type="submit"
                   disabled={loading || !agreedToTerms}
-                  className="w-full bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 font-semibold transition-all duration-300 hover:shadow-xl hover:shadow-teal/25 group relative overflow-disabled"
+                  className="w-full bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 font-semibold transition-all duration-300 hover:shadow-xl hover:shadow-teal/25 group relative"
                 >
                   {loading ? (
                     <span className="flex items-center">

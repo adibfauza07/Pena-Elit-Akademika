@@ -174,7 +174,7 @@ export function Header() {
                   {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-80 p-0 bg-white">
+              <SheetContent side="right" className="w-80 p-0 bg-background">
                 <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
                 <div className="p-5 border-b border-border/50">
                   <div className="flex items-center gap-3">
@@ -222,7 +222,7 @@ export function Header() {
                     </motion.button>
                   )}
                 </nav>
-                <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-border/50">
+                <div className="absolute bottom-0 left-0 right-0 p-4 bg-background border-t border-border/50">
                   {user ? (
                     <div className="flex items-center gap-3 px-3 py-2">
                       <div className="avatar-gradient-ring">

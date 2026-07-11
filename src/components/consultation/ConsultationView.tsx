@@ -13,7 +13,9 @@ import { useAppStore } from '@/store/app-store';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-const ICON_MAP: Record<string, any> = { FileText, BookOpen, BarChart3, CheckCircle, GraduationCap, Globe };
+import { LucideIcon } from 'lucide-react';
+
+const ICON_MAP: Record<string, LucideIcon> = { FileText, BookOpen, BarChart3, CheckCircle, GraduationCap, Globe };
 
 export function ConsultationView() {
   const { user, setView } = useAppStore();

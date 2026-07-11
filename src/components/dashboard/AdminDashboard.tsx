@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -64,7 +64,11 @@ export function AdminDashboard() {
   const { user, setUser, setView, adminDashTab, setAdminDashTab } = useAppStore();
   const [collapsed, setCollapsed] = useState(false);
 
-  if (!user) { setView('login'); return null; }
+  useEffect(() => {
+    if (!user) setView('login');
+  }, [user, setView]);
+
+  if (!user) return null;
 
   const handleLogout = () => { setUser(null); setView('landing'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 

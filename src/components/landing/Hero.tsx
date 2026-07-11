@@ -3,9 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/store/app-store';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Sparkles, ShieldCheck, Headphones, Gift } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 
 function FloatingParticles() {
   const particles = useMemo(() => {
@@ -51,12 +51,22 @@ function FloatingParticles() {
 }
 
 function GeometricDecoration() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [40, -40]);
+  const rotate = useTransform(scrollYProgress, [0, 1], [5, -5]);
+
   return (
     <motion.div
+      ref={ref}
       className="absolute right-4 sm:right-10 lg:right-16 top-1/2 -translate-y-1/2 pointer-events-none hidden sm:block"
       style={{ perspective: 800 }}
     >
       <motion.div
+        style={{ y, rotate }}
         animate={{
           rotateX: [0, 5, -3, 2, 0],
           rotateY: [0, -5, 3, -2, 0],
@@ -162,11 +172,11 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] xl:text-7xl font-bold text-white leading-[1.08] mb-5 tracking-tight"
           >
-            Pena Elit Akademika:{' '}
+            Pena Elit Akademika:{'\u00A0'}
             <span className="text-gold-gradient">Jalan Pintas Menuju Kelulusan Premium.</span>
           </motion.h1>
 
-          {/* Subheadline with word-by-word reveal feel */}
+          {/* Subheadline with typing cursor effect */}
           <motion.p
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -174,6 +184,7 @@ export function Hero() {
             className="text-base sm:text-lg lg:text-[1.15rem] text-white/65 leading-relaxed mb-10 max-w-2xl"
           >
             <span>Satu-satunya partner Anda untuk Templat Skripsi Siap Pakai, Konsultasi Ahli, dan Dukungan Jurnal Internasional. Lulus Tepat Waktu dengan Kualitas Elit.</span>
+            <span className="typing-cursor ml-0.5 inline-block w-[2px] h-[1.1em] align-text-bottom bg-gold/80" />
           </motion.p>
 
           {/* CTA Buttons */}
@@ -183,24 +194,32 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center"
           >
-            <Button
-              size="lg"
-              onClick={() => { setView('templates'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className="relative bg-teal hover:bg-teal-dark text-white text-sm sm:text-base font-semibold px-7 sm:px-9 py-[1.35rem] sm:py-6 shadow-xl shadow-teal/30 hover:shadow-2xl hover:shadow-teal/40 group w-full sm:w-auto justify-center transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-            >
-              {/* Glow effect layer */}
-              <span className="absolute inset-0 rounded-lg bg-teal/50 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
-              <span className="relative">Pesan Templat</span>
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 relative group-hover:translate-x-1 transition-transform" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={() => { setView('consultation'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className="border-white/25 text-white hover:bg-white/[0.08] hover:text-white hover:border-white/40 text-sm sm:text-base font-semibold px-7 sm:px-9 py-[1.35rem] sm:py-6 backdrop-blur-md w-full sm:w-auto justify-center shadow-lg shadow-black/10 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-            >
-              Jadwalkan Konsultasi
-            </Button>
+            {/* Primary CTA with animated gradient border */}
+            <div className="cta-gradient-border-wrapper group relative rounded-xl w-full sm:w-auto">
+              <div className="cta-gradient-border-anim absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <Button
+                size="lg"
+                onClick={() => { setView('templates'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="relative bg-teal hover:bg-teal-dark text-white text-sm sm:text-base font-semibold px-7 sm:px-9 py-[1.35rem] sm:py-6 shadow-xl shadow-teal/30 hover:shadow-2xl hover:shadow-teal/40 group w-full sm:w-auto justify-center transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] rounded-xl"
+              >
+                {/* Glow effect layer */}
+                <span className="absolute inset-0 rounded-xl bg-teal/50 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+                <span className="relative">Pesan Templat</span>
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 relative group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </div>
+            {/* Secondary CTA with animated gradient border */}
+            <div className="cta-gradient-border-wrapper-outline group relative rounded-xl w-full sm:w-auto">
+              <div className="cta-gradient-border-anim-outline absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => { setView('consultation'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="border-white/25 text-white hover:bg-white/[0.08] hover:text-white hover:border-white/40 text-sm sm:text-base font-semibold px-7 sm:px-9 py-[1.35rem] sm:py-6 backdrop-blur-md w-full sm:w-auto justify-center shadow-lg shadow-black/10 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] rounded-xl relative z-10"
+              >
+                Jadwalkan Konsultasi
+              </Button>
+            </div>
           </motion.div>
 
           {/* Trust indicators - pill badges with icons */}

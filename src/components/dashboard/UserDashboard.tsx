@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -63,10 +63,11 @@ export function UserDashboard() {
   const { user, setUser, setView, userDashTab, setUserDashTab } = useAppStore();
   const [collapsed, setCollapsed] = useState(false);
 
-  if (!user) {
-    setView('login');
-    return null;
-  }
+  useEffect(() => {
+    if (!user) setView('login');
+  }, [user, setView]);
+
+  if (!user) return null;
 
   const handleLogout = () => {
     setUser(null);
@@ -291,7 +292,7 @@ export function UserDashboard() {
                   <Card key={o.id} className="dash-card group">
                     <CardContent className="p-5">
                       <div className="flex items-start gap-3 mb-4">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal/12 to-teal/5 flex items-center justify-center shrink-0 group-hover:from-teal/20 group-hover:to-teal/10 transition-colors duration-300">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal/10 to-teal/5 flex items-center justify-center shrink-0 group-hover:from-teal/20 group-hover:to-teal/10 transition-colors duration-300">
                           <FileText className="w-6 h-6 text-teal" />
                         </div>
                         <div className="min-w-0">

@@ -1,7 +1,19 @@
 'use client';
 
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileText, ShoppingCart, Users, MessageSquare, TrendingUp, DollarSign, ArrowUpRight, Clock, Package } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from '@/components/ui/tooltip';
+import { FileText, ShoppingCart, Users, MessageSquare, TrendingUp, DollarSign, ArrowUpRight, Clock, Package, BarChart3 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '@/lib/utils';
+
+// ---------------------------------------------------------------------------
+// Stats Data
+// ---------------------------------------------------------------------------
 
 const STATS = [
   { label: 'Total Templat', value: '24', icon: FileText, bg: 'bg-gradient-to-br from-teal/15 to-teal/5', trend: '+3', up: true },
@@ -26,6 +38,158 @@ const getOrderStatusStyle = (status: string) => {
     default: return 'status-badge status-badge-pending';
   }
 };
+
+// ---------------------------------------------------------------------------
+// Revenue Chart Data
+// ---------------------------------------------------------------------------
+
+const REVENUE_DATA = [
+  { month: 'Agu', value: 28.5, orders: 98 },
+  { month: 'Sep', value: 32.1, orders: 112 },
+  { month: 'Okt', value: 35.8, orders: 128 },
+  { month: 'Nov', value: 30.2, orders: 105 },
+  { month: 'Des', value: 40.1, orders: 145 },
+  { month: 'Jan', value: 45.2, orders: 156 },
+];
+
+const MAX_REVENUE = Math.max(...REVENUE_DATA.map((d) => d.value));
+
+// ---------------------------------------------------------------------------
+// Revenue Bar Chart Component
+// ---------------------------------------------------------------------------
+
+function RevenueChart() {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  return (
+    <Card className="dash-card">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-teal" />
+            Pendapatan 6 Bulan Terakhir
+          </CardTitle>
+          <span className="text-xs text-muted-foreground bg-cream/80 px-2.5 py-1 rounded-full">
+            dalam juta Rupiah
+          </span>
+        </div>
+      </CardHeader>
+      <CardContent className="p-4 pt-0">
+        {/* Chart area */}
+        <div className="flex items-end gap-2 sm:gap-3 h-48 sm:h-56 mb-3">
+          {REVENUE_DATA.map((d, idx) => {
+            const heightPercent = (d.value / MAX_REVENUE) * 100;
+            const isHovered = hoveredIdx === idx;
+            const isLatest = idx === REVENUE_DATA.length - 1;
+
+            return (
+              <div
+                key={d.month}
+                className="flex-1 flex flex-col items-center gap-1.5"
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+              >
+                {/* Value label */}
+                <div className="h-5 flex items-center">
+                  <AnimatePresence>
+                    {isHovered && (
+                      <motion.span
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 4 }}
+                        transition={{ duration: 0.15 }}
+                        className="text-xs font-bold text-charcoal whitespace-nowrap"
+                      >
+                        Rp {d.value}jt
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Bar */}
+                <div className="w-full relative flex-1 flex items-end">
+                  <motion.div
+                    className={cn(
+                      'w-full rounded-t-lg cursor-pointer transition-all duration-200 relative overflow-hidden',
+                      'bg-gradient-to-t from-teal to-teal-light',
+                      isLatest && 'from-gold-dark to-gold',
+                      isHovered && 'brightness-110 shadow-lg'
+                    )}
+                    initial={{ height: 0 }}
+                    animate={{ height: `${heightPercent}%` }}
+                    transition={{ duration: 0.6, delay: idx * 0.08, ease: 'easeOut' }}
+                    style={{
+                      minHeight: '4px',
+                      boxShadow: isHovered
+                        ? isLatest
+                          ? '0 4px 12px rgba(212, 168, 83, 0.3)'
+                          : '0 4px 12px rgba(13, 148, 136, 0.3)'
+                        : undefined,
+                    }}
+                  >
+                    {/* Shimmer effect on hover */}
+                    {isHovered && (
+                      <motion.div
+                        className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                        initial={{ x: '-100%' }}
+                        animate={{ x: '100%' }}
+                        transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 0.3 }}
+                      />
+                    )}
+                  </motion.div>
+                </div>
+
+                {/* Month label */}
+                <span
+                  className={cn(
+                    'text-[10px] sm:text-[11px] transition-colors',
+                    isHovered ? 'text-charcoal font-semibold' : 'text-muted-foreground',
+                    isLatest && 'text-gold-dark font-semibold'
+                  )}
+                >
+                  {d.month}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Summary row */}
+        <div className="flex items-center justify-between pt-3 border-t border-border/40">
+          <div className="flex items-center gap-4">
+            <div>
+              <p className="text-[10px] text-muted-foreground">Total</p>
+              <p className="text-sm font-bold text-charcoal">
+                Rp {REVENUE_DATA.reduce((sum, d) => sum + d.value, 0).toFixed(1)}jt
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] text-muted-foreground">Rata-rata</p>
+              <p className="text-sm font-bold text-charcoal">
+                Rp {(REVENUE_DATA.reduce((sum, d) => sum + d.value, 0) / REVENUE_DATA.length).toFixed(1)}jt
+              </p>
+            </div>
+          </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="flex items-center gap-1.5 text-emerald-600 text-xs font-medium cursor-default">
+                <ArrowUpRight className="w-3.5 h-3.5" />
+                +12.7%
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="bg-charcoal text-white border-0">
+              <p>Pertumbuhan vs 6 bulan lalu</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Main Component
+// ---------------------------------------------------------------------------
 
 export function AdminOverview() {
   return (
@@ -57,6 +221,9 @@ export function AdminOverview() {
           </Card>
         ))}
       </div>
+
+      {/* Revenue Chart */}
+      <RevenueChart />
 
       {/* Recent Orders */}
       <Card className="dash-card">

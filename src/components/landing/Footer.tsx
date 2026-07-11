@@ -6,6 +6,7 @@ import { Separator } from '@/components/ui/separator';
 import { useAppStore } from '@/store/app-store';
 import Image from 'next/image';
 import { Mail, Phone, MapPin, Instagram, Facebook, Twitter, Youtube, Send, ArrowUp } from 'lucide-react';
+import { toast } from 'sonner';
 
 export function Footer() {
   const { setView, currentView } = useAppStore();
@@ -17,6 +18,14 @@ export function Footer() {
   const handleNav = (view: typeof currentView) => {
     setView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleFooterLink = (label: string, view?: typeof currentView) => {
+    if (view) {
+      handleNav(view);
+    } else {
+      toast.info(`Halaman "${label}" akan segera tersedia.`);
+    }
   };
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -146,12 +155,12 @@ export function Footer() {
               {[
                 { label: 'Tentang Kami', view: 'about' as const },
                 { label: 'Hubungi Kami', view: 'contact' as const },
-                { label: 'Kebijakan Privasi', view: 'landing' as const },
-                { label: 'Syarat & Ketentuan', view: 'landing' as const },
+                { label: 'Kebijakan Privasi', view: undefined },
+                { label: 'Syarat & Ketentuan', view: undefined },
                 { label: 'FAQ', view: 'pricing' as const },
               ].map((item, i) => (
                 <li key={i}>
-                  <button onClick={() => handleNav(item.view)} className="text-sm text-white/60 hover:text-gold transition-colors">
+                  <button onClick={() => handleFooterLink(item.label, item.view)} className="text-sm text-white/60 hover:text-gold transition-colors">
                     {item.label}
                   </button>
                 </li>

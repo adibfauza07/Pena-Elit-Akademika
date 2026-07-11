@@ -67,8 +67,26 @@ function TestimonialCard({ testimonial: t }: { testimonial: Testimonial }) {
       {/* Gradient left border accent */}
       <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-teal via-teal-light to-gold opacity-60 group-hover:opacity-100 transition-opacity duration-500" />
 
-      {/* Quote watermark */}
-      <div className="quote-watermark">&ldquo;</div>
+      {/* Subtle gradient overlay on hover */}
+      <div className="testimonial-gradient-overlay absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-2xl z-[1]" />
+
+      {/* Animated quote mark decorative element */}
+      <motion.div
+        className="absolute top-3 right-4 z-[2] pointer-events-none select-none"
+        initial={{ opacity: 0, scale: 0.8 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+      >
+        <div className="quote-mark-deco relative">
+          <span className="font-serif text-5xl leading-none text-gold/10 group-hover:text-gold/20 transition-colors duration-500">&ldquo;</span>
+          <motion.span
+            className="absolute inset-0 font-serif text-5xl leading-none text-gold/10 blur-sm"
+            animate={{ opacity: [0.3, 0.8, 0.3] }}
+            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          >&ldquo;</motion.span>
+        </div>
+      </motion.div>
 
       <CardContent className="p-6 relative z-10 flex flex-col h-full">
         {/* University badge */}
@@ -86,17 +104,24 @@ function TestimonialCard({ testimonial: t }: { testimonial: Testimonial }) {
           {t.comment}
         </p>
 
-        {/* Star rating */}
-        <div className="flex gap-0.5 mb-5">
+        {/* Star rating with enhanced visual */}
+        <div className="flex gap-1 mb-5">
           {Array.from({ length: 5 }).map((_, si) => (
-            <Star
+            <motion.div
               key={si}
-              className={`w-4 h-4 transition-all duration-300 ${
-                si < t.rating
-                  ? 'text-gold fill-gold scale-100'
-                  : 'text-gray-200 scale-90'
-              }`}
-            />
+              initial={{ opacity: 0, scale: 0 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 + si * 0.08, duration: 0.3, ease: 'easeOut' }}
+            >
+              <Star
+                className={`w-4 h-4 transition-all duration-300 ${
+                  si < t.rating
+                    ? 'text-gold fill-gold drop-shadow-[0_0_3px_rgba(212,168,83,0.4)]'
+                    : 'text-gray-200 scale-90'
+                } ${si < t.rating ? 'group-hover:drop-shadow-[0_0_6px_rgba(212,168,83,0.6)] group-hover:scale-110' : ''}`}
+              />
+            </motion.div>
           ))}
         </div>
 

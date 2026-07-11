@@ -103,19 +103,29 @@ function StatCounter({
         delay: index * 0.1,
         ease: [0.25, 0.46, 0.45, 0.94],
       }}
-      className={`flex items-center gap-3 sm:gap-4 py-4 px-4 sm:px-6 ${
+      className={`flex items-center gap-3 sm:gap-4 py-4 px-4 sm:px-6 relative ${
         index < STATS.length - 1 ? 'lg:border-r lg:border-border/60' : ''
-      } ${index < 2 ? 'border-b border-border/40 sm:border-b-0' : ''}`}
+      } ${index < 2 ? 'border-b border-border/40 sm:border-b-0' : ''} ${index % 2 === 0 && index < STATS.length - 1 ? 'border-r sm:border-r-0 border-border/25 sm:border-border-0' : ''}`}
     >
+      {/* Mobile decorative center divider (between left/right columns) */}
+      {index % 2 === 0 && index < STATS.length - 1 && (
+        <div className="absolute top-1/2 -translate-y-1/2 -right-0 w-px h-8 bg-gradient-to-b from-transparent via-teal/20 to-transparent sm:hidden" />
+      )}
+      {/* Mobile decorative horizontal divider (between rows) */}
+      {index < 2 && (
+        <div className="absolute -bottom-0 left-1/2 -translate-x-1/2 w-12 h-px bg-gradient-to-r from-transparent via-gold/25 to-transparent sm:hidden" />
+      )}
       <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-teal/10 to-teal/5 flex items-center justify-center shrink-0">
         <stat.icon className="w-5 h-5 text-teal" />
       </div>
       <div className="min-w-0">
         <div
-          className={`text-xl sm:text-2xl font-serif font-bold leading-tight transition-colors duration-500 ${
+          className={`text-xl sm:text-2xl font-serif font-bold leading-tight transition-colors duration-500 relative ${
             isCounting
               ? 'text-gold-gradient'
-              : 'text-charcoal'
+              : hasStarted && !isCounting
+                ? 'stat-shimmer-active text-charcoal'
+                : 'text-charcoal'
           }`}
           style={
             isCounting
@@ -129,6 +139,15 @@ function StatCounter({
         >
           {display}
           {stat.suffix}
+          {/* Subtle pulse glow after count-up finishes */}
+          {hasStarted && !isCounting && (
+            <motion.span
+              className="absolute inset-0 rounded-md bg-gold/[0.06] blur-sm"
+              initial={{ opacity: 0.8 }}
+              animate={{ opacity: [0.8, 0, 0.8] }}
+              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+            />
+          )}
         </div>
         <div className="text-xs text-muted-foreground mt-0.5">{stat.label}</div>
       </div>

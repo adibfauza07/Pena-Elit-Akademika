@@ -99,6 +99,8 @@ export function Features() {
               <div className="relative group">
                 {/* Gradient border effect on hover */}
                 <div className={`absolute -inset-[1px] rounded-2xl bg-gradient-to-br ${feature.accent === 'teal' ? 'from-teal/0 via-teal/0 to-teal/0' : 'from-gold/0 via-gold/0 to-gold/0'} group-hover:${feature.accent === 'teal' ? 'from-teal/40 via-teal/10 to-gold/30' : 'from-gold/40 via-gold/10 to-teal/30'} transition-all duration-500 opacity-0 group-hover:opacity-100`} />
+                {/* Hover glow effect */}
+                <div className={`absolute -inset-[1px] rounded-2xl ${feature.accent === 'teal' ? 'feature-glow-teal' : 'feature-glow-gold'} opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none`} />
                 <Card className="relative bg-white h-full shadow-xl shadow-charcoal/[0.04] border border-border/40 rounded-2xl overflow-hidden transition-all duration-500 group-hover:shadow-2xl group-hover:shadow-charcoal/[0.08] group-hover:-translate-y-1">
                   <CardContent className="p-7 sm:p-8 lg:p-9">
                     {/* Icon with gradient background */}
@@ -171,8 +173,17 @@ export function Features() {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08, duration: 0.4 }}
                   onClick={() => { setView('jurnal'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className="text-left p-5 rounded-xl border border-border/40 hover:border-teal/30 bg-gradient-to-br from-cream/30 to-white hover:from-teal/5 hover:to-teal/[0.02] shadow-sm hover:shadow-lg hover:shadow-teal/[0.06] transition-all duration-300 group hover:-translate-y-1 hover:scale-[1.02]"
+                  className="text-left p-5 rounded-xl border border-border/40 hover:border-teal/30 bg-gradient-to-br from-cream/30 to-white hover:from-teal/5 hover:to-teal/[0.02] shadow-sm hover:shadow-lg hover:shadow-teal/[0.06] transition-all duration-300 group hover:-translate-y-1 hover:scale-[1.02] relative overflow-hidden"
                 >
+                  {/* Animated number badge */}
+                  <motion.div
+                    className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-teal/10 flex items-center justify-center"
+                    whileInView={{ scale: [0, 1.2, 1] }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.08 + 0.3, duration: 0.4, ease: 'easeOut' }}
+                  >
+                    <span className="text-[10px] font-bold text-teal">{i + 1}</span>
+                  </motion.div>
                   <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-teal/10 to-teal/5 flex items-center justify-center mb-4 transition-all duration-300 group-hover:from-teal/20 group-hover:to-teal/10 group-hover:scale-110">
                     <service.icon className="w-5 h-5 text-teal transition-colors duration-300 group-hover:text-teal-dark" />
                   </div>
