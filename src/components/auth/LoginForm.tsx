@@ -106,7 +106,7 @@ export function LoginForm() {
   ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-cream px-4 py-20 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-cream px-4 sm:px-6 py-20 relative overflow-hidden">
       {/* Decorative background */}
       <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-teal/[0.04] rounded-full blur-[100px]" />
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-gold/[0.04] rounded-full blur-[100px]" />
@@ -115,13 +115,13 @@ export function LoginForm() {
         backgroundSize: '24px 24px',
       }} />
 
-      <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-8 lg:gap-12 items-center relative z-10">
+      <div className="w-full max-w-md md:max-w-5xl grid lg:grid-cols-2 gap-6 lg:gap-12 items-center relative z-10 mx-auto md:mx-0">
         {/* Left: Login Form */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-md mx-auto w-full lg:mx-0"
+          className="max-w-md mx-auto w-full lg:mx-0 lg:max-w-none"
         >
           {/* Logo */}
           <div className="text-center lg:text-left mb-8">
@@ -222,7 +222,7 @@ export function LoginForm() {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-charcoal transition-colors p-0.5"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-charcoal transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -230,8 +230,8 @@ export function LoginForm() {
                   </motion.div>
 
                   {/* Remember me & Forgot password */}
-                  <motion.div variants={staggerItem} initial="hidden" animate="show" className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                  <motion.div variants={staggerItem} initial="hidden" animate="show" className="flex items-center justify-between flex-wrap gap-y-2">
+                    <div className="flex items-center gap-2 min-h-[44px]">
                       <Checkbox
                         id="remember"
                         checked={rememberMe}
@@ -245,7 +245,7 @@ export function LoginForm() {
                     <button
                       type="button"
                       onClick={handleForgotPassword}
-                      className="text-xs text-teal hover:text-teal-dark font-medium transition-colors"
+                      className="text-xs text-teal hover:text-teal-dark font-medium transition-colors min-h-[44px] flex items-center"
                     >
                       Lupa Password?
                     </button>
@@ -297,7 +297,7 @@ export function LoginForm() {
                 <span className="text-[10px] text-muted-foreground/60 uppercase tracking-[0.15em] font-semibold">Masuk sebagai Demo</span>
                 <div className="h-px flex-1 bg-border/40" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Demo User Card */}
                 <motion.button
                   whileHover={{ scale: 1.02, y: -2 }}

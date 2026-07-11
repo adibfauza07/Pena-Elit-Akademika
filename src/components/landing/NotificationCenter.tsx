@@ -156,9 +156,9 @@ export function NotificationCenter() {
           </AnimatePresence>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 sm:w-96 p-0 overflow-hidden">
+      <PopoverContent align="end" sideOffset={8} className="w-[calc(100vw-2rem)] sm:w-96 p-0 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-border/50">
+        <div className="flex items-center justify-between p-3 sm:p-4 border-b border-border/50">
           <h3 className="font-semibold text-sm text-charcoal">Notifikasi</h3>
           <div className="flex items-center gap-2">
             {notifications.length > 0 && (
@@ -183,7 +183,7 @@ export function NotificationCenter() {
 
         {/* Category Filters */}
         {!selectedNotification && (
-          <div className="flex items-center gap-1 px-4 py-2.5 border-b border-border/30 bg-cream/30">
+          <div className="flex items-center gap-1 px-3 sm:px-4 py-2.5 border-b border-border/30 bg-cream/30 overflow-x-auto scrollbar-none">
             {CATEGORIES.map((cat) => {
               const count = cat.key === 'all'
                 ? notifications.length
@@ -193,7 +193,7 @@ export function NotificationCenter() {
                   key={cat.key}
                   onClick={() => setActiveFilter(cat.key)}
                   className={cn(
-                    'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all duration-200',
+                    'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all duration-200 whitespace-nowrap shrink-0',
                     activeFilter === cat.key
                       ? 'bg-white text-teal shadow-sm border border-teal/20'
                       : 'text-muted-foreground hover:text-charcoal hover:bg-white/60'

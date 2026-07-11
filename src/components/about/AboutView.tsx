@@ -89,7 +89,7 @@ export function AboutView() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-14"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-14"
         >
           {STATS.map((s) => (
             <StatCounter key={s.label} {...s} />
@@ -98,7 +98,7 @@ export function AboutView() {
 
         {/* Story + Mission/Vision */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-          className="bg-white rounded-2xl shadow-lg border border-border/50 p-8 lg:p-12 mb-12 relative overflow-hidden">
+          className="bg-white rounded-2xl shadow-lg border border-border/50 p-5 sm:p-8 lg:p-12 mb-12 relative overflow-hidden">
           {/* Decorative corner accent */}
           <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-teal/[0.04] to-transparent rounded-bl-full pointer-events-none" />
           <div className="grid lg:grid-cols-2 gap-10 relative z-10">
@@ -121,7 +121,7 @@ export function AboutView() {
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <motion.div whileHover={{ scale: 1.03, y: -4 }} className="bg-teal/5 rounded-xl p-5 text-center hover-lift cursor-default">
                 <div className="w-12 h-12 rounded-xl bg-teal/10 flex items-center justify-center mx-auto mb-3 icon-pulse-hover">
                   <Target className="w-6 h-6 text-teal" />
@@ -167,7 +167,7 @@ export function AboutView() {
           </div>
           <div className="relative">
             {/* Vertical line */}
-            <div className="absolute left-6 lg:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-teal/30 via-gold/30 to-teal/10 lg:-translate-x-px" />
+            <div className="absolute left-4 sm:left-6 lg:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-teal/30 via-gold/30 to-teal/10 lg:-translate-x-px" />
             <div className="space-y-10">
               {MILESTONES.map((m, i) => (
                 <motion.div
@@ -180,9 +180,9 @@ export function AboutView() {
                   }`}
                 >
                   {/* Timeline dot */}
-                  <div className="absolute left-6 lg:left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-gradient-to-br from-teal to-gold shadow-md shadow-teal/20 z-10 mt-1.5" />
+                  <div className="absolute left-4 sm:left-6 lg:left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-gradient-to-br from-teal to-gold shadow-md shadow-teal/20 z-10 mt-1.5" />
                   {/* Content */}
-                  <div className={`ml-14 lg:ml-0 lg:w-[calc(50%-2rem)] ${i % 2 === 0 ? 'lg:pr-8 lg:text-right' : 'lg:pl-8'}`}>
+                  <div className={`ml-10 sm:ml-14 lg:ml-0 lg:w-[calc(50%-2rem)] ${i % 2 === 0 ? 'lg:pr-8 lg:text-right' : 'lg:pl-8'}`}>
                     <span className="inline-block text-xs font-bold text-teal bg-teal/10 px-2.5 py-1 rounded-full mb-2">{m.year}</span>
                     <h3 className="font-serif font-bold text-charcoal mb-1">{m.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">{m.desc}</p>
@@ -201,7 +201,7 @@ export function AboutView() {
             <h2 className="font-serif text-2xl font-bold text-charcoal mb-2">Mengapa Memilih Kami?</h2>
             <p className="text-sm text-muted-foreground">Keunggulan layanan yang membedakan kami dari yang lain.</p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {WHY_ITEMS.map((item, i) => (
               <motion.div
                 key={i}

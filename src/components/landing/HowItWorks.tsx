@@ -103,7 +103,7 @@ export function HowItWorks() {
   const parallaxY = useTransform(scrollYProgress, [0, 1], [30, -30]);
 
   return (
-    <section ref={sectionRef} className="py-20 lg:py-28 bg-white relative overflow-hidden">
+    <section ref={sectionRef} className="py-12 lg:py-28 bg-white relative overflow-hidden">
       {/* Subtle background decoration */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-cream/50 to-transparent rounded-full blur-3xl" />
 
@@ -112,7 +112,7 @@ export function HowItWorks() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16 lg:mb-20"
+          className="text-center mb-12 lg:mb-20"
         >
           <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -172,7 +172,7 @@ export function HowItWorks() {
           </div>
 
           {/* Steps Grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
             {STEPS.map((item, i) => (
               <motion.div
                 key={item.step}
@@ -277,7 +277,7 @@ export function HowItWorks() {
         >
           <Button
             onClick={() => { setView('templates'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="bg-teal hover:bg-teal-dark text-white font-semibold shadow-lg shadow-teal/20 hover:shadow-xl hover:shadow-teal/30 transition-all duration-300 hover:scale-[1.02] px-8 shimmer-btn"
+            className="w-full bg-teal hover:bg-teal-dark text-white font-semibold shadow-lg shadow-teal/20 hover:shadow-xl hover:shadow-teal/30 transition-all duration-300 hover:scale-[1.02] px-8 shimmer-btn"
           >
             Mulai Sekarang
             <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />

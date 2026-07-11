@@ -79,7 +79,7 @@ export function Header() {
           </motion.button>
 
           {/* Desktop Nav */}
-          <nav className="hidden xl:flex items-center gap-0.5">
+          <nav className="hidden lg:flex items-center gap-0.5">
             {NAV_ITEMS.map((item) => {
               const isActive = currentView === item.view;
               return (
@@ -121,7 +121,7 @@ export function Header() {
                 variant="ghost"
                 size="icon"
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                className={`rounded-full ${!scrolled && !isDashboard ? 'text-white/80 hover:text-white hover:bg-white/10' : 'text-muted-foreground hover:text-charcoal'}`}
+                className={`rounded-full min-w-[44px] min-h-[44px] ${!scrolled && !isDashboard ? 'text-white/80 hover:text-white hover:bg-white/10' : 'text-muted-foreground hover:text-charcoal'}`}
                 aria-label={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
               >
                 <motion.div
@@ -178,7 +178,7 @@ export function Header() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className={`xl:hidden ${!scrolled && !isDashboard ? 'text-white hover:text-white' : ''}`}
+                  className={`xl:hidden min-w-[44px] min-h-[44px] ${!scrolled && !isDashboard ? 'text-white hover:text-white' : ''}`}
                 >
                   {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </Button>

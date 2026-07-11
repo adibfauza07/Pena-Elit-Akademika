@@ -130,7 +130,7 @@ export function BlogSection() {
         </div>
 
         {/* Articles Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {articles.map((article, i) => (
             <motion.div
               key={article.id}
@@ -256,7 +256,7 @@ export function BlogSection() {
         >
           <Button
             variant="outline"
-            className="border-teal/40 text-teal hover:bg-teal hover:text-white hover:border-teal font-semibold px-8 py-5 rounded-xl shadow-md shadow-teal/10 hover:shadow-lg hover:shadow-teal/20 transition-all duration-300 hover:scale-[1.02] group"
+            className="border-teal/40 text-teal hover:bg-teal hover:text-white hover:border-teal font-semibold px-8 py-5 rounded-xl shadow-md shadow-teal/10 hover:shadow-lg hover:shadow-teal/20 transition-all duration-300 hover:scale-[1.02] group w-full sm:w-auto"
           >
             Lihat Semua Artikel
             <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />

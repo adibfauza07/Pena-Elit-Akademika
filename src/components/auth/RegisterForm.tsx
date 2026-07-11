@@ -86,7 +86,7 @@ export function RegisterForm() {
   ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-cream px-4 py-20 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-cream px-4 sm:px-6 py-20 relative overflow-hidden">
       {/* Decorative background */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-teal/[0.04] rounded-full blur-[100px]" />
       <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-gold/[0.04] rounded-full blur-[100px]" />
@@ -95,13 +95,13 @@ export function RegisterForm() {
         backgroundSize: '24px 24px',
       }} />
 
-      <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-8 lg:gap-12 items-center relative z-10">
+      <div className="w-full max-w-md md:max-w-5xl grid lg:grid-cols-2 gap-6 lg:gap-12 items-center relative z-10 mx-auto md:mx-0">
         {/* Left: Register Form */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-lg mx-auto w-full lg:mx-0"
+          className="max-w-lg mx-auto w-full lg:mx-0 lg:max-w-none"
         >
           {/* Logo & Title */}
           <div className="text-center lg:text-left mb-6">
@@ -234,7 +234,7 @@ export function RegisterForm() {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-charcoal transition-colors p-0.5"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-charcoal transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -267,7 +267,7 @@ export function RegisterForm() {
                     )}
                   </motion.div>
 
-                  <motion.div variants={staggerItem} initial="hidden" animate="show" className="grid grid-cols-2 gap-3">
+                  <motion.div variants={staggerItem} initial="hidden" animate="show" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <Label className="text-sm font-medium text-charcoal-light flex items-center gap-1.5">
                         <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
@@ -303,7 +303,7 @@ export function RegisterForm() {
                   </motion.div>
 
                   {/* Terms checkbox */}
-                  <motion.div variants={staggerItem} initial="hidden" animate="show" className="flex items-start gap-2.5 pt-1">
+                  <motion.div variants={staggerItem} initial="hidden" animate="show" className="flex items-start gap-2.5 pt-1 min-h-[44px] items-center">
                     <input
                       type="checkbox"
                       id="terms"
@@ -312,11 +312,10 @@ export function RegisterForm() {
                       className="mt-0.5 w-4 h-4 rounded border-border text-teal focus:ring-teal/20 accent-teal cursor-pointer"
                     />
                     <Label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
-                      Saya menyetujui{' '}
                       <button
                         type="button"
                         onClick={(e) => { e.preventDefault(); setView('terms'); }}
-                        className="text-teal hover:underline font-medium"
+                        className="text-teal hover:underline font-medium inline-flex items-center min-h-[44px]"
                       >
                         Syarat &amp; Ketentuan
                       </button>
@@ -324,7 +323,7 @@ export function RegisterForm() {
                       <button
                         type="button"
                         onClick={(e) => { e.preventDefault(); setView('privacy'); }}
-                        className="text-teal hover:underline font-medium"
+                        className="text-teal hover:underline font-medium inline-flex items-center min-h-[44px]"
                       >
                         Kebijakan Privasi
                       </button>

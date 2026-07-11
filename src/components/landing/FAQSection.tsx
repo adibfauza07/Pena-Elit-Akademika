@@ -205,7 +205,7 @@ export function FAQSection() {
   }, [activeCategory, searchQuery]);
 
   return (
-    <section className="relative py-20 lg:py-28 bg-cream overflow-hidden">
+    <section className="relative py-12 lg:py-28 bg-cream overflow-hidden">
       {/* Decorative background with gradient blobs */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-10 left-10 w-72 h-72 bg-teal/5 rounded-full blur-3xl" style={{ animation: 'dots-float 20s ease-in-out infinite' }} />
@@ -277,7 +277,7 @@ export function FAQSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.15 }}
-          className="flex flex-wrap items-center justify-center gap-2 mb-8"
+          className="flex items-center justify-start sm:justify-center gap-2 mb-8 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"
         >
           {(['Semua', ...CATEGORIES] as const).map((cat) => {
             const isActive = activeCategory === cat;
@@ -287,7 +287,7 @@ export function FAQSection() {
                 key={cat}
                 onClick={() => setActiveCategory(cat as typeof activeCategory)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-all duration-250',
+                  'inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold transition-all duration-250 min-h-[44px] shrink-0',
                   isActive
                     ? 'filter-pill-active text-white shadow-md'
                     : 'bg-white border border-border/50 text-charcoal-light hover:border-teal/30 hover:text-teal filter-pill'
@@ -316,7 +316,7 @@ export function FAQSection() {
                       value={item.id}
                       className="border-b border-teal/10 last:border-b-0 px-3 sm:px-5 faq-item-border"
                     >
-                      <AccordionTrigger className="py-4 sm:py-5 text-left text-sm sm:text-base font-semibold text-charcoal hover:text-teal-dark hover:no-underline group">
+                      <AccordionTrigger className="py-4 sm:py-5 text-left text-sm sm:text-base font-semibold text-charcoal hover:text-teal-dark hover:no-underline group min-h-[44px] flex items-center">
                         <span className="flex items-center gap-3">
                           <span className="flex-shrink-0 w-9 h-9 rounded-lg bg-teal/10 flex items-center justify-center group-hover:bg-teal/15 transition-colors">
                             <item.icon className="w-4 h-4 text-teal-dark" />

@@ -128,9 +128,14 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-background text-foreground;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
@@ -888,6 +893,12 @@
   color: #5EEAD4;
 }
 
+/* Dark mode: responsive utilities */
+.dark .no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Dark mode: shimmer */
 .dark .shimmer {
   background: linear-gradient(90deg, transparent, rgba(232, 201, 122, 0.08), transparent);
@@ -1032,9 +1043,21 @@
   box-shadow: 0 1px 20px rgba(20, 184, 166, 0.1);
 }
 
+/* ===== Responsive Utilities ===== */
+
+/* Hide scrollbar utility (for mobile horizontal scroll) */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Smooth theme transition on all elements */
 html {
   transition: background-color 0.3s ease, color 0.3s ease;
+  scroll-behavior: smooth;
 }
 html * {
   transition-property: background-color, border-color, box-shadow;

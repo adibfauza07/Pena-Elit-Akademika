@@ -157,15 +157,15 @@ export function PrivacyPolicyView() {
               transition={{ delay: 0.08 + index * 0.04 }}
               className="scroll-mt-24"
             >
-              <div className="flex items-start gap-4 mb-4">
-                <span className="inline-flex items-center justify-center rounded-full bg-teal/10 text-teal w-8 h-8 shrink-0 text-sm font-semibold mt-0.5">
+              <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <span className="inline-flex items-center justify-center rounded-full bg-teal/10 text-teal w-7 h-7 sm:w-8 sm:h-8 shrink-0 text-xs sm:text-sm font-semibold mt-0.5">
                   {section.number}
                 </span>
                 <h2 className="font-serif text-xl font-semibold text-charcoal">
                   {section.title}
                 </h2>
               </div>
-              <div className="space-y-3 pl-12">
+              <div className="space-y-3 pl-0 sm:pl-12">
                 {section.content.map((paragraph, pIdx) => (
                   <p
                     key={pIdx}

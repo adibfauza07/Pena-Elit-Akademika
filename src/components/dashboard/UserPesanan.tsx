@@ -158,13 +158,23 @@ function OrderProgressTracker({ status }: { status: OrderStatus }) {
               </motion.div>
               <span
                 className={cn(
-                  'text-[10px] sm:text-[11px] mt-2 font-medium text-center leading-tight',
+                  'text-[9px] sm:text-[11px] mt-1 sm:mt-2 font-medium text-center leading-tight hidden sm:block',
                   isCompleted && 'text-teal',
                   isCurrent && 'text-gold font-semibold',
                   isFuture && 'text-muted-foreground/50'
                 )}
               >
                 {step.label}
+              </span>
+              <span
+                className={cn(
+                  'text-[9px] mt-1 font-medium text-center leading-tight sm:hidden',
+                  isCompleted && 'text-teal',
+                  isCurrent && 'text-gold font-semibold',
+                  isFuture && 'text-muted-foreground/50'
+                )}
+              >
+                {step.label.split(' ').slice(-1)[0]}
               </span>
             </div>
           );
@@ -244,7 +254,7 @@ function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open
     <Dialog open={open} onOpenChange={onClose}>
       <AnimatePresence>
         {open && (
-          <DialogContent className="sm:max-w-lg p-0 gap-0 rounded-2xl border-border/40 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-lg p-0 gap-0 sm:rounded-2xl rounded-none border-border/40 shadow-2xl overflow-hidden max-h-[100dvh] sm:max-h-[90vh] overflow-y-auto sm:my-4 my-0">
             <motion.div variants={dialogVariants} initial="hidden" animate="visible" exit="exit">
               {/* Header */}
               <div className="bg-gradient-to-r from-teal to-teal-dark p-5 relative overflow-hidden">
@@ -417,7 +427,7 @@ function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-8 w-8 p-0 text-teal opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-teal/5"
+                            className="h-8 w-8 p-0 text-teal sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 hover:bg-teal/5"
                           >
                             <Download className="w-4 h-4" />
                           </Button>

@@ -85,7 +85,7 @@ export function AIGeneratorView() {
           </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {/* Left: Generator */}
           <div className="lg:col-span-2">
             <Card className="border-2 border-teal/20 shadow-lg overflow-hidden">
@@ -166,12 +166,12 @@ export function AIGeneratorView() {
                             <div className="flex gap-1 shrink-0">
                               <button
                                 onClick={() => handleCopy(item.title, `full-${i}`)}
-                                className="w-8 h-8 rounded-lg border border-border hover:border-teal hover:bg-teal/5 flex items-center justify-center transition-colors"
+                                className="w-11 h-11 rounded-lg border border-border hover:border-teal hover:bg-teal/5 flex items-center justify-center transition-colors"
                                 title="Salin judul"
                               >
                                 {copied === `full-${i}` ? <CheckCircle className="w-3.5 h-3.5 text-teal" /> : <Copy className="w-3.5 h-3.5 text-muted-foreground" />}
                               </button>
-                              <button className="w-8 h-8 rounded-lg border border-border hover:border-gold hover:bg-gold/5 flex items-center justify-center transition-colors" title="Simpan">
+                              <button className="w-11 h-11 rounded-lg border border-border hover:border-gold hover:bg-gold/5 flex items-center justify-center transition-colors" title="Simpan">
                                 <BookmarkPlus className="w-3.5 h-3.5 text-muted-foreground" />
                               </button>
                             </div>
@@ -185,8 +185,8 @@ export function AIGeneratorView() {
             </Card>
           </div>
 
-          {/* Right: History & Info */}
-          <div className="space-y-6">
+          {/* Right: History & Info - hidden on mobile */}
+          <div className="hidden lg:block space-y-6">
             <Card>
               <CardContent className="p-6">
                 <h3 className="font-semibold text-charcoal mb-3 flex items-center gap-2">
@@ -227,6 +227,49 @@ export function AIGeneratorView() {
               </CardContent>
             </Card>
           </div>
+        </div>
+
+        {/* Mobile-only: History & Info */}
+        <div className="lg:hidden mt-8 space-y-6">
+          <Card>
+            <CardContent className="p-5">
+              <h3 className="font-semibold text-charcoal mb-3 flex items-center gap-2">
+                <History className="w-4 h-4 text-teal" />Riwayat Generate
+              </h3>
+              {history.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Belum ada riwayat. Mulai generate judul!</p>
+              ) : (
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {history.map((h, i) => (
+                    <button
+                      key={i}
+                      onClick={() => { setMajor(h.major); setSpecialization(h.spec); setResults(h.titles); }}
+                      className="w-full text-left p-3 rounded-lg border border-border/50 hover:border-teal/30 hover:bg-teal/5 transition-all"
+                    >
+                      <p className="text-xs font-medium text-charcoal">{h.major} - {h.spec}</p>
+                      <p className="text-[10px] text-muted-foreground">{h.titles.length} judul</p>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-gold/5 to-cream border-gold/20">
+            <CardContent className="p-5">
+              <h3 className="font-serif font-bold text-charcoal mb-2">Butuh Bantuan Lebih?</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Konsultasikan judul yang Anda pilih dengan ahli kami.
+              </p>
+              <Button
+                onClick={() => { setView('consultation'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                variant="outline"
+                className="w-full border-gold text-gold hover:bg-gold hover:text-white min-h-[44px]"
+              >
+                Konsultasi Judul
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

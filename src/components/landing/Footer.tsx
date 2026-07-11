@@ -99,7 +99,7 @@ export function Footer() {
         </div>
 
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 pb-12 lg:pb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 pb-12 lg:pb-16">
           {/* Brand */}
           <div className="lg:col-span-1">
             <div className="flex items-center gap-3 mb-4">
@@ -191,7 +191,7 @@ export function Footer() {
         <Separator className="bg-white/10" />
 
         {/* Copyright + Back to Top */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-8">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-6 sm:py-8">
           <p className="text-xs text-white/40">
             &copy; {new Date().getFullYear()} Pena Elit Akademika. All Rights Reserved.
           </p>
@@ -201,7 +201,7 @@ export function Footer() {
             </p>
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="flex items-center gap-1.5 text-xs text-white/40 hover:text-gold transition-colors"
+              className="flex items-center gap-1.5 text-xs text-white/40 hover:text-gold transition-colors min-h-[44px]"
               aria-label="Kembali ke atas"
             >
               <ArrowUp className="w-3.5 h-3.5" />

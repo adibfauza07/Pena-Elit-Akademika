@@ -232,14 +232,14 @@ function ShareButtons({ title }: { title: string }) {
   ];
 
   return (
-    <div className="flex flex-wrap gap-2 mt-6">
+    <div className="flex flex-wrap gap-2 mt-4 sm:mt-6">
       {shareLinks.map((link) => (
         <Button
           key={link.label}
           variant="outline"
           size="sm"
           onClick={link.onClick}
-          className={`gap-2 rounded-lg text-xs font-medium transition-all duration-300 ${link.color}`}
+          className={`gap-2 rounded-lg text-xs font-medium transition-all duration-300 min-h-[40px] ${link.color}`}
         >
           <link.icon className="w-3.5 h-3.5" />
           {link.label}
@@ -373,8 +373,8 @@ export function BlogDetailView() {
       </div>
 
       {/* Main content area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-        <div className="flex gap-12 lg:gap-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-14">
+        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
           {/* Article content */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -383,7 +383,7 @@ export function BlogDetailView() {
             className="flex-1 max-w-3xl"
           >
             {/* Excerpt */}
-            <p className="text-lg text-charcoal/60 leading-relaxed mb-10 font-medium italic">
+            <p className="text-base sm:text-lg text-charcoal/60 leading-relaxed mb-8 sm:mb-10 font-medium italic">
               {article.excerpt}
             </p>
 
@@ -404,8 +404,8 @@ export function BlogDetailView() {
             ))}
 
             {/* Author bio card */}
-            <div className="mt-12 p-6 bg-gradient-to-br from-cream/50 to-cream/20 rounded-2xl border border-border/30">
-              <div className="flex items-start gap-4">
+            <div className="mt-10 sm:mt-12 p-4 sm:p-6 bg-gradient-to-br from-cream/50 to-cream/20 rounded-2xl border border-border/30">
+              <div className="flex flex-col sm:flex-row items-start gap-4">
                 <div
                   className={`w-14 h-14 rounded-full bg-gradient-to-br ${article.gradient} flex items-center justify-center shrink-0`}
                 >

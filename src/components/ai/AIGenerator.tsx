@@ -182,10 +182,10 @@ export function AIGenerator({ fullPage = false }: AIGeneratorProps) {
                         {idx + 1}
                       </span>
                       <p className="flex-1 text-sm text-charcoal leading-relaxed">{title}</p>
-                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                      <div className="flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
                         <button
                           onClick={() => handleCopy(title, idx)}
-                          className="p-1.5 rounded-md hover:bg-white text-muted-foreground hover:text-teal transition-colors"
+                          className="w-11 h-11 rounded-lg border border-border hover:bg-white text-muted-foreground hover:text-teal transition-colors flex items-center justify-center"
                           title="Salin"
                         >
                           {copiedIdx === idx ? (
@@ -195,7 +195,7 @@ export function AIGenerator({ fullPage = false }: AIGeneratorProps) {
                           )}
                         </button>
                         <button
-                          className="p-1.5 rounded-md hover:bg-white text-muted-foreground hover:text-gold transition-colors"
+                          className="w-11 h-11 rounded-lg border border-border hover:bg-white text-muted-foreground hover:text-gold transition-colors flex items-center justify-center"
                           title="Simpan"
                           onClick={() =>
                             toast({ title: 'Judul disimpan!', description: title.slice(0, 50) + '...' })

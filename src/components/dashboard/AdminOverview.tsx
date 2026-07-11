@@ -200,7 +200,7 @@ export function AdminOverview() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 stagger-children">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-4 stagger-children">
         {STATS.map((s) => (
           <Card key={s.label} className="dash-card stat-card-shimmer group">
             <CardContent className="p-4 sm:p-5">
@@ -244,11 +244,11 @@ export function AdminOverview() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-charcoal truncate">{o.item}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{o.id} · {o.user}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5 truncate">{o.id} · {o.user}</p>
                   </div>
                 </div>
-                <div className="text-right shrink-0 ml-4">
-                  <p className="text-sm font-semibold text-charcoal">{o.amount}</p>
+                <div className="text-right shrink-0 ml-3 sm:ml-4">
+                  <p className="text-sm font-semibold text-charcoal whitespace-nowrap">{o.amount}</p>
                   <span className={`inline-block mt-0.5 text-[10px] ${getOrderStatusStyle(o.status)}`}>
                     {o.status}
                   </span>

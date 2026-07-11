@@ -66,7 +66,7 @@ export function AISection() {
   };
 
   return (
-    <section className="py-20 lg:py-28 bg-white relative overflow-hidden">
+    <section className="py-12 lg:py-28 bg-white relative overflow-hidden">
       {/* Subtle dot pattern background */}
       <div className="absolute inset-0 bg-dots-pattern opacity-[0.4]" />
       {/* Decorative gradient orbs */}
@@ -115,7 +115,7 @@ export function AISection() {
                 </div>
               </div>
               <CardContent className="p-6 lg:p-8">
-                <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                   <div>
                     <label className="text-sm font-medium text-charcoal mb-1.5 block">Program Studi (Jurusan)</label>
                     <Select value={major} onValueChange={(v) => { setMajor(v); setSpecialization(''); }}>

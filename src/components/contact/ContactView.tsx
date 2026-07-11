@@ -132,11 +132,12 @@ export function ContactView() {
               </Card>
             </motion.div>
 
-            {/* Decorative Map Illustration */}
+            {/* Decorative Map Illustration - hidden on mobile */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.28 }}
+              className="hidden sm:block"
             >
               <Card className="border border-border/40 shadow-sm overflow-hidden hover-lift">
                 <CardContent className="p-0">

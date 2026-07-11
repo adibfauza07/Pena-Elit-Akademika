@@ -232,7 +232,7 @@ export function ChatWidget() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, y: 20 }}
             transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-            className="w-[calc(100vw-2rem)] sm:w-[380px] h-[520px] max-h-[75vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl shadow-black/15"
+            className="w-[calc(100vw-1.5rem)] sm:w-[380px] h-[calc(100vh-120px)] sm:h-[520px] max-h-[calc(100vh-80px)] sm:max-h-[75vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl shadow-black/15"
             style={{
               background: 'rgba(250, 247, 242, 0.82)',
               backdropFilter: 'blur(20px) saturate(1.6)',
@@ -427,14 +427,14 @@ export function ChatWidget() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ketik pesan Anda..."
+                  placeholder="Ketik pesan..."
                   disabled={isTyping}
-                  className="flex-1 h-10 px-4 rounded-xl bg-white border border-charcoal/10 text-sm text-charcoal placeholder:text-charcoal/30 focus:outline-none focus:border-teal/40 focus:ring-2 focus:ring-teal/10 transition-all disabled:opacity-50"
+                  className="flex-1 h-11 px-4 rounded-xl bg-white border border-charcoal/10 text-sm text-charcoal placeholder:text-charcoal/30 focus:outline-none focus:border-teal/40 focus:ring-2 focus:ring-teal/10 transition-all disabled:opacity-50"
                 />
                 <button
                   type="submit"
                   disabled={!input.trim() || isTyping}
-                  className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal to-teal-dark text-white flex items-center justify-center shadow-md shadow-teal/20 hover:shadow-lg hover:shadow-teal/30 disabled:opacity-40 disabled:shadow-none transition-all duration-200 hover:scale-[1.05] active:scale-95"
+                  className="w-11 h-11 rounded-xl bg-gradient-to-br from-teal to-teal-dark text-white flex items-center justify-center shadow-md shadow-teal/20 hover:shadow-lg hover:shadow-teal/30 disabled:opacity-40 disabled:shadow-none transition-all duration-200 hover:scale-[1.05] active:scale-95"
                   aria-label="Kirim pesan"
                 >
                   <Send className="w-4 h-4" />

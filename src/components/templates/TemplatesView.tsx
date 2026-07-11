@@ -273,7 +273,7 @@ function TemplatePreview({ templateTitle }: { templateTitle: string }) {
   }, [chapters]);
 
   return (
-    <div className="flex gap-0 h-[60vh] min-h-[400px] max-h-[600px]">
+    <div className="flex gap-0 h-[50vh] sm:h-[60vh] min-h-[300px] sm:min-h-[400px] max-h-[600px]">
       {/* TOC Sidebar */}
       <div className="hidden sm:flex w-56 shrink-0 border-r border-border/60 bg-cream/40 flex-col">
         <div className="p-3 border-b border-border/40">
@@ -548,7 +548,7 @@ export function TemplatesView() {
     <div className="pt-24 pb-16 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header with texture */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 texture-overlay rounded-2xl bg-gradient-to-br from-cream to-white p-8 lg:p-10 border border-border/30 shadow-sm">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 texture-overlay rounded-2xl bg-gradient-to-br from-cream to-white p-5 sm:p-8 lg:p-10 border border-border/30 shadow-sm relative overflow-hidden">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-xl bg-teal-gradient flex items-center justify-center shadow-lg shadow-teal/20">
               <BookOpen className="w-5 h-5 text-white" />
@@ -559,13 +559,14 @@ export function TemplatesView() {
           </div>
           <p className="text-muted-foreground text-sm lg:text-base max-w-2xl">Temukan templat skripsi siap pakai untuk jurusan Anda. Format Sempurna, Tinggal Ganti Nama.</p>
           {/* Subtle decorative elements */}
-          <div className="absolute top-4 right-6 w-24 h-24 rounded-full bg-teal/5 blur-2xl" />
-          <div className="absolute bottom-4 right-20 w-16 h-16 rounded-full bg-gold/5 blur-xl" />
+          <div className="hidden sm:block absolute top-4 right-6 w-24 h-24 rounded-full bg-teal/5 blur-2xl" />
+          <div className="hidden sm:block absolute bottom-4 right-20 w-16 h-16 rounded-full bg-gold/5 blur-xl" />
         </motion.div>
 
         {/* Category Filter Pills */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-          className="flex items-center gap-2 mb-4 overflow-x-auto pb-2 scrollbar-none">
+          className="flex items-center gap-2 mb-4 overflow-x-auto pb-2 scrollbar-none after:content-[''] after:shrink-0 after:w-4 after:bg-gradient-to-r after:from-transparent after:to-white after:sticky after:right-0"
+        >
           <Filter className="w-4 h-4 text-teal shrink-0" />
           {CATEGORIES.map((c) => (
             <button
@@ -626,7 +627,7 @@ export function TemplatesView() {
         </motion.div>
 
         {/* Template Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           <AnimatePresence mode="popLayout">
             {filtered.map((t, i) => {
               const badge = getTemplateBadge(t);
@@ -731,11 +732,11 @@ export function TemplatesView() {
 
       {/* Template Detail Dialog */}
       <Dialog open={!!selectedTemplate} onOpenChange={() => setSelectedTemplate(null)}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden p-0 gap-0 rounded-2xl border-border/40 shadow-2xl flex flex-col">
+        <DialogContent className="w-full h-full sm:max-w-3xl sm:max-h-[85vh] sm:rounded-2xl overflow-hidden p-0 gap-0 rounded-none sm:rounded-2xl border-border/40 shadow-2xl flex flex-col">
           {selectedTemplate && (
             <>
               {/* Gradient Header */}
-              <div className="bg-gradient-to-br from-teal via-teal-dark to-teal-dark/90 p-6 lg:p-8 relative overflow-hidden shrink-0">
+              <div className="bg-gradient-to-br from-teal via-teal-dark to-teal-dark/90 p-4 sm:p-6 lg:p-8 relative overflow-hidden shrink-0">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.1),transparent_60%)]" />
                 <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
                 <DialogHeader className="relative z-10">
@@ -743,14 +744,14 @@ export function TemplatesView() {
                     <Badge className="bg-white/20 backdrop-blur-sm text-white text-[10px] border-0">{selectedTemplate.category}</Badge>
                     <Badge className="bg-white/20 backdrop-blur-sm text-white text-[10px] border-0">{selectedTemplate.format}</Badge>
                   </div>
-                  <DialogTitle className="font-serif text-xl lg:text-2xl text-white leading-tight">{selectedTemplate.title}</DialogTitle>
+                  <DialogTitle className="font-serif text-base sm:text-xl lg:text-2xl text-white leading-tight">{selectedTemplate.title}</DialogTitle>
                   <DialogDescription className="text-white/70 mt-1">{selectedTemplate.university}</DialogDescription>
                 </DialogHeader>
               </div>
 
               {/* Tabs */}
               <Tabs value={detailTab} onValueChange={setDetailTab} className="flex-1 flex flex-col min-h-0">
-                <div className="px-6 pt-4 pb-0 shrink-0 border-b border-border/40">
+                <div className="px-4 sm:px-6 pt-4 pb-0 shrink-0 border-b border-border/40">
                   <TabsList className="bg-cream/80 h-9">
                     <TabsTrigger value="detail" className="text-xs gap-1.5 px-4 data-[state=active]:bg-white data-[state=active]:shadow-sm">
                       <FileText className="w-3.5 h-3.5" />
@@ -765,7 +766,7 @@ export function TemplatesView() {
 
                 {/* Detail Tab */}
                 <TabsContent value="detail" className="flex-1 overflow-y-auto mt-0">
-                  <div className="p-6 lg:p-8 space-y-6">
+                  <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="flex flex-wrap gap-2">
                       <Badge className="bg-teal/10 text-teal-dark border-teal/20 hover:bg-teal/15">{selectedTemplate.major}</Badge>
                       <Badge variant="outline" className="border-border/50">{selectedTemplate.specialization}</Badge>
@@ -809,13 +810,13 @@ export function TemplatesView() {
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex gap-3 pt-2">
-                      <Button className="flex-1 bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 transition-all hover:shadow-xl hover:shadow-teal/25">
+                    <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                      <Button className="flex-1 bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 transition-all hover:shadow-xl hover:shadow-teal/25 min-h-[44px]">
                         <Download className="w-4 h-4 mr-2" />Pesan Sekarang - Rp{(selectedTemplate.price / 1000).toFixed(0)}k
                       </Button>
                       <Button
                         variant="outline"
-                        className="rounded-xl border-border/50 hover:border-gold hover:text-gold px-5 transition-all"
+                        className="rounded-xl border-border/50 hover:border-gold hover:text-gold px-5 transition-all min-h-[44px] min-w-[44px]"
                         onClick={() => setDetailTab('preview')}
                       >
                         <Eye className="w-4 h-4" />
@@ -828,18 +829,20 @@ export function TemplatesView() {
                 <TabsContent value="preview" className="flex-1 min-h-0 mt-0">
                   <div className="flex flex-col h-full">
                     {/* Preview toolbar */}
-                    <div className="flex items-center justify-between px-4 py-2 bg-cream/60 border-b border-border/30 shrink-0">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Eye className="w-3.5 h-3.5 text-teal" />
-                        <span>Preview Templat</span>
-                        <Badge variant="secondary" className="text-[9px] bg-white border-border/50">{selectedTemplate.category}</Badge>
+                    <div className="flex items-center justify-between px-3 sm:px-4 py-2 bg-cream/60 border-b border-border/30 shrink-0 gap-2">
+                      <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-muted-foreground min-w-0">
+                        <Eye className="w-3.5 h-3.5 text-teal shrink-0" />
+                        <span className="truncate hidden sm:inline">Preview Templat</span>
+                        <span className="truncate sm:hidden">Preview</span>
+                        <Badge variant="secondary" className="text-[9px] bg-white border-border/50 hidden sm:inline-flex">{selectedTemplate.category}</Badge>
                       </div>
                       <Button
                         size="sm"
-                        className="h-7 text-[11px] bg-teal-gradient hover:opacity-90 text-white rounded-lg px-3 shadow-sm"
+                        className="h-7 sm:h-8 text-[11px] bg-teal-gradient hover:opacity-90 text-white rounded-lg px-2.5 sm:px-3 shadow-sm shrink-0"
                       >
-                        <Download className="w-3 h-3 mr-1.5" />
-                        Pesan - Rp{(selectedTemplate.price / 1000).toFixed(0)}k
+                        <Download className="w-3 h-3 mr-1 sm:mr-1.5" />
+                        <span className="hidden sm:inline">Pesan - Rp{(selectedTemplate.price / 1000).toFixed(0)}k</span>
+                        <span className="sm:hidden">Pesan</span>
                       </Button>
                     </div>
                     {/* Preview content */}

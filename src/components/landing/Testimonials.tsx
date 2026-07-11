@@ -199,7 +199,7 @@ export function Testimonials() {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   return (
-    <section className="py-20 lg:py-28 bg-cream relative overflow-hidden">
+    <section className="py-12 lg:py-28 bg-cream relative overflow-hidden">
       {/* Subtle dot-grid background pattern */}
       <div
         className="absolute inset-0 pointer-events-none opacity-[0.025] text-charcoal"
@@ -268,7 +268,7 @@ export function Testimonials() {
           </button>
 
           {/* Slides viewport */}
-          <div className="overflow-hidden mx-10 md:mx-14">
+          <div className="overflow-hidden mx-4 md:mx-14">
             <AnimatePresence initial={false} custom={direction} mode="wait">
               <motion.div
                 key={currentSlide}
@@ -317,7 +317,7 @@ export function Testimonials() {
           <p className="text-xs text-muted-foreground/70 uppercase tracking-[0.2em] font-medium mb-6">
             Dipercaya oleh mahasiswa dari
           </p>
-          <div className="flex flex-wrap justify-center gap-3 lg:gap-4">
+          <div className="flex flex-wrap justify-center gap-2 lg:gap-4">
             {[
               'Universitas Indonesia',
               'ITB',

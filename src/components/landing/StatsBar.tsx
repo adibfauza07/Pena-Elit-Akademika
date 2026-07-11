@@ -115,8 +115,8 @@ function StatCounter({
       {index < 2 && (
         <div className="absolute -bottom-0 left-1/2 -translate-x-1/2 w-12 h-px bg-gradient-to-r from-transparent via-gold/25 to-transparent sm:hidden" />
       )}
-      <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-teal/10 to-teal/5 flex items-center justify-center shrink-0">
-        <stat.icon className="w-5 h-5 text-teal" />
+      <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-teal/10 to-teal/5 flex items-center justify-center shrink-0">
+        <stat.icon className="w-4 h-4 sm:w-5 sm:h-5 text-teal" />
       </div>
       <div className="min-w-0">
         <div

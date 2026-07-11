@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/store/app-store';
 import { motion } from 'framer-motion';
+import { cn } from '@/lib/utils';
 import { FileText, Pencil, ArrowRight, CheckCircle2, Sparkles, BookOpen, Star, Shield, Diamond } from 'lucide-react';
 
 export function Features() {
@@ -40,7 +41,7 @@ export function Features() {
   ];
 
   return (
-    <section className="relative py-20 lg:py-28 bg-cream overflow-hidden">
+    <section className="relative py-12 lg:py-28 bg-cream overflow-hidden">
       {/* Subtle background texture - dot pattern */}
       <div className="absolute inset-0 opacity-[0.03]" style={{
         backgroundImage: 'radial-gradient(circle, #2D3748 1px, transparent 1px)',
@@ -53,7 +54,7 @@ export function Features() {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Title with decorative elements */}
-        <div className="text-center mb-16 lg:mb-20">
+        <div className="text-center mb-12 lg:mb-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -87,7 +88,7 @@ export function Features() {
         </div>
 
         {/* Main Feature Cards */}
-        <div className="grid md:grid-cols-2 gap-6 lg:gap-8 mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 mb-12 lg:mb-16">
           {mainFeatures.map((feature, i) => (
             <motion.div
               key={feature.title}
@@ -98,7 +99,12 @@ export function Features() {
             >
               <div className="relative group">
                 {/* Gradient border effect on hover */}
-                <div className={`absolute -inset-[1px] rounded-2xl bg-gradient-to-br ${feature.accent === 'teal' ? 'from-teal/0 via-teal/0 to-teal/0' : 'from-gold/0 via-gold/0 to-gold/0'} group-hover:${feature.accent === 'teal' ? 'from-teal/40 via-teal/10 to-gold/30' : 'from-gold/40 via-gold/10 to-teal/30'} transition-all duration-500 opacity-0 group-hover:opacity-100`} />
+                <div className={cn(
+                  'absolute -inset-[1px] rounded-2xl bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-all duration-500',
+                  feature.accent === 'teal'
+                    ? 'from-teal/0 via-teal/0 to-teal/0 group-hover:from-teal/40 group-hover:via-teal/10 group-hover:to-gold/30'
+                    : 'from-gold/0 via-gold/0 to-gold/0 group-hover:from-gold/40 group-hover:via-gold/10 group-hover:to-teal/30'
+                )} />
                 {/* Hover glow effect */}
                 <div className={`absolute -inset-[1px] rounded-2xl ${feature.accent === 'teal' ? 'feature-glow-teal' : 'feature-glow-gold'} opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none`} />
                 <Card className="relative bg-white h-full shadow-xl shadow-charcoal/[0.04] border border-border/40 rounded-2xl overflow-hidden transition-all duration-500 group-hover:shadow-2xl group-hover:shadow-charcoal/[0.08] group-hover:-translate-y-1">
@@ -131,11 +137,12 @@ export function Features() {
                     <Button
                       onClick={() => { setView(feature.view); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                       variant={feature.accent === 'teal' ? 'default' : 'outline'}
-                      className={
+                      className={cn(
+                        'w-full font-semibold transition-all duration-300 hover:scale-[1.02] group',
                         feature.accent === 'teal'
-                          ? 'bg-teal hover:bg-teal-dark text-white font-semibold shadow-lg shadow-teal/20 hover:shadow-xl hover:shadow-teal/30 transition-all duration-300 hover:scale-[1.02] group'
-                          : 'border-gold/60 text-gold-dark hover:bg-gold hover:text-white hover:border-gold font-semibold shadow-md shadow-gold/10 hover:shadow-lg hover:shadow-gold/20 transition-all duration-300 hover:scale-[1.02] group'
-                      }
+                          ? 'bg-teal hover:bg-teal-dark text-white shadow-lg shadow-teal/20 hover:shadow-xl hover:shadow-teal/30'
+                          : 'border-gold/60 text-gold-dark hover:bg-gold hover:text-white hover:border-gold shadow-md shadow-gold/10 hover:shadow-lg hover:shadow-gold/20'
+                      )}
                     >
                       {feature.cta}
                       <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -164,7 +171,7 @@ export function Features() {
                 <p className="text-sm text-muted-foreground mt-0.5">Untuk Jurnal Internasional & Tugas Kuliah Anda</p>
               </div>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
               {extraServices.map((service, i) => (
                 <motion.button
                   key={service.title}

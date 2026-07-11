@@ -57,7 +57,7 @@ function CTASection() {
   };
 
   return (
-    <section className="relative py-20 lg:py-28 bg-charcoal overflow-hidden">
+    <section className="relative py-12 lg:py-28 bg-charcoal overflow-hidden">
       {/* Animated gradient background */}
       <div className="absolute inset-0">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-teal/10 rounded-full blur-[100px] animate-pulse" />
@@ -84,7 +84,7 @@ function CTASection() {
             <Clock className="w-3.5 h-3.5 text-gold/70" />
           </div>
 
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-5 leading-tight">
+          <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold text-white mb-5 leading-tight">
             Siap Lulus dengan{' '}
             <span className="text-gold-gradient">Kualitas Premium?</span>
           </h2>
@@ -119,7 +119,7 @@ function CTASection() {
           {/* Email capture mini-form */}
           <div className="max-w-lg mx-auto mb-14">
             {!subscribed ? (
-              <form onSubmit={handleSubscribe} className="flex gap-2">
+              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
                   <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
                   <input
@@ -127,12 +127,12 @@ function CTASection() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Masukkan email untuk info promo..."
-                    className="w-full bg-white/5 border border-white/15 rounded-xl pl-10 pr-4 py-3.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-teal/50 focus:ring-1 focus:ring-teal/30 transition-all"
+                    className="w-full bg-white/5 border border-white/15 rounded-xl pl-10 pr-4 py-3.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-teal/50 focus:ring-1 focus:ring-teal/30 transition-all min-h-[44px]"
                   />
                 </div>
                 <Button
                   type="submit"
-                  className="bg-gold hover:bg-gold-dark text-white px-6 rounded-xl font-semibold shadow-lg shadow-gold/20 hover:shadow-xl hover:shadow-gold/30 transition-all duration-300 hover:scale-[1.02]"
+                  className="w-full sm:w-auto bg-gold hover:bg-gold-dark text-white px-6 rounded-xl font-semibold shadow-lg shadow-gold/20 hover:shadow-xl hover:shadow-gold/30 transition-all duration-300 hover:scale-[1.02] min-h-[44px]"
                 >
                   Langganan
                 </Button>

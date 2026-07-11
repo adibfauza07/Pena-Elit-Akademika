@@ -159,7 +159,7 @@ export function Pricing() {
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto items-start">
           {PRICING_DATA.map((pkg, i) => (
             <motion.div
               key={pkg.id}
@@ -170,7 +170,7 @@ export function Pricing() {
             >
               <Card className={`relative h-full flex flex-col overflow-hidden rounded-2xl group ${
                 pkg.isPopular
-                  ? 'border-2 border-gold/60 glow-gold scale-[1.03] shadow-2xl pricing-card-premium'
+                  ? 'border-2 border-gold/60 glow-gold sm:scale-[1.03] shadow-2xl pricing-card-premium'
                   : 'bg-white border border-border/40 shadow-lg hover:shadow-xl hover:border-gold/30 hover:-translate-y-1 transition-all duration-400'
               }`}>
                 {pkg.isPopular && (
@@ -192,7 +192,7 @@ export function Pricing() {
                   </>
                 )}
 
-                <CardHeader className={`text-center pb-2 ${pkg.isPopular ? 'pt-14' : 'pt-7'} px-6`}>
+                <CardHeader className={`text-center pb-2 ${pkg.isPopular ? 'pt-14 sm:pt-14' : 'pt-7'} px-5 sm:px-6`}>
                   <CardTitle className="font-serif text-xl text-charcoal">{pkg.name}</CardTitle>
                   <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{pkg.description}</p>
                   <div className="mt-6 mb-2">
@@ -207,7 +207,7 @@ export function Pricing() {
                   </div>
                 </CardHeader>
 
-                <CardContent className="flex-1 pt-2 pb-6 px-6">
+                <CardContent className="flex-1 pt-2 pb-6 px-5 sm:px-6">
                   <ul className="space-y-1 mb-8">
                     {pkg.features.map((f, fi) => (
                       <motion.li

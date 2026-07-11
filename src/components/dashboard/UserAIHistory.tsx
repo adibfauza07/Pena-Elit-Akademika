@@ -104,29 +104,31 @@ function getCharCount(text: string): number {
 
 function FilterTabs({ active, onChange }: { active: CategoryFilter; onChange: (f: CategoryFilter) => void }) {
   return (
-    <div className="flex gap-1.5 bg-cream/60 p-1 rounded-xl w-fit">
-      {FILTER_TABS.map((tab) => (
-        <button
-          key={tab}
-          onClick={() => onChange(tab)}
-          className={`
-            relative px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200
-            ${active === tab
-              ? 'bg-white text-teal shadow-sm'
-              : 'text-muted-foreground hover:text-charcoal hover:bg-white/50'
-            }
-          `}
-        >
-          {tab}
-          {active === tab && (
-            <motion.div
-              layoutId="ai-filter-active"
-              className="absolute inset-0 bg-white rounded-lg shadow-sm -z-10"
-              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            />
-          )}
-        </button>
-      ))}
+    <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 sm:overflow-visible">
+      <div className="flex gap-1.5 bg-cream/60 p-1 rounded-xl w-fit min-w-max sm:min-w-0">
+        {FILTER_TABS.map((tab) => (
+          <button
+            key={tab}
+            onClick={() => onChange(tab)}
+            className={`
+              relative px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap
+              ${active === tab
+                ? 'bg-white text-teal shadow-sm'
+                : 'text-muted-foreground hover:text-charcoal hover:bg-white/50'
+              }
+            `}
+          >
+            {tab}
+            {active === tab && (
+              <motion.div
+                layoutId="ai-filter-active"
+                className="absolute inset-0 bg-white rounded-lg shadow-sm -z-10"
+                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -153,7 +155,7 @@ function AIHistoryCard({ item, onReuse }: { item: AIHistoryItem; onReuse: (item:
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10, scale: 0.98 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl p-0.5 bg-gradient-to-br from-white/60 via-white/40 to-white/20 backdrop-blur-md border border-white/40 shadow-lg shadow-black/[0.03] hover-lift"
+      className="rounded-2xl p-0.5 sm:p-0.5 bg-gradient-to-br from-white/60 via-white/40 to-white/20 backdrop-blur-md border border-white/40 shadow-lg shadow-black/[0.03] hover-lift"
     >
       <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-none overflow-hidden rounded-xl">
         <CardHeader className="pb-3 bg-gradient-to-r from-transparent to-cream/30">
@@ -228,7 +230,7 @@ function AIHistoryCard({ item, onReuse }: { item: AIHistoryItem; onReuse: (item:
                   </div>
                   <button
                     onClick={() => handleCopy(title, `${item.id}-${idx}`)}
-                    className="opacity-0 group-hover/title:opacity-100 p-1.5 rounded-lg hover:bg-white hover:shadow-sm border border-transparent hover:border-border/40 transition-all duration-200 shrink-0"
+                    className="opacity-100 sm:opacity-0 sm:group-hover/title:opacity-100 p-1.5 rounded-lg hover:bg-white hover:shadow-sm border border-transparent hover:border-border/40 transition-all duration-200 shrink-0"
                   >
                     {copied === `${item.id}-${idx}` ? (
                       <Check className="w-3.5 h-3.5 text-teal" />

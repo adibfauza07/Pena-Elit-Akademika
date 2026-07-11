@@ -9,7 +9,9 @@ import { useMemo, useRef } from 'react';
 
 function FloatingParticles() {
   const particles = useMemo(() => {
-    return Array.from({ length: 18 }, (_, i) => ({
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const count = isMobile ? 8 : 18;
+    return Array.from({ length: count }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
@@ -170,7 +172,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] xl:text-7xl font-bold text-white leading-[1.08] mb-5 tracking-tight"
+            className="font-serif text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white leading-[1.08] mb-5 tracking-tight"
           >
             Pena Elit Akademika:{'\u00A0'}
             <span className="text-gold-gradient">Jalan Pintas Menuju Kelulusan Premium.</span>
@@ -181,7 +183,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="text-base sm:text-lg lg:text-[1.15rem] text-white/65 leading-relaxed mb-10 max-w-2xl"
+            className="text-sm sm:text-base lg:text-lg text-white/65 leading-relaxed mb-10 max-w-2xl"
           >
             <span>Satu-satunya partner Anda untuk Templat Skripsi Siap Pakai, Konsultasi Ahli, dan Dukungan Jurnal Internasional. Lulus Tepat Waktu dengan Kualitas Elit.</span>
             <span className="typing-cursor ml-0.5 inline-block w-[2px] h-[1.1em] align-text-bottom bg-gold/80" />
@@ -250,7 +252,7 @@ export function Hero() {
       </div>
 
       {/* Bottom gradient fade to next section */}
-      <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-cream to-transparent" />
+      <div className="absolute bottom-0 left-0 right-0 h-24 sm:h-32 bg-gradient-to-t from-cream to-transparent" />
     </section>
   );
 }

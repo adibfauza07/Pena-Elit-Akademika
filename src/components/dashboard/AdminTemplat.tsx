@@ -195,12 +195,12 @@ function AddTemplateDialog({ open, onClose }: { open: boolean; onClose: () => vo
     <Dialog open={open} onOpenChange={onClose}>
       <AnimatePresence>
         {open && (
-          <DialogContent className="sm:max-w-2xl p-0 gap-0 rounded-2xl border-border/40 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-2xl p-0 gap-0 sm:rounded-2xl rounded-none border-border/40 shadow-2xl overflow-hidden max-h-[100dvh] sm:max-h-[90vh] overflow-y-auto sm:my-4 my-0">
             <motion.div variants={dialogVariants} initial="hidden" animate="visible" exit="exit">
               {/* Header */}
               <div className="relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-teal/5 via-transparent to-gold/5" />
-                <div className="relative p-5 border-b border-border/40">
+                <div className="relative p-4 sm:p-5 border-b border-border/40">
                   <DialogHeader>
                     <DialogTitle className="font-serif text-xl text-charcoal flex items-center gap-2">
                       <Plus className="w-5 h-5 text-teal" />
@@ -213,7 +213,7 @@ function AddTemplateDialog({ open, onClose }: { open: boolean; onClose: () => vo
                 </div>
               </div>
 
-              <div className="p-5 space-y-5">
+              <div className="p-4 sm:p-5 space-y-5">
                 <div className="grid sm:grid-cols-2 gap-4">
                   {/* Title */}
                   <div className="sm:col-span-2 space-y-2">
@@ -381,8 +381,8 @@ export function AdminTemplat() {
 
       <Card className="dash-card overflow-hidden">
         <CardContent className="p-0">
-          {/* Mobile */}
-          <div className="sm:hidden p-4 space-y-3">
+          {/* Mobile & Tablet cards */}
+          <div className="lg:hidden p-4 space-y-3">
             {TEMPLATES_DATA.map((t) => (
               <div key={t.id} className="p-4 rounded-xl border border-border/60 bg-white hover:border-teal/20 hover:shadow-md transition-all duration-300 space-y-3">
                 <div className="flex items-start justify-between gap-2">
@@ -421,8 +421,8 @@ export function AdminTemplat() {
             ))}
           </div>
 
-          {/* Desktop */}
-          <Table className="hidden sm:table">
+          {/* Desktop table */}
+          <Table className="hidden lg:table">
             <TableHeader>
               <TableRow className="bg-cream/40 hover:bg-cream/40">
                 <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Judul</TableHead>

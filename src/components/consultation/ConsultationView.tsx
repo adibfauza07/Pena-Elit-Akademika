@@ -66,7 +66,7 @@ export function ConsultationView() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-3 gap-4 mb-10 max-w-2xl"
+          className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-10"
         >
           {[
             { icon: Users, value: '50+', label: 'Konsultan Ahli' },
@@ -159,28 +159,28 @@ export function ConsultationView() {
       <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
         <AnimatePresence>
           {selected && (
-            <DialogContent className="max-w-lg border-0 shadow-2xl overflow-hidden">
+            <DialogContent className="w-full h-full sm:max-w-lg sm:max-h-[85vh] sm:rounded-2xl overflow-hidden">
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
               >
-                <div className="bg-gradient-to-r from-teal to-teal-dark p-5 -mx-6 -mt-6 mb-4 relative overflow-hidden">
+                <div className="bg-gradient-to-r from-teal to-teal-dark p-4 sm:p-5 -mx-6 -mt-6 sm:-mx-6 sm:-mt-6 mb-4 relative overflow-hidden">
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,rgba(255,255,255,0.1),transparent_50%)]" />
                   <DialogHeader>
-                    <DialogTitle className="font-serif text-white flex items-center gap-2 relative z-10">
+                    <DialogTitle className="font-serif text-white flex items-center gap-2 relative z-10 text-sm sm:text-base">
                       <Calendar className="w-5 h-5" />
                       Jadwalkan Konsultasi - {selected?.name}
                     </DialogTitle>
                   </DialogHeader>
                   <p className="text-sm text-white/70 mt-1 relative z-10">Isi formulir di bawah untuk menjadwalkan sesi konsultasi Anda.</p>
                 </div>
-                <div className="space-y-4 mt-2">
+                <div className="space-y-4 mt-2 px-0">
                   <div>
                     <Label className="text-sm font-medium">Nama Lengkap</Label>
                     <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1.5 rounded-xl premium-input" placeholder="Masukkan nama lengkap" />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <Label className="text-sm font-medium">Email</Label>
                       <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="mt-1.5 rounded-xl premium-input" placeholder="nama@email.com" />
