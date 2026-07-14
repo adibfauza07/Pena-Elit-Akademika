@@ -27,10 +27,8 @@ function FloatingParticles() {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  if (particles.length === 0) return null;
-
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none" suppressHydrationWarning>
       {particles.map((p) => (
         <motion.div
           key={p.id}

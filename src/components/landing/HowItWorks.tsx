@@ -61,7 +61,6 @@ function AnimatedCheckmark() {
 
 function ConfettiParticles() {
   const [particles, setParticles] = useState<Array<{id:number;color:string;left:string;delay:number;size:number;rotation:number}>>([]);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     const p = Array.from({ length: 12 }, (_, i) => ({
@@ -74,14 +73,11 @@ function ConfettiParticles() {
     }));
     /* eslint-disable react-hooks/set-state-in-effect */
     setParticles(p);
-    setMounted(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  if (!mounted) return null;
-
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none" suppressHydrationWarning>
       {particles.map((p) => (
         <div
           key={p.id}

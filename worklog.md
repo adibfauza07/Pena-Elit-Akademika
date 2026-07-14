@@ -1317,3 +1317,26 @@ Stage Summary:
 - Created reusable motion-context pattern for all future framer-motion + SSR components
 - Total files modified for hydration: 13 files + 1 new context file
 - Contact info re-applied after being reverted by cron job (11 files)
+
+---
+Task ID: bugfix-1
+Agent: Main Agent
+Task: Fix white-on-white button text and React hydration mismatch
+
+Work Log:
+- Analyzed 2 uploaded screenshots via VLM to identify buttons with invisible text
+- Found "Daftar Gratis Sekarang" button (page.tsx CTASection) used `variant="outline"` without `bg-transparent`, causing white bg from shadcn outline variant + white text = invisible
+- Fixed by adding `bg-transparent` to the button className
+- Audited all 30+ `variant="outline"` buttons across the codebase — confirmed Hero.tsx already had the fix, all others are on light backgrounds with appropriate text colors
+- Fixed React hydration mismatch in 3 files:
+  1. Hero.tsx FloatingParticles: Removed `if (particles.length === 0) return null` early return, added `suppressHydrationWarning` on container div
+  2. HowItWorks.tsx ConfettiParticles: Removed `if (!mounted) return null` early return, removed unused `mounted` state, added `suppressHydrationWarning` on container div
+  3. BlogDetailView.tsx ShareButtons: Moved `typeof window !== 'undefined' ? window.location.href : ''` (render-time) into a `useEffect` with `useState('')` pattern
+- Verified via agent-browser: button bg is now `rgba(0,0,0,0)` with `rgb(255,255,255)` text
+- VLM confirmed button is readable with dark background and white text
+- ESLint passes clean, dev log shows no errors
+
+Stage Summary:
+- Button fix: page.tsx line 114 — added `bg-transparent` to override shadcn outline's `bg-background`
+- Hydration fixes: 3 files modified, all `Math.random()`/`window`/early-return patterns eliminated
+- All changes verified via agent-browser + VLM + lint + dev log

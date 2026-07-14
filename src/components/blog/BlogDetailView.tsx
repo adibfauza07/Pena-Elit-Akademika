@@ -183,9 +183,16 @@ function RelatedArticles({ currentId }: { currentId: number }) {
 
 function ShareButtons({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
-  const url = typeof window !== 'undefined' ? window.location.href : '';
+  const [url, setUrl] = useState('');
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    setUrl(window.location.href);
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleCopy = useCallback(() => {
+    if (!url) return;
     navigator.clipboard.writeText(url).then(() => {
       setCopied(true);
       toast.success('Link berhasil disalin!');
