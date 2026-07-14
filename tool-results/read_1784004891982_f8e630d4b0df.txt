@@ -1,0 +1,880 @@
+     1→'use client';
+     2→
+     3→import { useState, useRef, useEffect } from 'react';
+     4→import { Card, CardContent } from '@/components/ui/card';
+     5→import { Button } from '@/components/ui/button';
+     6→import { Badge } from '@/components/ui/badge';
+     7→import { Input } from '@/components/ui/input';
+     8→import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+     9→import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+    10→import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
+    11→import { ScrollArea } from '@/components/ui/scroll-area';
+    12→import { Separator } from '@/components/ui/separator';
+    13→import { TEMPLATES_DATA, MAJORS_DATA, UNIVERSITIES } from '@/data/mock-data';
+    14→import { motion, AnimatePresence } from 'framer-motion';
+    15→import { Search, Filter, FileText, Download, Star, BookOpen, GraduationCap, Sparkles, Flame, Eye, ListTree, ChevronRight, Type, AlignLeft, Image as ImageIcon, Table, Hash, FileCheck } from 'lucide-react';
+    16→import { cn } from '@/lib/utils';
+    17→import { useAppStore } from '@/store/app-store';
+    18→import { toast } from 'sonner';
+    19→
+    20→const CATEGORIES = ['Semua', 'Skripsi', 'Tesis', 'Disertasi'];
+    21→
+    22→function getTemplateBadge(t: typeof TEMPLATES_DATA[0]) {
+    23→  if (t.downloads >= 250) return { label: 'Terlaris', icon: Flame, variant: 'bg-gradient-to-r from-gold to-gold-light text-white shadow-md shadow-gold/20' as const };
+    24→  if (t.rating >= 4.8) return { label: 'Baru', icon: Sparkles, variant: 'bg-gradient-to-r from-teal to-teal-light text-white shadow-md shadow-teal/20' as const };
+    25→  return null;
+    26→}
+    27→
+    28→// ---------------------------------------------------------------------------
+    29→// Template Preview Data
+    30→// ---------------------------------------------------------------------------
+    31→
+    32→interface ChapterPreview {
+    33→  id: string;
+    34→  number: string;
+    35→  title: string;
+    36→  sections: { title: string; lines: string[] }[];
+    37→}
+    38→
+    39→function getChapterPreviews(title: string): ChapterPreview[] {
+    40→  // Generate context-aware chapter previews based on template title
+    41→  const isManajemen = title.toLowerCase().includes('manajemen');
+    42→  const isTeknik = title.toLowerCase().includes('teknik');
+    43→  const isPsikologi = title.toLowerCase().includes('psikologi');
+    44→
+    45→  const bab1Subtitle = isTeknik
+    46→    ? 'Latar Belakang Masalah, Rumusan Masalah, Tujuan & Manfaat Penelitian'
+    47→    : isPsikologi
+    48→      ? 'Latar Belakang, Rumusan Masalah, Tujuan Penelitian, Manfaat & Batasan'
+    49→      : 'Latar Belakang Masalah, Rumusan Masalah, Tujuan & Manfaat Penelitian';
+    50→
+    51→  const bab2Subtitle = isTeknik
+    52→    ? 'Kajian Pustaka, Kerangka Teori, Kerangka Konseptual, Hipotesis'
+    53→    : isPsikologi
+    54→      ? 'Kajian Teori, Kajian Empiris, Kerangka Pemikiran, Hipotesis'
+    55→      : 'Kajian Pustaka, Kerangka Teori, Kerangka Konseptual, Hipotesis Penelitian';
+    56→
+    57→  const bab3Subtitle = isTeknik
+    58→    ? 'Jenis & Desain Penelitian, Populasi & Sampel, Teknik Pengumpulan Data'
+    59→    : isPsikologi
+    60→      ? 'Jenis Penelitian, Subjek & Populasi, Teknik Sampling, Instrumen Penelitian'
+    61→      : 'Jenis & Pendekatan Penelitian, Populasi & Sampel, Teknik Pengumpulan Data';
+    62→
+    63→  return [
+    64→    {
+    65→      id: 'ch1',
+    66→      number: 'I',
+    67→      title: 'Pendahuluan',
+    68→      sections: [
+    69→        {
+    70→          title: '1.1 Latar Belakang Masalah',
+    71→          lines: [
+    72→            'Penelitian ini dilatarbelakangi oleh kebutuhan akan…',
+    73→            'Berdasarkan data dari [sumber], terdapat permasalahan yang…',
+    74→            'Oleh karena itu, peneliti tertarik untuk mengkaji lebih lanjut…',
+    75→            '[Placeholder untuk paragraf latar belakang Anda]',
+    76→          ],
+    77→        },
+    78→        {
+    79→          title: '1.2 Rumusan Masalah',
+    80→          lines: [
+    81→            '1. Bagaimana pengaruh … terhadap … ?',
+    82→            '2. Apakah terdapat perbedaan … antara … ?',
+    83→            '3. Faktor-faktor apa saja yang mempengaruhi … ?',
+    84→          ],
+    85→        },
+    86→        {
+    87→          title: '1.3 Tujuan Penelitian',
+    88→          lines: [
+    89→            '1. Menganalisis pengaruh … terhadap …',
+    90→            '2. Mengidentifikasi perbedaan … antara …',
+    91→            '3. Menentukan faktor-faktor yang mempengaruhi …',
+    92→          ],
+    93→        },
+    94→        {
+    95→          title: '1.4 Manfaat Penelitian',
+    96→          lines: [
+    97→            'Secara teoritis, penelitian ini diharapkan dapat…',
+    98→            'Secara praktis, hasil penelitian ini dapat memberikan…',
+    99→          ],
+   100→        },
+   101→      ],
+   102→    },
+   103→    {
+   104→      id: 'ch2',
+   105→      number: 'II',
+   106→      title: 'Tinjauan Pustaka',
+   107→      sections: [
+   108→        {
+   109→          title: '2.1 Landasan Teori',
+   110→          lines: [
+   111→            '2.1.1 Teori [Nama Teori Pertama]',
+   112→            '   Menurut [Penulis, Tahun], teori ini menjelaskan bahwa…',
+   113→            '',
+   114→            '2.1.2 Teori [Nama Teori Kedua]',
+   115→            '   [Penulis, Tahun] mendefinisikan konsep ini sebagai…',
+   116→            '',
+   117→            '2.1.3 Penelitian Terdahulu',
+   118→            '   Berbagai penelitian sebelumnya telah membahas…',
+   119→          ],
+   120→        },
+   121→        {
+   122→          title: '2.2 Kerangka Pemikiran',
+   123→          lines: [
+   124→            'Berdasarkan teori dan penelitian terdahulu, kerangka pemikiran penelitian ini dapat digambarkan sebagai berikut…',
+   125→            '[Diagram kerangka pemikiran — lihat Gambar 2.1]',
+   126→          ],
+   127→        },
+   128→        {
+   129→          title: '2.3 Hipotesis Penelitian',
+   130→          lines: [
+   131→            'H1: Terdapat pengaruh positif dan signifikan … terhadap …',
+   132→            'H2: Terdapat perbedaan yang signifikan … antara …',
+   133→            'H3: … berpengaruh terhadap …',
+   134→          ],
+   135→        },
+   136→      ],
+   137→    },
+   138→    {
+   139→      id: 'ch3',
+   140→      number: 'III',
+   141→      title: 'Metodologi Penelitian',
+   142→      sections: [
+   143→        {
+   144→          title: '3.1 Jenis dan Pendekatan Penelitian',
+   145→          lines: [
+   146→            'Penelitian ini menggunakan pendekatan [kuantitatif/kualitatif/mixed-method] dengan jenis penelitian [deskriptif/eksploratif/eksplanatif]…',
+   147→          ],
+   148→        },
+   149→        {
+   150→          title: '3.2 Populasi dan Sampel',
+   151→          lines: [
+   152→            'Populasi dalam penelitian ini adalah…',
+   153→            'Teknik pengambilan sampel menggunakan [purposive/sampel acak/kluster]…',
+   154→            'Berdasarkan perhitungan [formula], diperoleh sampel sebanyak … responden.',
+   155→          ],
+   156→        },
+   157→        {
+   158→          title: '3.3 Teknik Pengumpulan Data',
+   159→          lines: [
+   160→            'Data primer dikumpulkan melalui: kuesioner, wawancara, observasi.',
+   161→            'Data sekunder diperoleh dari: dokumen, laporan, publikasi.',
+   162→          ],
+   163→        },
+   164→        {
+   165→          title: '3.4 Teknik Analisis Data',
+   166→          lines: [
+   167→            'Data yang telah terkumpul dianalisis menggunakan…',
+   168→            'Uji validitas dan reliabilitas instrumen dilakukan terlebih dahulu…',
+   169→            'Analisis [regresi/korelasi/uji-t/ANOVA] digunakan untuk menguji hipotesis.',
+   170→          ],
+   171→        },
+   172→      ],
+   173→    },
+   174→    {
+   175→      id: 'ch4',
+   176→      number: 'IV',
+   177→      title: 'Hasil dan Pembahasan',
+   178→      sections: [
+   179→        {
+   180→          title: '4.1 Deskripsi Responden',
+   181→          lines: [
+   182→            'Responden penelitian ini berjumlah … orang yang terdiri dari…',
+   183→            '[Tabel 4.1 — Karakteristik Responden]',
+   184→            'Berdasarkan tabel di atas, mayoritas responden berjenis kelamin…',
+   185→          ],
+   186→        },
+   187→        {
+   188→          title: '4.2 Hasil Penelitian',
+   189→          lines: [
+   190→            '4.2.1 Uji Validitas dan Reliabilitas',
+   191→            '   Seluruh item instrumen dinyatakan valid dengan r hitung > r tabel…',
+   192→            '',
+   193→            '4.2.2 Hasil Analisis Utama',
+   194→            '   [Tabel 4.2 — Hasil Analisis Regresi/Korelasi]',
+   195→            '   Berdasarkan hasil analisis, diperoleh nilai…',
+   196→          ],
+   197→        },
+   198→        {
+   199→          title: '4.3 Pembahasan',
+   200→          lines: [
+   201→            'Hasil penelitian menunjukkan bahwa …',
+   202→            'Temuan ini sejalan dengan penelitian [Penulis, Tahun] yang menyatakan…',
+   203→            'Namun berbeda dengan [Penulis, Tahun] yang menemukan…',
+   204→            '[Analisis dan interpretasi mendalam]',
+   205→          ],
+   206→        },
+   207→      ],
+   208→    },
+   209→    {
+   210→      id: 'ch5',
+   211→      number: 'V',
+   212→      title: 'Penutup',
+   213→      sections: [
+   214→        {
+   215→          title: '5.1 Kesimpulan',
+   216→          lines: [
+   217→            'Berdasarkan hasil penelitian dan pembahasan, dapat disimpulkan bahwa:',
+   218→            '1. … memiliki pengaruh yang signifikan terhadap …',
+   219→            '2. Terdapat perbedaan yang … antara kelompok …',
+   220→            '3. Faktor utama yang mempengaruhi … adalah …',
+   221→          ],
+   222→        },
+   223→        {
+   224→          title: '5.2 Saran',
+   225→          lines: [
+   226→            'Berdasarkan kesimpulan di atas, peneliti menyarankan:',
+   227→            '1. Bagi pihak … : disarankan untuk …',
+   228→            '2. Bagi peneliti selanjutnya: dapat memperdalam …',
+   229→            '3. Bagi institusi … : perlu mempertimbangkan …',
+   230→          ],
+   231→        },
+   232→      ],
+   233→    },
+   234→  ];
+   235→}
+   236→
+   237→// ---------------------------------------------------------------------------
+   238→// Template Preview Component
+   239→// ---------------------------------------------------------------------------
+   240→
+   241→function TemplatePreview({ templateTitle }: { templateTitle: string }) {
+   242→  const chapters = getChapterPreviews(templateTitle);
+   243→  const [activeChapter, setActiveChapter] = useState('ch1');
+   244→  const contentRefs = useRef<Record<string, HTMLDivElement | null>>({});
+   245→
+   246→  // Scroll active chapter into view
+   247→  const scrollToChapter = (id: string) => {
+   248→    setActiveChapter(id);
+   249→    const el = contentRefs.current[id];
+   250→    if (el) {
+   251→      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   252→    }
+   253→  };
+   254→
+   255→  // Track which chapter is visible via IntersectionObserver
+   256→  useEffect(() => {
+   257→    const ids = chapters.map((c) => c.id);
+   258→    const observer = new IntersectionObserver(
+   259→      (entries) => {
+   260→        for (const entry of entries) {
+   261→          if (entry.isIntersecting) {
+   262→            setActiveChapter(entry.target.id);
+   263→          }
+   264→        }
+   265→      },
+   266→      { rootMargin: '-20% 0px -60% 0px', threshold: 0 }
+   267→    );
+   268→
+   269→    ids.forEach((id) => {
+   270→      const el = contentRefs.current[id];
+   271→      if (el) observer.observe(el);
+   272→    });
+   273→
+   274→    return () => observer.disconnect();
+   275→  }, [chapters]);
+   276→
+   277→  return (
+   278→    <div className="flex gap-0 h-[50vh] sm:h-[60vh] min-h-[300px] sm:min-h-[400px] max-h-[600px]">
+   279→      {/* TOC Sidebar */}
+   280→      <div className="hidden sm:flex w-56 shrink-0 border-r border-border/60 bg-cream/40 flex-col">
+   281→        <div className="p-3 border-b border-border/40">
+   282→          <div className="flex items-center gap-2 text-xs font-semibold text-charcoal">
+   283→            <ListTree className="w-3.5 h-3.5 text-teal" />
+   284→            Daftar Isi
+   285→          </div>
+   286→        </div>
+   287→        <ScrollArea className="flex-1">
+   288→          <div className="p-2 space-y-0.5">
+   289→            {/* Front matter items */}
+   290→            {[
+   291→              { id: 'cover', label: 'Cover', icon: FileText },
+   292→              { id: 'abstrak', label: 'Abstrak', icon: Type },
+   293→              { id: 'daftarisi', label: 'Daftar Isi', icon: ListTree },
+   294→            ].map((item) => (
+   295→              <button
+   296→                key={item.id}
+   297→                onClick={() => setActiveChapter(item.id)}
+   298→                className={cn(
+   299→                  'flex items-center gap-2 w-full text-left text-[11px] px-2.5 py-1.5 rounded-lg transition-colors',
+   300→                  activeChapter === item.id
+   301→                    ? 'bg-teal/10 text-teal font-medium'
+   302→                    : 'text-muted-foreground hover:text-charcoal hover:bg-cream'
+   303→                )}
+   304→              >
+   305→                <item.icon className="w-3 h-3 shrink-0" />
+   306→                <span className="truncate">{item.label}</span>
+   307→              </button>
+   308→            ))}
+   309→
+   310→            <Separator className="my-2" />
+   311→
+   312→            {/* Chapters */}
+   313→            {chapters.map((ch) => (
+   314→              <button
+   315→                key={ch.id}
+   316→                onClick={() => scrollToChapter(ch.id)}
+   317→                className={cn(
+   318→                  'flex items-center gap-2 w-full text-left text-[11px] px-2.5 py-1.5 rounded-lg transition-colors',
+   319→                  activeChapter === ch.id
+   320→                    ? 'bg-teal/10 text-teal font-medium'
+   321→                    : 'text-charcoal-light hover:text-charcoal hover:bg-cream'
+   322→                )}
+   323→              >
+   324→                <span className="w-5 h-5 rounded-md bg-cream flex items-center justify-center text-[10px] font-bold shrink-0 border border-border/40">
+   325→                  {ch.number}
+   326→                </span>
+   327→                <span className="truncate">{ch.title}</span>
+   328→              </button>
+   329→            ))}
+   330→
+   331→            <Separator className="my-2" />
+   332→
+   333→            {/* Back matter */}
+   334→            {[
+   335→              { id: 'daftar-pustaka', label: 'Daftar Pustaka', icon: BookOpen },
+   336→              { id: 'lampiran', label: 'Lampiran', icon: FileCheck },
+   337→            ].map((item) => (
+   338→              <button
+   339→                key={item.id}
+   340→                onClick={() => setActiveChapter(item.id)}
+   341→                className={cn(
+   342→                  'flex items-center gap-2 w-full text-left text-[11px] px-2.5 py-1.5 rounded-lg transition-colors',
+   343→                  activeChapter === item.id
+   344→                    ? 'bg-teal/10 text-teal font-medium'
+   345→                    : 'text-muted-foreground hover:text-charcoal hover:bg-cream'
+   346→                )}
+   347→              >
+   348→                <item.icon className="w-3 h-3 shrink-0" />
+   349→                <span className="truncate">{item.label}</span>
+   350→              </button>
+   351→            ))}
+   352→          </div>
+   353→        </ScrollArea>
+   354→      </div>
+   355→
+   356→      {/* Content area */}
+   357→      <div className="flex-1 overflow-y-auto">
+   358→        <ScrollArea className="h-full">
+   359→          <div className="p-4 sm:p-6 space-y-6 max-w-2xl mx-auto">
+   360→            {/* Cover mock */}
+   361→            <div ref={(el) => { contentRefs.current['cover'] = el; }} id="cover">
+   362→              <div className="border border-border/40 rounded-xl p-8 sm:p-12 bg-white text-center space-y-4">
+   363→                <div className="w-16 h-16 rounded-2xl bg-teal/10 flex items-center justify-center mx-auto">
+   364→                  <GraduationCap className="w-8 h-8 text-teal" />
+   365→                </div>
+   366→                <div className="space-y-2">
+   367→                  <p className="text-xs text-muted-foreground uppercase tracking-widest">Skripsi</p>
+   368→                  <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal leading-tight">
+   369→                    {templateTitle}
+   370→                  </h2>
+   371→                  <p className="text-sm text-muted-foreground mt-3">
+   372→                    [Nama Penulis]<br />
+   373→                    Program Studi [Nama Prodi]<br />
+   374→                    [Nama Universitas]<br />
+   375→                    2025
+   376→                  </p>
+   377→                </div>
+   378→                <div className="pt-4 border-t border-dashed border-border/60">
+   379→                  <p className="text-[10px] text-muted-foreground italic">Halaman sampul templat — ganti dengan informasi Anda</p>
+   380→                </div>
+   381→              </div>
+   382→            </div>
+   383→
+   384→            {/* Abstrak mock */}
+   385→            <div ref={(el) => { contentRefs.current['abstrak'] = el; }} id="abstrak">
+   386→              <div className="border border-border/40 rounded-xl p-6 bg-white space-y-3">
+   387→                <h3 className="font-serif text-base font-bold text-charcoal flex items-center gap-2">
+   388→                  <Type className="w-4 h-4 text-teal" />
+   389→                  Abstrak
+   390→                </h3>
+   391→                <div className="space-y-2 text-sm text-charcoal-light leading-relaxed">
+   392→                  <p>
+   393→                    <span className="font-medium text-muted-foreground text-xs uppercase tracking-wider">ID:</span>{' '}
+   394→                    Penelitian ini bertujuan untuk menganalisis [topik penelitian] dalam konteks [konteks]. Metode yang digunakan adalah [metode] dengan sampel sebanyak [n] responden.
+   395→                  </p>
+   396→                  <p>
+   397→                    <span className="font-medium text-muted-foreground text-xs uppercase tracking-wider">EN:</span>{' '}
+   398→                    This study aims to analyze [research topic] in the context of [context]. The method used is [method] with a sample of [n] respondents.
+   399→                  </p>
+   400→                </div>
+   401→                <div className="flex flex-wrap gap-2 pt-2">
+   402→                  <span className="text-[10px] bg-cream px-2 py-0.5 rounded-md text-muted-foreground">Kata Kunci: placeholder, penelitian, analisis</span>
+   403→                </div>
+   404→              </div>
+   405→            </div>
+   406→
+   407→            {/* Chapters with Accordion */}
+   408→            {chapters.map((chapter, chIdx) => (
+   409→              <motion.div
+   410→                key={chapter.id}
+   411→                ref={(el) => { contentRefs.current[chapter.id] = el; }}
+   412→                id={chapter.id}
+   413→                initial={{ opacity: 0, y: 15 }}
+   414→                animate={{ opacity: 1, y: 0 }}
+   415→                transition={{ delay: chIdx * 0.05, duration: 0.3 }}
+   416→              >
+   417→                <Accordion type="multiple" defaultValue={['ch1']} className="border border-border/40 rounded-xl overflow-hidden bg-white">
+   418→                  <AccordionItem value={chapter.id} className="border-0">
+   419→                    <AccordionTrigger className="px-4 sm:px-5 py-3.5 hover:no-underline hover:bg-cream/50 transition-colors group">
+   420→                      <div className="flex items-center gap-3">
+   421→                        <span className="w-8 h-8 rounded-lg bg-teal/10 text-teal flex items-center justify-center text-xs font-bold shrink-0 group-hover:bg-teal/15 transition-colors">
+   422→                          {chapter.number}
+   423→                        </span>
+   424→                        <div className="text-left">
+   425→                          <p className="text-sm font-semibold text-charcoal">Bab {chapter.number} — {chapter.title}</p>
+   426→                          <p className="text-[10px] text-muted-foreground mt-0.5">{chapter.sections.length} sub-bab</p>
+   427→                        </div>
+   428→                      </div>
+   429→                    </AccordionTrigger>
+   430→                    <AccordionContent className="px-4 sm:px-5 pb-4">
+   431→                      <div className="space-y-3 pl-11">
+   432→                        {chapter.sections.map((section, sIdx) => (
+   433→                          <motion.div
+   434→                            key={sIdx}
+   435→                            initial={{ opacity: 0, x: -10 }}
+   436→                            animate={{ opacity: 1, x: 0 }}
+   437→                            transition={{ delay: sIdx * 0.06 }}
+   438→                            className="space-y-1.5"
+   439→                          >
+   440→                            <h4 className="text-xs font-semibold text-charcoal flex items-center gap-2">
+   441→                              <ChevronRight className="w-3 h-3 text-teal" />
+   442→                              {section.title}
+   443→                            </h4>
+   444→                            <div className="ml-5 pl-3 border-l-2 border-teal/10 space-y-0.5">
+   445→                              {section.lines.map((line, lIdx) => (
+   446→                                <p
+   447→                                  key={lIdx}
+   448→                                  className={cn(
+   449→                                    'text-[11px] leading-relaxed',
+   450→                                    line === '' ? 'h-2' : 'text-charcoal-light'
+   451→                                  )}
+   452→                                >
+   453→                                  {line || '\u00A0'}
+   454→                                </p>
+   455→                              ))}
+   456→                            </div>
+   457→                          </motion.div>
+   458→                        ))}
+   459→                        <div className="pt-2 flex items-center gap-3 text-[10px] text-muted-foreground">
+   460→                          <span className="flex items-center gap-1"><AlignLeft className="w-3 h-3" /> {Math.floor(Math.random() * 5 + 3)} halaman</span>
+   461→                          <span className="flex items-center gap-1"><Table className="w-3 h-3" /> {Math.floor(Math.random() * 2 + 1)} tabel</span>
+   462→                          <span className="flex items-center gap-1"><ImageIcon className="w-3 h-3" /> {Math.floor(Math.random() * 2)} gambar</span>
+   463→                        </div>
+   464→                      </div>
+   465→                    </AccordionContent>
+   466→                  </AccordionItem>
+   467→                </Accordion>
+   468→              </motion.div>
+   469→            ))}
+   470→
+   471→            {/* Daftar Pustaka mock */}
+   472→            <div ref={(el) => { contentRefs.current['daftar-pustaka'] = el; }} id="daftar-pustaka">
+   473→              <div className="border border-border/40 rounded-xl p-6 bg-white space-y-3">
+   474→                <h3 className="font-serif text-base font-bold text-charcoal flex items-center gap-2">
+   475→                  <BookOpen className="w-4 h-4 text-teal" />
+   476→                  Daftar Pustaka
+   477→                </h3>
+   478→                <div className="space-y-2 pl-2">
+   479→                  {[
+   480→                    'Sugiyono. (2022). Metode Penelitian Kuantitatif, Kualitatif, dan R&D. Bandung: Alfabeta.',
+   481→                    '[Penulis]. (2023). [Judul Artikel]. [Nama Jurnal], [Volume]([Nomor]), [Halaman].',
+   482→                    '[Penulis]. (2022). [Judul Buku]. [Kota]: [Penerbit].',
+   483→                    '…dan referensi lainnya sesuai gaya sitasi APA / IEEE / yang ditentukan universitas.',
+   484→                  ].map((ref, idx) => (
+   485→                    <p key={idx} className="text-[11px] text-charcoal-light leading-relaxed flex gap-2">
+   486→                      <span className="text-muted-foreground shrink-0">{idx + 1}.</span>
+   487→                      {ref}
+   488→                    </p>
+   489→                  ))}
+   490→                </div>
+   491→              </div>
+   492→            </div>
+   493→
+   494→            {/* Lampiran mock */}
+   495→            <div ref={(el) => { contentRefs.current['lampiran'] = el; }} id="lampiran">
+   496→              <div className="border border-border/40 rounded-xl p-6 bg-white space-y-3">
+   497→                <h3 className="font-serif text-base font-bold text-charcoal flex items-center gap-2">
+   498→                  <FileCheck className="w-4 h-4 text-teal" />
+   499→                  Lampiran
+   500→                </h3>
+   501→                <div className="space-y-2">
+   502→                  {[
+   503→                    'Lampiran 1: Kuesioner Penelitian',
+   504→                    'Lampiran 2: Data Mentah Responden',
+   505→                    'Lampiran 3: Hasil Uji Validitas & Reliabilitas',
+   506→                    'Lampiran 4: Output Analisis [SPSS / Software]',
+   507→                    'Lampiran 5: Dokumentasi Pendukung',
+   508→                  ].map((lamp, idx) => (
+   509→                    <div key={idx} className="flex items-center gap-2 text-[11px] text-charcoal-light py-1.5 px-3 rounded-lg hover:bg-cream transition-colors">
+   510→                      <Hash className="w-3 h-3 text-teal shrink-0" />
+   511→                      {lamp}
+   512→                    </div>
+   513→                  ))}
+   514→                </div>
+   515→              </div>
+   516→            </div>
+   517→          </div>
+   518→        </ScrollArea>
+   519→      </div>
+   520→    </div>
+   521→  );
+   522→}
+   523→
+   524→// ---------------------------------------------------------------------------
+   525→// Main Component
+   526→// ---------------------------------------------------------------------------
+   527→
+   528→export function TemplatesView() {
+   529→  const { user, startCheckout, setView } = useAppStore();
+   530→  const [search, setSearch] = useState('');
+   531→  const [category, setCategory] = useState('Semua');
+   532→  const [major, setMajor] = useState('all');
+   533→  const [university, setUniversity] = useState('all');
+   534→  const [selectedTemplate, setSelectedTemplate] = useState<typeof TEMPLATES_DATA[0] | null>(null);
+   535→  const [detailTab, setDetailTab] = useState('detail');
+   536→
+   537→  const handlePurchase = (template: typeof TEMPLATES_DATA[0]) => {
+   538→    if (!user) {
+   539→      toast.error('Silakan login terlebih dahulu untuk melakukan pemesanan.');
+   540→      setView('login');
+   541→      return;
+   542→    }
+   543→    startCheckout({
+   544→      type: 'template',
+   545→      id: template.id,
+   546→      name: template.title,
+   547→      price: template.price,
+   548→      details: { category: template.category, major: template.major, university: template.university, format: template.format },
+   549→    });
+   550→  };
+   551→
+   552→  const filtered = TEMPLATES_DATA.filter((t) => {
+   553→    if (search && !t.title.toLowerCase().includes(search.toLowerCase()) && !t.description.toLowerCase().includes(search.toLowerCase())) return false;
+   554→    if (category !== 'Semua' && t.category !== category) return false;
+   555→    if (major !== 'all' && t.major !== major) return false;
+   556→    if (university !== 'all' && t.university !== university) return false;
+   557→    return true;
+   558→  });
+   559→
+   560→  const allMajors = [...new Set(TEMPLATES_DATA.map((t) => t.major))];
+   561→  const allUnis = [...new Set(TEMPLATES_DATA.map((t) => t.university))];
+   562→
+   563→  // No effect needed — tab resets when selecting a template via onClick
+   564→
+   565→  return (
+   566→    <div className="pt-24 pb-16 min-h-screen">
+   567→      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+   568→        {/* Header with texture */}
+   569→        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 texture-overlay rounded-2xl bg-gradient-to-br from-cream to-white p-5 sm:p-8 lg:p-10 border border-border/30 shadow-sm relative overflow-hidden">
+   570→          <div className="flex items-center gap-3 mb-3">
+   571→            <div className="w-10 h-10 rounded-xl bg-teal-gradient flex items-center justify-center shadow-lg shadow-teal/20">
+   572→              <BookOpen className="w-5 h-5 text-white" />
+   573→            </div>
+   574→            <div>
+   575→              <h1 className="font-serif text-3xl lg:text-4xl font-bold text-charcoal">Templat Skripsi</h1>
+   576→            </div>
+   577→          </div>
+   578→          <p className="text-muted-foreground text-sm lg:text-base max-w-2xl">Temukan templat skripsi siap pakai untuk jurusan Anda. Format Sempurna, Tinggal Ganti Nama.</p>
+   579→          {/* Subtle decorative elements */}
+   580→          <div className="hidden sm:block absolute top-4 right-6 w-24 h-24 rounded-full bg-teal/5 blur-2xl" />
+   581→          <div className="hidden sm:block absolute bottom-4 right-20 w-16 h-16 rounded-full bg-gold/5 blur-xl" />
+   582→        </motion.div>
+   583→
+   584→        {/* Category Filter Pills */}
+   585→        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
+   586→          className="flex items-center gap-2 mb-4 overflow-x-auto pb-2 scrollbar-none after:content-[''] after:shrink-0 after:w-4 after:bg-gradient-to-r after:from-transparent after:to-white after:sticky after:right-0"
+   587→        >
+   588→          <Filter className="w-4 h-4 text-teal shrink-0" />
+   589→          {CATEGORIES.map((c) => (
+   590→            <button
+   591→              key={c}
+   592→              onClick={() => setCategory(c)}
+   593→              className={`filter-pill rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all ${
+   594→                category === c
+   595→                  ? 'filter-pill-active'
+   596→                  : 'bg-white text-charcoal-light hover:bg-cream border border-border/60 hover:border-teal/30'
+   597→              }`}
+   598→            >
+   599→              {c}
+   600→              {category === c && <span className="ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-white/80" />}
+   601→            </button>
+   602→          ))}
+   603→        </motion.div>
+   604→
+   605→        {/* Search & Filter Bar */}
+   606→        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+   607→          className="bg-white rounded-2xl border border-border/40 p-4 lg:p-5 mb-8 shadow-sm">
+   608→          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+   609→            <div className="relative">
+   610→              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+   611→              <Input placeholder="Cari templat..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 rounded-xl border-border/60 focus:border-teal focus:ring-teal/20" />
+   612→            </div>
+   613→            <div className="relative">
+   614→              <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
+   615→              <select
+   616→                value={major}
+   617→                onChange={(e) => setMajor(e.target.value)}
+   618→                className="w-full h-9 pl-9 pr-8 rounded-xl border border-border/60 bg-white text-sm text-charcoal appearance-none cursor-pointer focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20 transition-all"
+   619→              >
+   620→                <option value="all">Semua Jurusan</option>
+   621→                {allMajors.map((m) => <option key={m} value={m}>{m}</option>)}
+   622→              </select>
+   623→              <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+   624→                <svg className="w-3.5 h-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+   625→              </div>
+   626→            </div>
+   627→            <div className="relative">
+   628→              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+   629→              <select
+   630→                value={university}
+   631→                onChange={(e) => setUniversity(e.target.value)}
+   632→                className="w-full h-9 pl-9 pr-8 rounded-xl border border-border/60 bg-white text-sm text-charcoal appearance-none cursor-pointer focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20 transition-all"
+   633→              >
+   634→                <option value="all">Semua Universitas</option>
+   635→                {allUnis.map((u) => <option key={u} value={u}>{u}</option>)}
+   636→              </select>
+   637→              <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+   638→                <svg className="w-3.5 h-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+   639→              </div>
+   640→            </div>
+   641→            <div className="flex items-center justify-center h-9">
+   642→              <span className="text-xs text-muted-foreground bg-cream/80 px-3 py-1 rounded-full">{filtered.length} templat ditemukan</span>
+   643→            </div>
+   644→          </div>
+   645→        </motion.div>
+   646→
+   647→        {/* Template Grid */}
+   648→        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+   649→          <AnimatePresence mode="popLayout">
+   650→            {filtered.map((t, i) => {
+   651→              const badge = getTemplateBadge(t);
+   652→              return (
+   653→                <motion.div
+   654→                  key={t.id}
+   655→                  layout
+   656→                  initial={{ opacity: 0, y: 20, scale: 0.97 }}
+   657→                  animate={{ opacity: 1, y: 0, scale: 1 }}
+   658→                  exit={{ opacity: 0, scale: 0.95 }}
+   659→                  transition={{ delay: i * 0.04, duration: 0.35 }}
+   660→                >
+   661→                  <Card
+   662→                    className="template-card cursor-pointer group h-full flex flex-col bg-white"
+   663→                    onClick={() => { setSelectedTemplate(t); setDetailTab('detail'); }}
+   664→                  >
+   665→                    {/* Cover with improved gradient */}
+   666→                    <div className="relative h-44 rounded-t-xl flex items-center justify-center overflow-hidden">
+   667→                      <div className="absolute inset-0 bg-gradient-to-br from-teal/8 via-teal/4 to-gold/8 group-hover:from-teal/15 group-hover:via-teal/8 group-hover:to-gold/12 transition-all duration-500" />
+   668→                      <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+   669→                      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
+   670→                      <FileText className="w-14 h-14 text-teal/20 group-hover:text-teal/35 group-hover:scale-110 transition-all duration-500 relative z-10" />
+   671→                      <Badge className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-charcoal text-[10px] shadow-sm border border-border/30 z-10">
+   672→                        {t.format}
+   673→                      </Badge>
+   674→                      <Badge className="absolute top-3 left-3 bg-teal/90 backdrop-blur-sm text-white text-[10px] z-10">
+   675→                        {t.category}
+   676→                      </Badge>
+   677→                      {badge && (
+   678→                        <motion.div
+   679→                          initial={{ scale: 0, x: -10 }}
+   680→                          animate={{ scale: 1, x: 0 }}
+   681→                          transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+   682→                          className="absolute bottom-3 left-3 z-10"
+   683→                        >
+   684→                          <Badge className={`${badge.variant} text-[10px] gap-1 px-2.5 py-0.5`}>
+   685→                            <badge.icon className="w-3 h-3" />
+   686→                            {badge.label}
+   687→                          </Badge>
+   688→                        </motion.div>
+   689→                      )}
+   690→                    </div>
+   691→                    <CardContent className="p-4 flex-1 flex flex-col">
+   692→                      <h3 className="font-semibold text-sm text-charcoal line-clamp-2 mb-2 group-hover:text-teal-dark transition-colors duration-300 leading-snug">
+   693→                        {t.title}
+   694→                      </h3>
+   695→                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+   696→                        <Badge variant="secondary" className="text-[10px] bg-teal/5 text-teal-dark border-teal/10">{t.major}</Badge>
+   697→                        <Badge variant="outline" className="text-[10px] border-border/60">{t.specialization}</Badge>
+   698→                      </div>
+   699→                      <p className="text-xs text-muted-foreground line-clamp-2 mb-3 flex-1 leading-relaxed">{t.description}</p>
+   700→                      <div className="flex items-center justify-between pt-3 border-t border-border/30">
+   701→                        <div>
+   702→                          <span className="text-lg font-bold text-charcoal">Rp{(t.price / 1000).toFixed(0)}k</span>
+   703→                        </div>
+   704→                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+   705→                          <div className="flex items-center gap-0.5">
+   706→                            <Star className="w-3 h-3 text-gold fill-gold" />
+   707→                            <span className="font-medium text-charcoal-light">{t.rating}</span>
+   708→                          </div>
+   709→                          <span className="text-border">|</span>
+   710→                          <div className="flex items-center gap-0.5">
+   711→                            <Download className="w-3 h-3" />
+   712→                            <span>{t.downloads}</span>
+   713→                          </div>
+   714→                        </div>
+   715→                      </div>
+   716→                    </CardContent>
+   717→                  </Card>
+   718→                </motion.div>
+   719→              );
+   720→            })}
+   721→          </AnimatePresence>
+   722→        </div>
+   723→
+   724→        <AnimatePresence>
+   725→          {filtered.length === 0 && (
+   726→            <motion.div
+   727→              initial={{ opacity: 0, y: 20 }}
+   728→              animate={{ opacity: 1, y: 0 }}
+   729→              exit={{ opacity: 0 }}
+   730→              className="text-center py-24"
+   731→            >
+   732→              <div className="w-20 h-20 rounded-full bg-cream mx-auto mb-6 flex items-center justify-center border border-border/40">
+   733→                <div className="w-14 h-14 rounded-full bg-cream-dark flex items-center justify-center">
+   734→                  <BookOpen className="w-8 h-8 text-teal/30" />
+   735→                </div>
+   736→              </div>
+   737→              <h3 className="font-serif text-xl font-semibold text-charcoal mb-2">Tidak Ada Templat Ditemukan</h3>
+   738→              <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-6">Coba ubah filter pencarian Anda untuk menemukan templat yang lebih sesuai.</p>
+   739→              <Button
+   740→                variant="outline"
+   741→                onClick={() => { setSearch(''); setCategory('Semua'); setMajor('all'); setUniversity('all'); }}
+   742→                className="rounded-xl border-teal/30 text-teal hover:bg-teal/5"
+   743→              >
+   744→                Reset Filter
+   745→              </Button>
+   746→            </motion.div>
+   747→          )}
+   748→        </AnimatePresence>
+   749→      </div>
+   750→
+   751→      {/* Template Detail Dialog */}
+   752→      <Dialog open={!!selectedTemplate} onOpenChange={() => setSelectedTemplate(null)}>
+   753→        <DialogContent className="w-full h-full sm:max-w-3xl sm:max-h-[85vh] sm:rounded-2xl overflow-hidden p-0 gap-0 rounded-none sm:rounded-2xl border-border/40 shadow-2xl flex flex-col">
+   754→          {selectedTemplate && (
+   755→            <>
+   756→              {/* Gradient Header */}
+   757→              <div className="bg-gradient-to-br from-teal via-teal-dark to-teal-dark/90 p-4 sm:p-6 lg:p-8 relative overflow-hidden shrink-0">
+   758→                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.1),transparent_60%)]" />
+   759→                <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+   760→                <DialogHeader className="relative z-10">
+   761→                  <div className="flex items-center gap-2 mb-3">
+   762→                    <Badge className="bg-white/20 backdrop-blur-sm text-white text-[10px] border-0">{selectedTemplate.category}</Badge>
+   763→                    <Badge className="bg-white/20 backdrop-blur-sm text-white text-[10px] border-0">{selectedTemplate.format}</Badge>
+   764→                  </div>
+   765→                  <DialogTitle className="font-serif text-base sm:text-xl lg:text-2xl text-white leading-tight">{selectedTemplate.title}</DialogTitle>
+   766→                  <DialogDescription className="text-white/70 mt-1">{selectedTemplate.university}</DialogDescription>
+   767→                </DialogHeader>
+   768→              </div>
+   769→
+   770→              {/* Tabs */}
+   771→              <Tabs value={detailTab} onValueChange={setDetailTab} className="flex-1 flex flex-col min-h-0">
+   772→                <div className="px-4 sm:px-6 pt-4 pb-0 shrink-0 border-b border-border/40">
+   773→                  <TabsList className="bg-cream/80 h-9">
+   774→                    <TabsTrigger value="detail" className="text-xs gap-1.5 px-4 data-[state=active]:bg-white data-[state=active]:shadow-sm">
+   775→                      <FileText className="w-3.5 h-3.5" />
+   776→                      Detail
+   777→                    </TabsTrigger>
+   778→                    <TabsTrigger value="preview" className="text-xs gap-1.5 px-4 data-[state=active]:bg-white data-[state=active]:shadow-sm">
+   779→                      <Eye className="w-3.5 h-3.5" />
+   780→                      Preview
+   781→                    </TabsTrigger>
+   782→                  </TabsList>
+   783→                </div>
+   784→
+   785→                {/* Detail Tab */}
+   786→                <TabsContent value="detail" className="flex-1 overflow-y-auto mt-0">
+   787→                  <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
+   788→                    <div className="flex flex-wrap gap-2">
+   789→                      <Badge className="bg-teal/10 text-teal-dark border-teal/20 hover:bg-teal/15">{selectedTemplate.major}</Badge>
+   790→                      <Badge variant="outline" className="border-border/50">{selectedTemplate.specialization}</Badge>
+   791→                    </div>
+   792→                    <p className="text-sm text-charcoal-light leading-relaxed">{selectedTemplate.description}</p>
+   793→
+   794→                    {/* Stats Cards */}
+   795→                    <div className="grid grid-cols-3 gap-3">
+   796→                      <div className="text-center p-4 bg-cream/80 rounded-xl border border-border/30">
+   797→                        <p className="text-xl font-bold text-teal">{selectedTemplate.samplePages}</p>
+   798→                        <p className="text-xs text-muted-foreground mt-0.5">Halaman</p>
+   799→                      </div>
+   800→                      <div className="text-center p-4 bg-cream/80 rounded-xl border border-border/30">
+   801→                        <p className="text-xl font-bold text-gold flex items-center justify-center gap-1.5">
+   802→                          <Star className="w-4 h-4 fill-gold" />{selectedTemplate.rating}
+   803→                        </p>
+   804→                        <p className="text-xs text-muted-foreground mt-0.5">Rating</p>
+   805→                      </div>
+   806→                      <div className="text-center p-4 bg-cream/80 rounded-xl border border-border/30">
+   807→                        <p className="text-xl font-bold text-charcoal">{selectedTemplate.downloads}</p>
+   808→                        <p className="text-xs text-muted-foreground mt-0.5">Downloads</p>
+   809→                      </div>
+   810→                    </div>
+   811→
+   812→                    {/* What You Get */}
+   813→                    <div className="bg-gradient-to-br from-teal/5 to-cream rounded-xl p-5 border border-teal/10">
+   814→                      <h4 className="font-semibold text-sm text-charcoal mb-3 flex items-center gap-2">
+   815→                        <div className="w-6 h-6 rounded-lg bg-teal/10 flex items-center justify-center">
+   816→                          <FileText className="w-3.5 h-3.5 text-teal" />
+   817→                        </div>
+   818→                        Yang Anda Dapatkan:
+   819→                      </h4>
+   820→                      <ul className="grid sm:grid-cols-2 gap-2 text-sm text-charcoal-light">
+   821→                        {['Cover & Lembar Pengesahan', 'Abstrak (ID & EN)', 'Bab 1 - Pendahuluan', 'Bab 2 - Tinjauan Pustaka', 'Bab 3 - Metodologi', 'Bab 4 - Hasil & Pembahasan', 'Bab 5 - Penutup', 'Daftar Pustaka', 'Lampiran'].map((item) => (
+   822→                          <li key={item} className="flex items-center gap-2.5">
+   823→                            <div className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-teal to-teal-light shrink-0" />
+   824→                            {item}
+   825→                          </li>
+   826→                        ))}
+   827→                      </ul>
+   828→                    </div>
+   829→
+   830→                    {/* Action Buttons */}
+   831→                    <div className="flex flex-col sm:flex-row gap-3 pt-2">
+   832→                      <Button onClick={() => { handlePurchase(selectedTemplate); setSelectedTemplate(null); }} className="flex-1 bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 transition-all hover:shadow-xl hover:shadow-teal/25 min-h-[44px]">
+   833→                        <Download className="w-4 h-4 mr-2" />Pesan Sekarang - Rp{(selectedTemplate.price / 1000).toFixed(0)}k
+   834→                      </Button>
+   835→                      <Button
+   836→                        variant="outline"
+   837→                        className="rounded-xl border-border/50 hover:border-gold hover:text-gold px-5 transition-all min-h-[44px] min-w-[44px]"
+   838→                        onClick={() => setDetailTab('preview')}
+   839→                      >
+   840→                        <Eye className="w-4 h-4" />
+   841→                      </Button>
+   842→                    </div>
+   843→                  </div>
+   844→                </TabsContent>
+   845→
+   846→                {/* Preview Tab */}
+   847→                <TabsContent value="preview" className="flex-1 min-h-0 mt-0">
+   848→                  <div className="flex flex-col h-full">
+   849→                    {/* Preview toolbar */}
+   850→                    <div className="flex items-center justify-between px-3 sm:px-4 py-2 bg-cream/60 border-b border-border/30 shrink-0 gap-2">
+   851→                      <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-muted-foreground min-w-0">
+   852→                        <Eye className="w-3.5 h-3.5 text-teal shrink-0" />
+   853→                        <span className="truncate hidden sm:inline">Preview Templat</span>
+   854→                        <span className="truncate sm:hidden">Preview</span>
+   855→                        <Badge variant="secondary" className="text-[9px] bg-white border-border/50 hidden sm:inline-flex">{selectedTemplate.category}</Badge>
+   856→                      </div>
+   857→                      <Button
+   858→                        size="sm"
+   859→                        className="h-7 sm:h-8 text-[11px] bg-teal-gradient hover:opacity-90 text-white rounded-lg px-2.5 sm:px-3 shadow-sm shrink-0"
+   860→                        onClick={() => { handlePurchase(selectedTemplate); setSelectedTemplate(null); }}
+   861→                      >
+   862→                        <Download className="w-3 h-3 mr-1 sm:mr-1.5" />
+   863→                        <span className="hidden sm:inline">Pesan - Rp{(selectedTemplate.price / 1000).toFixed(0)}k</span>
+   864→                        <span className="sm:hidden">Pesan</span>
+   865→                      </Button>
+   866→                    </div>
+   867→                    {/* Preview content */}
+   868→                    <div className="flex-1 min-h-0">
+   869→                      <TemplatePreview templateTitle={selectedTemplate.title} />
+   870→                    </div>
+   871→                  </div>
+   872→                </TabsContent>
+   873→              </Tabs>
+   874→            </>
+   875→          )}
+   876→        </DialogContent>
+   877→      </Dialog>
+   878→    </div>
+   879→  );
+   880→}

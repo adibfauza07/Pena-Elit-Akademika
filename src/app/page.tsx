@@ -34,6 +34,7 @@ import { ScrollProgress } from '@/components/landing/ScrollProgress';
 import { CookieConsent } from '@/components/landing/CookieConsent';
 import { SearchPalette } from '@/components/landing/SearchPalette';
 import { BlogDetailView } from '@/components/blog/BlogDetailView';
+import { PaymentView } from '@/components/payment/PaymentView';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, GraduationCap, Award, BookOpen, Star, Mail, Zap, Clock, TrendingUp, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -205,6 +206,7 @@ export default function Home() {
 
   const isDashboard = currentView === 'user-dashboard' || currentView === 'admin-dashboard';
   const isAuth = currentView === 'login' || currentView === 'register';
+  const isPayment = currentView === 'payment';
 
   const renderView = () => {
     switch (currentView) {
@@ -236,6 +238,7 @@ export default function Home() {
       case 'register': return <RegisterForm />;
       case 'user-dashboard': return <UserDashboard />;
       case 'admin-dashboard': return <AdminDashboard />;
+      case 'payment': return <PaymentView />;
       default: return null;
     }
   };
@@ -243,7 +246,7 @@ export default function Home() {
   return (
     <MotionMountedProvider>
     <div className="min-h-screen flex flex-col">
-      {!isAuth && !isDashboard && <Header />}
+      {!isAuth && !isDashboard && !isPayment && <Header />}
 
       <main className="flex-1">
         <AnimatePresence mode="wait" custom={viewDirection}>
@@ -264,7 +267,7 @@ export default function Home() {
         </AnimatePresence>
       </main>
 
-      {!isAuth && !isDashboard && <Footer />}
+      {!isAuth && !isDashboard && !isPayment && <Footer />}
 
       <ScrollProgress />
       <ChatWidget />

@@ -25,13 +25,25 @@ const TRUST_ITEMS = [
 ];
 
 export function ConsultationView() {
-  const { user, setView } = useAppStore();
+  const { user, setView, startCheckout } = useAppStore();
   const [selected, setSelected] = useState<typeof CONSULTATION_TYPES[0] | null>(null);
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
 
   const handleSubmit = () => {
     if (!selected) return;
-    toast.success('Permintaan konsultasi terkirim! Tim kami akan menghubungi Anda.');
+    if (!user) {
+      toast.error('Silakan login terlebih dahulu untuk melakukan pemesanan.');
+      setSelected(null);
+      setView('login');
+      return;
+    }
+    startCheckout({
+      type: 'consultation',
+      id: selected.id,
+      name: `Konsultasi ${selected.name}`,
+      price: selected.price,
+      details: { topic: form.message || selected.description, phone: form.phone },
+    });
     setSelected(null);
   };
 

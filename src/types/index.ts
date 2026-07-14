@@ -12,6 +12,7 @@ export type AppView =
   | "terms"
   | "login"
   | "register"
+  | "payment"
   | "user-dashboard"
   | "admin-dashboard";
 
@@ -76,3 +77,22 @@ export interface UserSession {
   role: "user" | "admin";
   isOnboarded: boolean;
 }
+
+export interface CheckoutItem {
+  type: 'template' | 'consultation' | 'package';
+  id: string;
+  name: string;
+  price: number;
+  details?: Record<string, string>;
+}
+
+export interface PaymentMethodOption {
+  id: string;
+  category: 'qris' | 'ewallet' | 'bank_transfer';
+  label: string;
+  sublabel?: string;
+  icon: string;
+  code: string;
+}
+
+export type PaymentStep = 'method' | 'pay' | 'success' | 'expired';

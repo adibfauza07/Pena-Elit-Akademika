@@ -1,0 +1,1171 @@
+     1→@import "tailwindcss";
+     2→@import "tw-animate-css";
+     3→
+     4→@custom-variant dark (&:is(.dark *));
+     5→
+     6→@theme inline {
+     7→  --color-background: var(--background);
+     8→  --color-foreground: var(--foreground);
+     9→  --font-sans: var(--font-montserrat);
+    10→  --font-serif: var(--font-playfair);
+    11→  --font-mono: var(--font-geist-mono);
+    12→  --color-sidebar-ring: var(--sidebar-ring);
+    13→  --color-sidebar-border: var(--sidebar-border);
+    14→  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    15→  --color-sidebar-accent: var(--sidebar-accent);
+    16→  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    17→  --color-sidebar-primary: var(--sidebar-primary);
+    18→  --color-sidebar-foreground: var(--sidebar-foreground);
+    19→  --color-sidebar: var(--sidebar);
+    20→  --color-chart-5: var(--chart-5);
+    21→  --color-chart-4: var(--chart-4);
+    22→  --color-chart-3: var(--chart-3);
+    23→  --color-chart-2: var(--chart-2);
+    24→  --color-chart-1: var(--chart-1);
+    25→  --color-ring: var(--ring);
+    26→  --color-input: var(--input);
+    27→  --color-border: var(--border);
+    28→  --color-destructive: var(--destructive);
+    29→  --color-accent-foreground: var(--accent-foreground);
+    30→  --color-accent: var(--accent);
+    31→  --color-muted-foreground: var(--muted-foreground);
+    32→  --color-muted: var(--muted);
+    33→  --color-secondary-foreground: var(--secondary-foreground);
+    34→  --color-secondary: var(--secondary);
+    35→  --color-primary-foreground: var(--primary-foreground);
+    36→  --color-primary: var(--primary);
+    37→  --color-popover-foreground: var(--popover-foreground);
+    38→  --color-popover: var(--popover);
+    39→  --color-card-foreground: var(--card-foreground);
+    40→  --color-card: var(--card);
+    41→  --radius-sm: calc(var(--radius) - 4px);
+    42→  --radius-md: calc(var(--radius) - 2px);
+    43→  --radius-lg: var(--radius);
+    44→  --radius-xl: calc(var(--radius) + 4px);
+    45→  --color-teal: #0D9488;
+    46→  --color-teal-light: #14B8A6;
+    47→  --color-teal-dark: #0F766E;
+    48→  --color-teal-50: #F0FDFA;
+    49→  --color-teal-100: #CCFBF1;
+    50→  --color-cream: #FAF7F2;
+    51→  --color-cream-dark: #F5EFE6;
+    52→  --color-gold: #D4A853;
+    53→  --color-gold-light: #E8C97A;
+    54→  --color-gold-dark: #B8922E;
+    55→  --color-charcoal: #2D3748;
+    56→  --color-charcoal-light: #4A5568;
+    57→}
+    58→
+    59→:root {
+    60→  --radius: 0.625rem;
+    61→  --background: #FAF7F2;
+    62→  --foreground: #2D3748;
+    63→  --card: #FFFFFF;
+    64→  --card-foreground: #2D3748;
+    65→  --popover: #FFFFFF;
+    66→  --popover-foreground: #2D3748;
+    67→  --primary: #0D9488;
+    68→  --primary-foreground: #FFFFFF;
+    69→  --secondary: #F5EFE6;
+    70→  --secondary-foreground: #2D3748;
+    71→  --muted: #F5EFE6;
+    72→  --muted-foreground: #718096;
+    73→  --accent: #D4A853;
+    74→  --accent-foreground: #FFFFFF;
+    75→  --destructive: oklch(0.577 0.245 27.325);
+    76→  --border: #E2D9CC;
+    77→  --input: #E2D9CC;
+    78→  --ring: #0D9488;
+    79→  --chart-1: #0D9488;
+    80→  --chart-2: #D4A853;
+    81→  --chart-3: #0F766E;
+    82→  --chart-4: #E8C97A;
+    83→  --chart-5: #4A5568;
+    84→  --sidebar: #FFFFFF;
+    85→  --sidebar-foreground: #2D3748;
+    86→  --sidebar-primary: #0D9488;
+    87→  --sidebar-primary-foreground: #FFFFFF;
+    88→  --sidebar-accent: #F0FDFA;
+    89→  --sidebar-accent-foreground: #0D9488;
+    90→  --sidebar-border: #E2D9CC;
+    91→  --sidebar-ring: #0D9488;
+    92→}
+    93→
+    94→.dark {
+    95→  --background: #1A202C;
+    96→  --foreground: #F7FAFC;
+    97→  --card: #2D3748;
+    98→  --card-foreground: #F7FAFC;
+    99→  --popover: #2D3748;
+   100→  --popover-foreground: #F7FAFC;
+   101→  --primary: #14B8A6;
+   102→  --primary-foreground: #FFFFFF;
+   103→  --secondary: #2D3748;
+   104→  --secondary-foreground: #F7FAFC;
+   105→  --muted: #2D3748;
+   106→  --muted-foreground: #A0AEC0;
+   107→  --accent: #E8C97A;
+   108→  --accent-foreground: #1A202C;
+   109→  --destructive: oklch(0.704 0.191 22.216);
+   110→  --border: rgba(255, 255, 255, 0.1);
+   111→  --input: rgba(255, 255, 255, 0.15);
+   112→  --ring: #14B8A6;
+   113→  --chart-1: #14B8A6;
+   114→  --chart-2: #E8C97A;
+   115→  --chart-3: #2DD4BF;
+   116→  --chart-4: #D4A853;
+   117→  --chart-5: #A0AEC0;
+   118→  --sidebar: #1A202C;
+   119→  --sidebar-foreground: #F7FAFC;
+   120→  --sidebar-primary: #14B8A6;
+   121→  --sidebar-primary-foreground: #FFFFFF;
+   122→  --sidebar-accent: #2D3748;
+   123→  --sidebar-accent-foreground: #14B8A6;
+   124→  --sidebar-border: rgba(255, 255, 255, 0.1);
+   125→  --sidebar-ring: #14B8A6;
+   126→}
+   127→
+   128→@layer base {
+   129→  * {
+   130→    @apply border-border outline-ring/50;
+   131→    -webkit-tap-highlight-color: transparent;
+   132→  }
+   133→  html {
+   134→    scroll-behavior: smooth;
+   135→  }
+   136→  body {
+   137→    @apply bg-background text-foreground;
+   138→    padding-bottom: env(safe-area-inset-bottom);
+   139→  }
+   140→}
+   141→
+   142→/* ===== Landing Page Styling Enhancements ===== */
+   143→
+   144→/* Typing cursor blink animation */
+   145→@keyframes blink-cursor {
+   146→  0%, 100% { opacity: 1; }
+   147→  50% { opacity: 0; }
+   148→}
+   149→.typing-cursor {
+   150→  animation: blink-cursor 1s step-end infinite;
+   151→}
+   152→
+   153→/* Animated gradient border for CTA buttons */
+   154→@keyframes gradient-border-spin {
+   155→  0% { background-position: 0% 50%; }
+   156→  50% { background-position: 100% 50%; }
+   157→  100% { background-position: 0% 50%; }
+   158→}
+   159→.cta-gradient-border-anim {
+   160→  background: linear-gradient(135deg, #0D9488, #D4A853, #14B8A6, #D4A853, #0D9488);
+   161→  background-size: 300% 300%;
+   162→  animation: gradient-border-spin 3s ease infinite;
+   163→  z-index: 0;
+   164→}
+   165→.cta-gradient-border-anim-outline {
+   166→  background: linear-gradient(135deg, rgba(212,168,83,0.6), rgba(13,148,136,0.6), rgba(212,168,83,0.6), rgba(13,148,136,0.6));
+   167→  background-size: 300% 300%;
+   168→  animation: gradient-border-spin 3s ease infinite;
+   169→  z-index: 0;
+   170→}
+   171→
+   172→/* Feature card hover glow effects */
+   173→.feature-glow-teal {
+   174→  box-shadow: 0 0 40px rgba(13, 148, 136, 0.12), 0 0 80px rgba(13, 148, 136, 0.05);
+   175→}
+   176→.feature-glow-gold {
+   177→  box-shadow: 0 0 40px rgba(212, 168, 83, 0.12), 0 0 80px rgba(212, 168, 83, 0.05);
+   178→}
+   179→
+   180→/* Stat number shimmer after count-up completes */
+   181→@keyframes stat-number-shimmer {
+   182→  0% { background-position: -200% center; }
+   183→  100% { background-position: 200% center; }
+   184→}
+   185→.stat-shimmer-active {
+   186→  background: linear-gradient(90deg, #2D3748 30%, rgba(212, 168, 83, 0.25) 50%, #2D3748 70%);
+   187→  background-size: 200% 100%;
+   188→  -webkit-background-clip: text;
+   189→  -webkit-text-fill-color: transparent;
+   190→  background-clip: text;
+   191→  animation: stat-number-shimmer 4s ease-in-out infinite;
+   192→}
+   193→
+   194→/* Testimonial card gradient overlay on hover */
+   195→.testimonial-gradient-overlay {
+   196→  background: linear-gradient(135deg, rgba(13, 148, 136, 0.02), rgba(212, 168, 83, 0.03), rgba(13, 148, 136, 0.01));
+   197→}
+   198→
+   199→/* Premium scrollbar */
+   200→::-webkit-scrollbar {
+   201→  width: 6px;
+   202→}
+   203→::-webkit-scrollbar-track {
+   204→  background: transparent;
+   205→}
+   206→::-webkit-scrollbar-thumb {
+   207→  background: #D4A853;
+   208→  border-radius: 3px;
+   209→}
+   210→::-webkit-scrollbar-thumb:hover {
+   211→  background: #B8922E;
+   212→}
+   213→
+   214→/* Gold gradient text */
+   215→.text-gold-gradient {
+   216→  background: linear-gradient(135deg, #D4A853, #E8C97A, #D4A853);
+   217→  -webkit-background-clip: text;
+   218→  -webkit-text-fill-color: transparent;
+   219→  background-clip: text;
+   220→}
+   221→
+   222→/* Teal gradient background */
+   223→.bg-teal-gradient {
+   224→  background: linear-gradient(135deg, #0D9488, #0F766E);
+   225→}
+   226→
+   227→/* Premium card hover */
+   228→.card-premium {
+   229→  transition: all 0.3s ease;
+   230→  border: 1px solid transparent;
+   231→}
+   232→.card-premium:hover {
+   233→  border-color: #D4A853;
+   234→  box-shadow: 0 8px 30px rgba(13, 148, 136, 0.1), 0 0 0 1px rgba(212, 168, 83, 0.1);
+   235→  transform: translateY(-2px);
+   236→}
+   237→
+   238→/* Shimmer animation */
+   239→@keyframes shimmer {
+   240→  0% { background-position: -200% 0; }
+   241→  100% { background-position: 200% 0; }
+   242→}
+   243→.shimmer {
+   244→  background: linear-gradient(90deg, transparent, rgba(212, 168, 83, 0.1), transparent);
+   245→  background-size: 200% 100%;
+   246→  animation: shimmer 3s ease-in-out infinite;
+   247→}
+   248→
+   249→/* Fade in animation */
+   250→@keyframes fadeInUp {
+   251→  from { opacity: 0; transform: translateY(20px); }
+   252→  to { opacity: 1; transform: translateY(0); }
+   253→}
+   254→.fade-in-up {
+   255→  animation: fadeInUp 0.6s ease-out forwards;
+   256→}
+   257→
+   258→/* Stagger children animation */
+   259→.stagger-children > * {
+   260→  opacity: 0;
+   261→  animation: fadeInUp 0.5s ease-out forwards;
+   262→}
+   263→.stagger-children > *:nth-child(1) { animation-delay: 0.1s; }
+   264→.stagger-children > *:nth-child(2) { animation-delay: 0.2s; }
+   265→.stagger-children > *:nth-child(3) { animation-delay: 0.3s; }
+   266→.stagger-children > *:nth-child(4) { animation-delay: 0.4s; }
+   267→.stagger-children > *:nth-child(5) { animation-delay: 0.5s; }
+   268→.stagger-children > *:nth-child(6) { animation-delay: 0.6s; }
+   269→
+   270→/* Section divider */
+   271→.section-divider {
+   272→  position: relative;
+   273→}
+   274→.section-divider::after {
+   275→  content: '';
+   276→  position: absolute;
+   277→  bottom: -1px;
+   278→  left: 50%;
+   279→  transform: translateX(-50%);
+   280→  width: 80px;
+   281→  height: 3px;
+   282→  background: linear-gradient(90deg, #0D9488, #D4A853);
+   283→  border-radius: 2px;
+   284→}
+   285→
+   286→/* Sparkle animation for AI generation */
+   287→@keyframes sparkle-pulse {
+   288→  0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+   289→  50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+   290→}
+   291→.sparkle-anim {
+   292→  animation: sparkle-pulse 1.5s ease-in-out infinite;
+   293→}
+   294→.sparkle-anim-delay-1 { animation-delay: 0.3s; }
+   295→.sparkle-anim-delay-2 { animation-delay: 0.6s; }
+   296→.sparkle-anim-delay-3 { animation-delay: 0.9s; }
+   297→
+   298→/* Floating dots background pattern */
+   299→@keyframes float-dot {
+   300→  0%, 100% { opacity: 0.15; transform: translateY(0); }
+   301→  50% { opacity: 0.35; transform: translateY(-8px); }
+   302→}
+   303→.bg-dots-pattern {
+   304→  background-image: radial-gradient(circle, #0D9488 0.8px, transparent 0.8px);
+   305→  background-size: 32px 32px;
+   306→}
+   307→
+   308→/* Premium glow effect */
+   309→.glow-teal {
+   310→  box-shadow: 0 0 20px rgba(13, 148, 136, 0.15), 0 0 60px rgba(13, 148, 136, 0.05);
+   311→}
+   312→.glow-gold {
+   313→  box-shadow: 0 0 25px rgba(212, 168, 83, 0.2), 0 0 80px rgba(212, 168, 83, 0.08);
+   314→}
+   315→
+   316→/* Gradient border wrapper */
+   317→.gradient-border-teal {
+   318→  position: relative;
+   319→  border-radius: 1rem;
+   320→  padding: 2px;
+   321→  background: linear-gradient(135deg, #0D9488, #14B8A6, #0F766E);
+   322→}
+   323→.gradient-border-teal > * {
+   324→  border-radius: calc(1rem - 2px);
+   325→}
+   326→
+   327→/* Subtle texture overlay */
+   328→.texture-overlay {
+   329→  position: relative;
+   330→}
+   331→.texture-overlay::before {
+   332→  content: '';
+   333→  position: absolute;
+   334→  inset: 0;
+   335→  background-image: radial-gradient(circle at 1px 1px, rgba(13, 148, 136, 0.03) 1px, transparent 0);
+   336→  background-size: 24px 24px;
+   337→  pointer-events: none;
+   338→  z-index: 0;
+   339→}
+   340→.texture-overlay > * {
+   341→  position: relative;
+   342→  z-index: 1;
+   343→}
+   344→
+   345→/* Quote watermark */
+   346→.quote-watermark {
+   347→  position: absolute;
+   348→  top: 16px;
+   349→  right: 16px;
+   350→  font-size: 6rem;
+   351→  line-height: 1;
+   352→  color: rgba(212, 168, 83, 0.06);
+   353→  font-family: Georgia, serif;
+   354→  pointer-events: none;
+   355→  user-select: none;
+   356→}
+   357→
+   358→/* Avatar gradient ring */
+   359→.avatar-gradient-ring {
+   360→  background: linear-gradient(135deg, #0D9488, #D4A853);
+   361→  padding: 2.5px;
+   362→  border-radius: 9999px;
+   363→}
+   364→
+   365→/* Template card enhanced hover */
+   366→.template-card {
+   367→  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+   368→  border: 1px solid rgba(226, 217, 204, 0.6);
+   369→}
+   370→.template-card:hover {
+   371→  transform: translateY(-6px);
+   372→  box-shadow: 0 20px 40px rgba(13, 148, 136, 0.1), 0 0 0 1px rgba(212, 168, 83, 0.2), 0 0 30px rgba(212, 168, 83, 0.05);
+   373→  border-color: rgba(212, 168, 83, 0.4);
+   374→}
+   375→
+   376→/* Filter pill */
+   377→.filter-pill {
+   378→  transition: all 0.25s ease;
+   379→  border: 1px solid transparent;
+   380→}
+   381→.filter-pill-active {
+   382→  background: linear-gradient(135deg, #0D9488, #0F766E);
+   383→  color: white;
+   384→  border-color: transparent;
+   385→  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+   386→}
+   387→
+   388→/* Result card hover */
+   389→.result-card {
+   390→  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+   391→  border: 1px solid rgba(226, 217, 204, 0.5);
+   392→}
+   393→.result-card:hover {
+   394→  border-color: rgba(13, 148, 136, 0.3);
+   395→  box-shadow: 0 8px 24px rgba(13, 148, 136, 0.08);
+   396→  transform: translateX(4px);
+   397→}
+   398→
+   399→/* Pricing feature list hover */
+   400→.pricing-feature {
+   401→  transition: all 0.2s ease;
+   402→  border-radius: 0.5rem;
+   403→  padding: 0.375rem 0.5rem;
+   404→  margin: -0.375rem -0.5rem;
+   405→}
+   406→.pricing-feature:hover {
+   407→  background: linear-gradient(90deg, rgba(13, 148, 136, 0.05), transparent);
+   408→}
+   409→
+   410→/* University logo badge hover */
+   411→.uni-badge {
+   412→  transition: all 0.3s ease;
+   413→  border: 1px solid rgba(226, 217, 204, 0.5);
+   414→}
+   415→.uni-badge:hover {
+   416→  border-color: rgba(13, 148, 136, 0.4);
+   417→  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.1);
+   418→  transform: translateY(-2px);
+   419→}
+   420→
+   421→/* ===== Premium Styling Utilities ===== */
+   422→
+   423→/* Glass morphism card */
+   424→.glass-card {
+   425→  background: rgba(255, 255, 255, 0.70);
+   426→  backdrop-filter: blur(24px);
+   427→  -webkit-backdrop-filter: blur(24px);
+   428→  border: 1px solid rgba(255, 255, 255, 0.20);
+   429→  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+   430→}
+   431→
+   432→/* Shimmer button animation */
+   433→@keyframes shimmer-move {
+   434→  0% { transform: translateX(-100%); }
+   435→  100% { transform: translateX(100%); }
+   436→}
+   437→.shimmer-btn {
+   438→  position: relative;
+   439→  overflow: hidden;
+   440→}
+   441→.shimmer-btn::after {
+   442→  content: '';
+   443→  position: absolute;
+   444→  top: 0;
+   445→  left: 0;
+   446→  width: 50%;
+   447→  height: 100%;
+   448→  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+   449→  transform: translateX(-100%);
+   450→  animation: shimmer-move 2.5s ease-in-out infinite;
+   451→  pointer-events: none;
+   452→}
+   453→
+   454→/* Teal-to-gold gradient text */
+   455→.gradient-text-teal-gold {
+   456→  background: linear-gradient(135deg, #0D9488, #14B8A6, #D4A853);
+   457→  -webkit-background-clip: text;
+   458→  -webkit-text-fill-color: transparent;
+   459→  background-clip: text;
+   460→}
+   461→
+   462→/* Hover lift effect */
+   463→.hover-lift {
+   464→  transition: transform 0.3s ease, box-shadow 0.3s ease;
+   465→}
+   466→.hover-lift:hover {
+   467→  transform: translateY(-4px);
+   468→  box-shadow: 0 12px 32px rgba(13, 148, 136, 0.12), 0 4px 12px rgba(0, 0, 0, 0.04);
+   469→}
+   470→
+   471→/* Premium input field */
+   472→.premium-input {
+   473→  transition: all 0.25s ease;
+   474→  border: 1.5px solid #E2D9CC;
+   475→  background: rgba(255, 255, 255, 0.8);
+   476→}
+   477→.premium-input:focus {
+   478→  border-color: #0D9488;
+   479→  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12), 0 0 20px rgba(13, 148, 136, 0.06);
+   480→  background: rgba(255, 255, 255, 1);
+   481→}
+   482→
+   483→/* Animated gradient border (conic gradient rotation) */
+   484→@keyframes border-rotate {
+   485→  0% { --border-angle: 0deg; }
+   486→  100% { --border-angle: 360deg; }
+   487→}
+   488→.animated-border {
+   489→  position: relative;
+   490→  border-radius: 1rem;
+   491→  padding: 2px;
+   492→  background: conic-gradient(from var(--border-angle, 0deg), #0D9488, #D4A853, #14B8A6, #0F766E, #E8C97A, #0D9488);
+   493→  animation: border-rotate 4s linear infinite;
+   494→}
+   495→@property --border-angle {
+   496→  syntax: '<angle>';
+   497→  initial-value: 0deg;
+   498→  inherits: false;
+   499→}
+   500→.animated-border > * {
+   501→  border-radius: calc(1rem - 2px);
+   502→}
+   503→
+   504→/* Logo shimmer effect */
+   505→@keyframes logo-shimmer {
+   506→  0% { background-position: -200% center; }
+   507→  100% { background-position: 200% center; }
+   508→}
+   509→.logo-shimmer {
+   510→  background: linear-gradient(90deg, #2D3748 0%, #2D3748 35%, #D4A853 50%, #2D3748 65%, #2D3748 100%);
+   511→  background-size: 200% 100%;
+   512→  -webkit-background-clip: text;
+   513→  -webkit-text-fill-color: transparent;
+   514→  background-clip: text;
+   515→  animation: logo-shimmer 3s ease-in-out infinite;
+   516→}
+   517→
+   518→/* Pulsing pin animation for map */
+   519→@keyframes pulse-pin {
+   520→  0%, 100% { transform: scale(1); opacity: 1; }
+   521→  50% { transform: scale(1.3); opacity: 0.5; }
+   522→}
+   523→.pulse-pin::after {
+   524→  content: '';
+   525→  position: absolute;
+   526→  inset: -6px;
+   527→  border-radius: 50%;
+   528→  background: rgba(13, 148, 136, 0.3);
+   529→  animation: pulse-pin 2s ease-in-out infinite;
+   530→  z-index: -1;
+   531→}
+   532→
+   533→/* Icon subtle pulse animation */
+   534→@keyframes icon-pulse {
+   535→  0%, 100% { transform: scale(1); }
+   536→  50% { transform: scale(1.08); }
+   537→}
+   538→.icon-pulse-hover {
+   539→  transition: transform 0.3s ease;
+   540→}
+   541→.icon-pulse-hover:hover {
+   542→  animation: icon-pulse 1.2s ease-in-out infinite;
+   543→}
+   544→
+   545→/* Header border glow when scrolled */
+   546→.header-glow {
+   547→  border-bottom: 1px solid transparent;
+   548→  border-image: linear-gradient(90deg, transparent, rgba(13, 148, 136, 0.2), rgba(212, 168, 83, 0.2), transparent) 1;
+   549→  box-shadow: 0 1px 20px rgba(13, 148, 136, 0.06);
+   550→}
+   551→
+   552→/* Gradient mesh background */
+   553→.gradient-mesh-bg {
+   554→  background:
+   555→    radial-gradient(ellipse at 20% 50%, rgba(13, 148, 136, 0.06) 0%, transparent 50%),
+   556→    radial-gradient(ellipse at 80% 20%, rgba(212, 168, 83, 0.06) 0%, transparent 50%),
+   557→    radial-gradient(ellipse at 40% 80%, rgba(13, 148, 136, 0.04) 0%, transparent 50%),
+   558→    radial-gradient(ellipse at 90% 80%, rgba(212, 168, 83, 0.04) 0%, transparent 50%);
+   559→}
+   560→
+   561→/* Decorative dot pattern for texture backgrounds */
+   562→@keyframes float-pattern {
+   563→  0%, 100% { transform: translateY(0) rotate(0deg); }
+   564→  50% { transform: translateY(-4px) rotate(1deg); }
+   565→}
+   566→
+   567→/* Card glow on hover */
+   568→.card-glow-hover {
+   569→  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+   570→  border: 1px solid transparent;
+   571→}
+   572→.card-glow-hover:hover {
+   573→  box-shadow: 0 0 30px rgba(13, 148, 136, 0.1), 0 0 60px rgba(13, 148, 136, 0.04);
+   574→  border-color: rgba(13, 148, 136, 0.25);
+   575→}
+   576→
+   577→/* ===== Dashboard Premium Utilities ===== */
+   578→
+   579→/* Stat card shimmer overlay */
+   580→@keyframes stat-shimmer {
+   581→  0% { transform: translateX(-100%); }
+   582→  100% { transform: translateX(100%); }
+   583→}
+   584→.stat-card-shimmer {
+   585→  position: relative;
+   586→  overflow: hidden;
+   587→}
+   588→.stat-card-shimmer::after {
+   589→  content: '';
+   590→  position: absolute;
+   591→  top: 0;
+   592→  left: 0;
+   593→  width: 50%;
+   594→  height: 100%;
+   595→  background: linear-gradient(90deg, transparent, rgba(212, 168, 83, 0.06), transparent);
+   596→  transform: translateX(-100%);
+   597→  animation: stat-shimmer 4s ease-in-out infinite;
+   598→  pointer-events: none;
+   599→}
+   600→
+   601→/* Dashboard table row alternating */
+   602→.dash-table-row:nth-child(even) {
+   603→  background-color: rgba(250, 247, 242, 0.5);
+   604→}
+   605→.dash-table-row {
+   606→  transition: all 0.2s ease;
+   607→}
+   608→.dash-table-row:hover {
+   609→  background-color: rgba(13, 148, 136, 0.04);
+   610→  box-shadow: inset 3px 0 0 #0D9488;
+   611→}
+   612→
+   613→/* Sidebar nav item premium */
+   614→.sidebar-nav-item {
+   615→  position: relative;
+   616→  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+   617→  overflow: hidden;
+   618→}
+   619→.sidebar-nav-item::before {
+   620→  content: '';
+   621→  position: absolute;
+   622→  left: 0;
+   623→  top: 0;
+   624→  bottom: 0;
+   625→  width: 3px;
+   626→  background: linear-gradient(180deg, #0D9488, #D4A853);
+   627→  border-radius: 0 3px 3px 0;
+   628→  transform: scaleY(0);
+   629→  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+   630→}
+   631→.sidebar-nav-item.active::before {
+   632→  transform: scaleY(1);
+   633→}
+   634→.sidebar-nav-item.active {
+   635→  background: linear-gradient(90deg, rgba(13, 148, 136, 0.08), rgba(13, 148, 136, 0.03));
+   636→}
+   637→
+   638→/* Admin sidebar nav */
+   639→.admin-nav-item {
+   640→  position: relative;
+   641→  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+   642→}
+   643→.admin-nav-item.active {
+   644→  background: linear-gradient(90deg, rgba(13, 148, 136, 0.25), rgba(13, 148, 136, 0.1));
+   645→}
+   646→.admin-nav-item.active::before {
+   647→  content: '';
+   648→  position: absolute;
+   649→  left: 0;
+   650→  top: 4px;
+   651→  bottom: 4px;
+   652→  width: 3px;
+   653→  background: linear-gradient(180deg, #14B8A6, #D4A853);
+   654→  border-radius: 0 3px 3px 0;
+   655→}
+   656→
+   657→/* Premium input focus */
+   658→.input-premium {
+   659→  transition: all 0.25s ease;
+   660→  border: 1.5px solid #E2D9CC;
+   661→}
+   662→.input-premium:focus {
+   663→  border-color: #0D9488;
+   664→  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1), 0 1px 2px rgba(13, 148, 136, 0.08);
+   665→}
+   666→
+   667→/* Status badge premium */
+   668→.status-badge {
+   669→  font-weight: 500;
+   670→  letter-spacing: 0.01em;
+   671→  transition: all 0.2s ease;
+   672→}
+   673→.status-badge-completed {
+   674→  background: linear-gradient(135deg, rgba(13, 148, 136, 0.1), rgba(13, 148, 136, 0.05));
+   675→  color: #0F766E;
+   676→  border: 1px solid rgba(13, 148, 136, 0.15);
+   677→}
+   678→.status-badge-progress {
+   679→  background: linear-gradient(135deg, rgba(212, 168, 83, 0.12), rgba(212, 168, 83, 0.05));
+   680→  color: #B8922E;
+   681→  border: 1px solid rgba(212, 168, 83, 0.2);
+   682→}
+   683→.status-badge-pending {
+   684→  background: rgba(113, 128, 150, 0.08);
+   685→  color: #718096;
+   686→  border: 1px solid rgba(113, 128, 150, 0.15);
+   687→}
+   688→
+   689→/* Marquee animations */
+   690→@keyframes marquee {
+   691→  0% { transform: translateX(0); }
+   692→  100% { transform: translateX(-50%); }
+   693→}
+   694→@keyframes marquee-reverse {
+   695→  0% { transform: translateX(-50%); }
+   696→  100% { transform: translateX(0); }
+   697→}
+   698→
+   699→/* Dashboard card base */
+   700→.dash-card {
+   701→  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+   702→  border: 1px solid rgba(226, 217, 204, 0.6);
+   703→}
+   704→.dash-card:hover {
+   705→  border-color: rgba(13, 148, 136, 0.15);
+   706→  box-shadow: 0 4px 16px rgba(13, 148, 136, 0.06);
+   707→}
+   708→
+   709→/* Consultation card hover */
+   710→.consult-card {
+   711→  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+   712→  border: 1px solid rgba(226, 217, 204, 0.6);
+   713→}
+   714→.consult-card:hover {
+   715→  border-color: rgba(212, 168, 83, 0.3);
+   716→  box-shadow: 0 8px 24px rgba(212, 168, 83, 0.08);
+   717→  transform: translateY(-2px);
+   718→}
+   719→
+   720→/* AI history card hover */
+   721→.ai-history-card {
+   722→  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+   723→  border: 1px solid rgba(226, 217, 204, 0.6);
+   724→}
+   725→.ai-history-card:hover {
+   726→  border-color: rgba(13, 148, 136, 0.25);
+   727→  box-shadow: 0 8px 24px rgba(13, 148, 136, 0.08);
+   728→}
+   729→
+   730→/* Mobile tab pill */
+   731→.mobile-tab {
+   732→  transition: all 0.25s ease;
+   733→}
+   734→.mobile-tab.active {
+   735→  background: linear-gradient(135deg, rgba(13, 148, 136, 0.1), rgba(13, 148, 136, 0.05));
+   736→  color: #0D9488;
+   737→  font-weight: 600;
+   738→}
+   739→
+   740→/* Admin stat card gradient icon */
+   741→.admin-stat-icon {
+   742→  position: relative;
+   743→}
+   744→.admin-stat-icon::after {
+   745→  content: '';
+   746→  position: absolute;
+   747→  inset: -4px;
+   748→  border-radius: inherit;
+   749→  opacity: 0;
+   750→  transition: opacity 0.3s ease;
+   751→  background: inherit;
+   752→  filter: blur(8px);
+   753→  z-index: -1;
+   754→}
+   755→.dash-card:hover .admin-stat-icon::after {
+   756→  opacity: 0.4;
+   757→}
+   758→
+   759→/* ===== Dark Mode Overrides ===== */
+   760→
+   761→/* Dark mode: cream backgrounds become dark */
+   762→.dark .bg-cream {
+   763→  background-color: #1E2A38 !important;
+   764→}
+   765→.dark .bg-cream-dark {
+   766→  background-color: #243042 !important;
+   767→}
+   768→
+   769→/* Dark mode: scrollbar */
+   770→.dark ::-webkit-scrollbar-thumb {
+   771→  background: #14B8A6;
+   772→}
+   773→.dark ::-webkit-scrollbar-thumb:hover {
+   774→  background: #2DD4BF;
+   775→}
+   776→
+   777→/* Dark mode: card backgrounds */
+   778→.dark .template-card {
+   779→  border-color: rgba(255, 255, 255, 0.08);
+   780→}
+   781→.dark .template-card:hover {
+   782→  box-shadow: 0 20px 40px rgba(20, 184, 166, 0.08), 0 0 0 1px rgba(232, 201, 122, 0.15);
+   783→  border-color: rgba(232, 201, 122, 0.3);
+   784→}
+   785→
+   786→/* Dark mode: dashboard cards */
+   787→.dark .dash-card {
+   788→  border-color: rgba(255, 255, 255, 0.08);
+   789→}
+   790→.dark .dash-card:hover {
+   791→  border-color: rgba(20, 184, 166, 0.2);
+   792→  box-shadow: 0 4px 16px rgba(20, 184, 166, 0.08);
+   793→}
+   794→.dark .dash-table-row:nth-child(even) {
+   795→  background-color: rgba(26, 32, 44, 0.5);
+   796→}
+   797→.dark .dash-table-row:hover {
+   798→  background-color: rgba(20, 184, 166, 0.06);
+   799→}
+   800→
+   801→/* Dark mode: consultation cards */
+   802→.dark .consult-card {
+   803→  border-color: rgba(255, 255, 255, 0.08);
+   804→}
+   805→.dark .consult-card:hover {
+   806→  border-color: rgba(232, 201, 122, 0.25);
+   807→  box-shadow: 0 8px 24px rgba(232, 201, 122, 0.06);
+   808→}
+   809→
+   810→/* Dark mode: AI history cards */
+   811→.dark .ai-history-card {
+   812→  border-color: rgba(255, 255, 255, 0.08);
+   813→}
+   814→
+   815→/* Dark mode: result cards */
+   816→.dark .result-card {
+   817→  border-color: rgba(255, 255, 255, 0.1);
+   818→  background-color: rgba(45, 55, 72, 0.5);
+   819→}
+   820→
+   821→/* Dark mode: status badges */
+   822→.dark .status-badge-completed {
+   823→  background: linear-gradient(135deg, rgba(20, 184, 166, 0.15), rgba(20, 184, 166, 0.08));
+   824→  color: #5EEAD4;
+   825→  border-color: rgba(20, 184, 166, 0.25);
+   826→}
+   827→.dark .status-badge-progress {
+   828→  background: linear-gradient(135deg, rgba(232, 201, 122, 0.15), rgba(232, 201, 122, 0.08));
+   829→  color: #E8C97A;
+   830→  border-color: rgba(232, 201, 122, 0.3);
+   831→}
+   832→.dark .status-badge-pending {
+   833→  background: rgba(160, 174, 192, 0.1);
+   834→  color: #A0AEC0;
+   835→  border-color: rgba(160, 174, 192, 0.2);
+   836→}
+   837→
+   838→/* Dark mode: premium input */
+   839→.dark .input-premium {
+   840→  border-color: rgba(255, 255, 255, 0.15);
+   841→  background: rgba(45, 55, 72, 0.5);
+   842→}
+   843→.dark .input-premium:focus {
+   844→  border-color: #14B8A6;
+   845→  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+   846→}
+   847→
+   848→/* Dark mode: quote watermark */
+   849→.dark .quote-watermark {
+   850→  color: rgba(232, 201, 122, 0.04);
+   851→}
+   852→
+   853→/* Dark mode: dot pattern adjustments */
+   854→.dark .bg-dots-pattern {
+   855→  background-image: radial-gradient(circle, rgba(20, 184, 166, 0.4) 0.8px, transparent 0.8px);
+   856→}
+   857→
+   858→/* Dark mode: gold gradient text (brighter for dark) */
+   859→.dark .text-gold-gradient {
+   860→  background: linear-gradient(135deg, #E8C97A, #F0D98C, #E8C97A);
+   861→  -webkit-background-clip: text;
+   862→  -webkit-text-fill-color: transparent;
+   863→  background-clip: text;
+   864→}
+   865→
+   866→/* Dark mode: sidebar nav active */
+   867→.dark .sidebar-nav-item.active {
+   868→  background: linear-gradient(90deg, rgba(20, 184, 166, 0.12), rgba(20, 184, 166, 0.05));
+   869→}
+   870→
+   871→/* Dark mode: pricing feature hover */
+   872→.dark .pricing-feature:hover {
+   873→  background: linear-gradient(90deg, rgba(20, 184, 166, 0.08), transparent);
+   874→}
+   875→
+   876→/* Dark mode: university badge */
+   877→.dark .uni-badge {
+   878→  border-color: rgba(255, 255, 255, 0.08);
+   879→}
+   880→.dark .uni-badge:hover {
+   881→  border-color: rgba(20, 184, 166, 0.3);
+   882→  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.1);
+   883→}
+   884→
+   885→/* Dark mode: filter pill */
+   886→.dark .filter-pill {
+   887→  border-color: rgba(255, 255, 255, 0.08);
+   888→}
+   889→
+   890→/* Dark mode: mobile tab */
+   891→.dark .mobile-tab.active {
+   892→  background: linear-gradient(135deg, rgba(20, 184, 166, 0.15), rgba(20, 184, 166, 0.08));
+   893→  color: #5EEAD4;
+   894→}
+   895→
+   896→/* Dark mode: responsive utilities */
+   897→.dark .no-scrollbar {
+   898→  -ms-overflow-style: none;
+   899→  scrollbar-width: none;
+   900→}
+   901→
+   902→/* Dark mode: shimmer */
+   903→.dark .shimmer {
+   904→  background: linear-gradient(90deg, transparent, rgba(232, 201, 122, 0.08), transparent);
+   905→  background-size: 200% 100%;
+   906→  animation: shimmer 3s ease-in-out infinite;
+   907→}
+   908→
+   909→/* Dark mode: stat card shimmer */
+   910→.dark .stat-card-shimmer::after {
+   911→  background: linear-gradient(90deg, transparent, rgba(232, 201, 122, 0.04), transparent);
+   912→}
+   913→
+   914→/* Dark mode: section divider (subtle) */
+   915→.dark .section-divider::after {
+   916→  opacity: 0.6;
+   917→}
+   918→
+   919→/* Dark mode: card-premium hover */
+   920→.dark .card-premium:hover {
+   921→  border-color: #E8C97A;
+   922→  box-shadow: 0 8px 30px rgba(20, 184, 166, 0.1), 0 0 0 1px rgba(232, 201, 122, 0.15);
+   923→}
+   924→
+   925→/* Dark mode: typing cursor */
+   926→.dark .typing-cursor {
+   927→  background-color: rgba(232, 201, 122, 0.7);
+   928→}
+   929→
+   930→/* Dark mode: CTA gradient border */
+   931→.dark .cta-gradient-border-anim {
+   932→  background: linear-gradient(135deg, #14B8A6, #E8C97A, #2DD4BF, #E8C97A, #14B8A6);
+   933→  background-size: 300% 300%;
+   934→}
+   935→.dark .cta-gradient-border-anim-outline {
+   936→  background: linear-gradient(135deg, rgba(232,201,122,0.5), rgba(20,184,166,0.5), rgba(232,201,122,0.5), rgba(20,184,166,0.5));
+   937→  background-size: 300% 300%;
+   938→}
+   939→
+   940→/* Dark mode: feature glow effects */
+   941→.dark .feature-glow-teal {
+   942→  box-shadow: 0 0 50px rgba(20, 184, 166, 0.18), 0 0 100px rgba(20, 184, 166, 0.08);
+   943→}
+   944→.dark .feature-glow-gold {
+   945→  box-shadow: 0 0 50px rgba(232, 201, 122, 0.18), 0 0 100px rgba(232, 201, 122, 0.08);
+   946→}
+   947→
+   948→/* Dark mode: stat shimmer */
+   949→.dark .stat-shimmer-active {
+   950→  background: linear-gradient(90deg, #F7FAFC 30%, rgba(232, 201, 122, 0.3) 50%, #F7FAFC 70%);
+   951→  background-size: 200% 100%;
+   952→  -webkit-background-clip: text;
+   953→  -webkit-text-fill-color: transparent;
+   954→  background-clip: text;
+   955→}
+   956→
+   957→/* Dark mode: testimonial gradient overlay */
+   958→.dark .testimonial-gradient-overlay {
+   959→  background: linear-gradient(135deg, rgba(20, 184, 166, 0.04), rgba(232, 201, 122, 0.05), rgba(20, 184, 166, 0.02));
+   960→}
+   961→
+   962→/* Dark mode: glow effects (more visible) */
+   963→.dark .glow-teal {
+   964→  box-shadow: 0 0 25px rgba(20, 184, 166, 0.2), 0 0 60px rgba(20, 184, 166, 0.08);
+   965→}
+   966→.dark .glow-gold {
+   967→  box-shadow: 0 0 30px rgba(232, 201, 122, 0.25), 0 0 80px rgba(232, 201, 122, 0.1);
+   968→}
+   969→
+   970→/* Dark mode: glass card */
+   971→.dark .glass-card {
+   972→  background: rgba(45, 55, 72, 0.70);
+   973→  border-color: rgba(255, 255, 255, 0.10);
+   974→  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+   975→}
+   976→
+   977→/* Dark mode: shimmer button */
+   978→.dark .shimmer-btn::after {
+   979→  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+   980→}
+   981→
+   982→/* Dark mode: gradient text teal-gold (brighter) */
+   983→.dark .gradient-text-teal-gold {
+   984→  background: linear-gradient(135deg, #5EEAD4, #14B8A6, #E8C97A);
+   985→  -webkit-background-clip: text;
+   986→  -webkit-text-fill-color: transparent;
+   987→  background-clip: text;
+   988→}
+   989→
+   990→/* Dark mode: hover lift */
+   991→.dark .hover-lift:hover {
+   992→  box-shadow: 0 12px 32px rgba(20, 184, 166, 0.15), 0 4px 12px rgba(0, 0, 0, 0.2);
+   993→}
+   994→
+   995→/* Dark mode: premium input */
+   996→.dark .premium-input {
+   997→  border-color: rgba(255, 255, 255, 0.15);
+   998→  background: rgba(45, 55, 72, 0.6);
+   999→}
+  1000→.dark .premium-input:focus {
+  1001→  border-color: #14B8A6;
+  1002→  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15), 0 0 20px rgba(20, 184, 166, 0.08);
+  1003→  background: rgba(45, 55, 72, 0.9);
+  1004→}
+  1005→
+  1006→/* Dark mode: animated border */
+  1007→.dark .animated-border {
+  1008→  background: conic-gradient(from var(--border-angle, 0deg), #14B8A6, #E8C97A, #2DD4BF, #14B8A6, #D4A853, #14B8A6);
+  1009→}
+  1010→
+  1011→/* Dark mode: logo shimmer */
+  1012→.dark .logo-shimmer {
+  1013→  background: linear-gradient(90deg, #F7FAFC 0%, #F7FAFC 35%, #E8C97A 50%, #F7FAFC 65%, #F7FAFC 100%);
+  1014→  background-size: 200% 100%;
+  1015→  -webkit-background-clip: text;
+  1016→  -webkit-text-fill-color: transparent;
+  1017→  background-clip: text;
+  1018→}
+  1019→
+  1020→/* Dark mode: pulse pin */
+  1021→.dark .pulse-pin::after {
+  1022→  background: rgba(20, 184, 166, 0.35);
+  1023→}
+  1024→
+  1025→/* Dark mode: card glow hover */
+  1026→.dark .card-glow-hover:hover {
+  1027→  box-shadow: 0 0 30px rgba(20, 184, 166, 0.15), 0 0 60px rgba(20, 184, 166, 0.06);
+  1028→  border-color: rgba(20, 184, 166, 0.3);
+  1029→}
+  1030→
+  1031→/* Dark mode: gradient mesh background */
+  1032→.dark .gradient-mesh-bg {
+  1033→  background:
+  1034→    radial-gradient(ellipse at 20% 50%, rgba(20, 184, 166, 0.08) 0%, transparent 50%),
+  1035→    radial-gradient(ellipse at 80% 20%, rgba(232, 201, 122, 0.06) 0%, transparent 50%),
+  1036→    radial-gradient(ellipse at 40% 80%, rgba(20, 184, 166, 0.05) 0%, transparent 50%),
+  1037→    radial-gradient(ellipse at 90% 80%, rgba(232, 201, 122, 0.04) 0%, transparent 50%);
+  1038→}
+  1039→
+  1040→/* Dark mode: header glow */
+  1041→.dark .header-glow {
+  1042→  border-image: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.3), rgba(232, 201, 122, 0.3), transparent) 1;
+  1043→  box-shadow: 0 1px 20px rgba(20, 184, 166, 0.1);
+  1044→}
+  1045→
+  1046→/* ===== Responsive Utilities ===== */
+  1047→
+  1048→/* Hide scrollbar utility (for mobile horizontal scroll) */
+  1049→.no-scrollbar {
+  1050→  -ms-overflow-style: none;
+  1051→  scrollbar-width: none;
+  1052→}
+  1053→.no-scrollbar::-webkit-scrollbar {
+  1054→  display: none;
+  1055→}
+  1056→
+  1057→/* Smooth theme transition on all elements */
+  1058→html {
+  1059→  transition: background-color 0.3s ease, color 0.3s ease;
+  1060→  scroll-behavior: smooth;
+  1061→}
+  1062→html * {
+  1063→  transition-property: background-color, border-color, box-shadow;
+  1064→  transition-duration: 0.3s;
+  1065→  transition-timing-function: ease;
+  1066→}
+  1067→/* Override transition for elements that need instant response */
+  1068→html button, html a, html input, html select, html textarea {
+  1069→  transition-duration: 0.15s;
+  1070→}
+  1071→
+  1072→/* ===== 11-h Styling Polish Utilities ===== */
+  1073→
+  1074→/* WhatsApp pulse ring */
+  1075→@keyframes wa-pulse-ring {
+  1076→  0% { transform: scale(1); opacity: 0.6; }
+  1077→  100% { transform: scale(1.8); opacity: 0; }
+  1078→}
+  1079→.wa-pulse-ring {
+  1080→  position: absolute;
+  1081→  inset: 0;
+  1082→  border-radius: 50%;
+  1083→  background: #25D366;
+  1084→  animation: wa-pulse-ring 2s ease-out infinite;
+  1085→  z-index: -1;
+  1086→}
+  1087→
+  1088→/* Popular badge pulse */
+  1089→@keyframes badge-pulse {
+  1090→  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 168, 83, 0.4); }
+  1091→  50% { box-shadow: 0 0 0 8px rgba(212, 168, 83, 0); }
+  1092→}
+  1093→.badge-pulse {
+  1094→  animation: badge-pulse 2s ease-in-out infinite;
+  1095→}
+  1096→
+  1097→/* Shimmer ribbon for pricing */
+  1098→@keyframes ribbon-shimmer {
+  1099→  0% { background-position: -200% 0; }
+  1100→  100% { background-position: 200% 0; }
+  1101→}
+  1102→.ribbon-shimmer {
+  1103→  background: linear-gradient(90deg, #B8922E 0%, #E8C97A 25%, #D4A853 50%, #E8C97A 75%, #B8922E 100%);
+  1104→  background-size: 200% 100%;
+  1105→  animation: ribbon-shimmer 3s ease-in-out infinite;
+  1106→}
+  1107→
+  1108→/* Confetti particle animation */
+  1109→@keyframes confetti-fall {
+  1110→  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  1111→  100% { transform: translateY(80px) rotate(360deg); opacity: 0; }
+  1112→}
+  1113→.confetti-particle {
+  1114→  position: absolute;
+  1115→  width: 6px;
+  1116→  height: 6px;
+  1117→  border-radius: 1px;
+  1118→  animation: confetti-fall 1.5s ease-out forwards;
+  1119→}
+  1120→
+  1121→/* FAQ teal left border on open */
+  1122→.faq-item-border {
+  1123→  border-left: 3px solid transparent;
+  1124→  transition: border-color 0.3s ease;
+  1125→}
+  1126→.faq-item-border[data-state="open"] {
+  1127→  border-left-color: #0D9488;
+  1128→}
+  1129→
+  1130→/* Floating dots background animation */
+  1131→@keyframes dots-float {
+  1132→  0%, 100% { transform: translate(0, 0); }
+  1133→  25% { transform: translate(10px, -15px); }
+  1134→  50% { transform: translate(-5px, -25px); }
+  1135→  75% { transform: translate(-15px, -10px); }
+  1136→}
+  1137→
+  1138→/* Pricing card premium glow on hover */
+  1139→.pricing-card-premium {
+  1140→  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  1141→}
+  1142→.pricing-card-premium:hover {
+  1143→  box-shadow: 0 20px 50px rgba(212, 168, 83, 0.15), 0 0 0 1px rgba(212, 168, 83, 0.3);
+  1144→  border-color: rgba(212, 168, 83, 0.5) !important;
+  1145→}
+  1146→
+  1147→/* Search result keyboard focus */
+  1148→.search-item-focus {
+  1149→  background: linear-gradient(90deg, rgba(13, 148, 136, 0.08), rgba(13, 148, 136, 0.03));
+  1150→  box-shadow: inset 3px 0 0 #0D9488;
+  1151→}
+  1152→
+  1153→/* Dark mode overrides for new classes */
+  1154→.dark .wa-pulse-ring {
+  1155→  background: #25D366;
+  1156→  opacity: 0.5;
+  1157→}
+  1158→.dark .faq-item-border[data-state="open"] {
+  1159→  border-left-color: #14B8A6;
+  1160→}
+  1161→.dark .pricing-card-premium:hover {
+  1162→  box-shadow: 0 20px 50px rgba(232, 201, 122, 0.15), 0 0 0 1px rgba(232, 201, 122, 0.3);
+  1163→  border-color: rgba(232, 201, 122, 0.5) !important;
+  1164→}
+  1165→.dark .search-item-focus {
+  1166→  background: linear-gradient(90deg, rgba(20, 184, 166, 0.12), rgba(20, 184, 166, 0.04));
+  1167→  box-shadow: inset 3px 0 0 #14B8A6;
+  1168→}
+  1169→.dark .badge-pulse {
+  1170→  animation-name: badge-pulse;
+  1171→}

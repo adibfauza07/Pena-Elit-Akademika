@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Table,
   TableBody,
@@ -27,7 +28,6 @@ import {
   Circle,
   ChevronRight,
   Calendar,
-  Truck,
   CreditCard,
   ClipboardList,
   PackageCheck,
@@ -35,92 +35,165 @@ import {
   MessageSquare,
   FileDown,
   HardDrive,
+  Loader2,
+  ShoppingBag,
+  AlertCircle,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useAppStore } from '@/store/app-store';
+import { useMotionMounted } from '@/lib/motion-context';
+import { toast } from 'sonner';
 
 // ---------------------------------------------------------------------------
-// Types & Data
+// Types & Helpers
 // ---------------------------------------------------------------------------
 
-type OrderStatus = 'Menunggu' | 'Pembayaran' | 'Proses' | 'Selesai';
-
-interface OrderItem {
-  name: string;
-  format: string;
-  university: string;
-}
-
-interface OrderFile {
-  name: string;
-  size: string;
-  type: string;
-}
-
-interface Order {
+interface ApiOrder {
   id: string;
-  title: string;
-  type: string;
-  price: string;
-  status: OrderStatus;
-  date: string;
-  estimatedDelivery?: string;
-  items?: OrderItem[];
-  files?: OrderFile[];
-  timelineNotes?: string[];
+  amount: number;
+  status: string;
+  paymentMethod: string | null;
+  paymentCategory: string | null;
+  vaNumber: string | null;
+  itemName: string | null;
+  itemType: string | null;
+  itemDetails: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  completedAt: string | null;
+  expiryAt: string | null;
+  template: {
+    id: string;
+    title: string;
+    category: string;
+    major: string | null;
+    university: string | null;
+    price: number;
+  } | null;
 }
 
-const MOCK_ORDERS: Order[] = [
-  {
-    id: 'ORD-001',
-    title: 'Templat Skripsi Manajemen Keuangan',
-    type: 'Templat',
-    price: 'Rp 149.000',
-    status: 'Selesai',
-    date: '2025-01-10',
-    items: [{ name: 'Templat Skripsi Manajemen Keuangan - Format UI', format: 'DOCX', university: 'Universitas Indonesia' }],
-    files: [
-      { name: 'Templat_Skripsi_Manajemen_Keuangan_UI.docx', size: '2.4 MB', type: 'docx' },
-      { name: 'Panduan_Pengisian_Templat.pdf', size: '856 KB', type: 'pdf' },
-    ],
-    timelineNotes: ['Pesanan diterima sistem', 'Pembayaran verified otomatis', 'File templat dikirim via email', 'Pesanan diselesaikan'],
+interface StatusInfo {
+  label: string;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+  icon: typeof Circle;
+}
+
+const STATUS_MAP: Record<string, StatusInfo> = {
+  pending: {
+    label: 'Menunggu Pembayaran',
+    color: 'text-orange-700',
+    bgColor: 'bg-orange-50',
+    borderColor: 'border-orange-200',
+    icon: Clock,
   },
-  { id: 'ORD-002', title: 'Konsultasi Proposal Skripsi', type: 'Konsultasi', price: 'Rp 1.500.000', status: 'Proses', date: '2025-01-12', estimatedDelivery: '2025-01-25', items: [{ name: 'Konsultasi Proposal Skripsi - 3 Sesi', format: '-', university: 'Universitas Indonesia' }], timelineNotes: ['Pesanan dibuat', 'Menunggu pembayaran', 'Konsultan assigned: Dr. Sari Dewi', 'Sedang berjalan'] },
-  { id: 'ORD-003', title: 'Proofreading Bab 1-3', type: 'Proofreading', price: 'Rp 500.000', status: 'Selesai', date: '2024-12-28', items: [{ name: 'Proofreading Bab 1-3 Skripsi', format: 'DOCX', university: 'Universitas Gadjah Mada' }], files: [{ name: 'Bab1-3_Revised.docx', size: '1.8 MB', type: 'docx' }], timelineNotes: ['Pesanan diterima', 'Pembayaran dikonfirmasi', 'Proofreading selesai dalam 2 hari', 'File revisi dikirim'] },
-  { id: 'ORD-004', title: 'Simulasi Sidang', type: 'Konsultasi', price: 'Rp 750.000', status: 'Menunggu', date: '2025-01-15', estimatedDelivery: '2025-02-01', items: [{ name: 'Simulasi Sidang Skripsi - 2 Sesi', format: '-', university: 'Universitas Airlangga' }], timelineNotes: ['Pesanan dibuat', 'Menunggu pembayaran', 'Menunggu tahap sebelumnya', 'Menunggu tahap sebelumnya'] },
-  { id: 'ORD-005', title: 'Templat Tesis Psikologi Klinis', type: 'Templat', price: 'Rp 199.000', status: 'Pembayaran', date: '2025-01-14', estimatedDelivery: '2025-01-30', items: [{ name: 'Templat Tesis Psikologi Klinis - Format UGM', format: 'DOCX', university: 'Universitas Gadjah Mada' }], timelineNotes: ['Pesanan dibuat', 'Pembayaran sedang diverifikasi', 'Menunggu tahap sebelumnya', 'Menunggu tahap sebelumnya'] },
-];
+  paid: {
+    label: 'Pembayaran Diterima',
+    color: 'text-blue-700',
+    bgColor: 'bg-blue-50',
+    borderColor: 'border-blue-200',
+    icon: CreditCard,
+  },
+  completed: {
+    label: 'Selesai',
+    color: 'text-emerald-700',
+    bgColor: 'bg-emerald-50',
+    borderColor: 'border-emerald-200',
+    icon: CheckCircle,
+  },
+  cancelled: {
+    label: 'Dibatalkan',
+    color: 'text-gray-500',
+    bgColor: 'bg-gray-50',
+    borderColor: 'border-gray-200',
+    icon: Circle,
+  },
+  expired: {
+    label: 'Kadaluarsa',
+    color: 'text-red-600',
+    bgColor: 'bg-red-50',
+    borderColor: 'border-red-200',
+    icon: AlertCircle,
+  },
+};
+
+function formatPrice(amount: number): string {
+  return `Rp ${new Intl.NumberFormat('id-ID').format(amount)}`;
+}
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function formatDateTime(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function getItemTypeLabel(type: string | null): string {
+  switch (type) {
+    case 'template': return 'Templat';
+    case 'consultation': return 'Konsultasi';
+    case 'package': return 'Paket';
+    default: return type || '-';
+  }
+}
+
+function getPaymentMethodLabel(method: string | null, category: string | null): string {
+  if (!method) return '-';
+  const labels: Record<string, string> = {
+    qris: 'QRIS', gopay: 'GoPay', ovo: 'OVO', dana: 'DANA',
+    shopeepay: 'ShopeePay', linkaja: 'LinkAja', bca: 'BCA',
+    bri: 'BRI', mandiri: 'Mandiri', bni: 'BNI', bsi: 'BSI',
+    permata: 'Permata', btn: 'BTN', danamon: 'Danamon',
+    cimb: 'CIMB Niaga', mega: 'Bank Mega', panin: 'Panin Bank',
+    maybank: 'Maybank', bukopin: 'Bukopin',
+  };
+  return labels[method] || method.toUpperCase();
+}
 
 // ---------------------------------------------------------------------------
-// Step definitions for the progress tracker
+// Progress Tracker for real order statuses
 // ---------------------------------------------------------------------------
 
 const ORDER_STEPS = [
-  { key: 'Menunggu', label: 'Pesanan Dibuat', icon: ClipboardList },
-  { key: 'Pembayaran', label: 'Pembayaran Dikonfirmasi', icon: CreditCard },
-  { key: 'Proses', label: 'Sedang Dikerjakan', icon: Truck },
-  { key: 'Selesai', label: 'Selesai', icon: PackageCheck },
+  { key: 'pending', label: 'Pesanan Dibuat', icon: ClipboardList },
+  { key: 'paid', label: 'Pembayaran Diterima', icon: CreditCard },
+  { key: 'completed', label: 'Selesai', icon: PackageCheck },
 ] as const;
 
-const TIMELINE_DATES = [
-  '10 Jan 2025, 14:30',
-  '10 Jan 2025, 14:35',
-  '12 Jan 2025, 09:00',
-  '15 Jan 2025, 16:45',
-];
+const STATUS_ORDER = ['pending', 'paid', 'completed'];
 
-const STATUS_ORDER: OrderStatus[] = ['Menunggu', 'Pembayaran', 'Proses', 'Selesai'];
-
-function getStatusIndex(status: OrderStatus): number {
-  return STATUS_ORDER.indexOf(status);
+function getStatusIndex(status: string): number {
+  const idx = STATUS_ORDER.indexOf(status);
+  if (status === 'expired' || status === 'cancelled') return -1;
+  return idx;
 }
 
-// ---------------------------------------------------------------------------
-// Progress Tracker Component
-// ---------------------------------------------------------------------------
-
-function OrderProgressTracker({ status }: { status: OrderStatus }) {
+function OrderProgressTracker({ status }: { status: string }) {
   const currentIdx = getStatusIndex(status);
+  if (currentIdx === -1) {
+    // For cancelled/expired, show a simplified view
+    return (
+      <div className="w-full flex items-center justify-center py-4">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Circle className="w-4 h-4" />
+          <span className="text-sm">Pesanan {STATUS_MAP[status]?.label || status}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">
@@ -185,41 +258,7 @@ function OrderProgressTracker({ status }: { status: OrderStatus }) {
 }
 
 // ---------------------------------------------------------------------------
-// Status badge helpers
-// ---------------------------------------------------------------------------
-
-function getStatusStyle(status: string) {
-  switch (status) {
-    case 'Selesai': return 'status-badge status-badge-completed';
-    case 'Proses': return 'status-badge status-badge-progress';
-    case 'Pembayaran': return 'status-badge status-badge-progress';
-    default: return 'status-badge status-badge-pending';
-  }
-}
-
-function getStatusIcon(status: string) {
-  switch (status) {
-    case 'Selesai': return <CheckCircle className="w-3 h-3" />;
-    case 'Proses': return <Clock className="w-3 h-3" />;
-    case 'Pembayaran': return <CreditCard className="w-3 h-3" />;
-    default: return <Circle className="w-3 h-3" />;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// File Icon
-// ---------------------------------------------------------------------------
-
-function FileIcon({ type }: { type: string }) {
-  return (
-    <div className="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
-      <FileDown className="w-4.5 h-4.5 text-red-500" />
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Enhanced Order Detail Dialog with Vertical Timeline, Files & Actions
+// Order Detail Dialog
 // ---------------------------------------------------------------------------
 
 const dialogVariants = {
@@ -228,26 +267,18 @@ const dialogVariants = {
   exit: { opacity: 0, scale: 0.95, y: 10, transition: { duration: 0.2 } },
 };
 
-function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open: boolean; onClose: () => void }) {
+function OrderDetailDialog({ order, open, onClose }: { order: ApiOrder | null; open: boolean; onClose: () => void }) {
   if (!order) return null;
+  const statusInfo = STATUS_MAP[order.status] || STATUS_MAP.pending;
   const currentIdx = getStatusIndex(order.status);
-  const isInProgress = order.status === 'Proses' || order.status === 'Pembayaran' || order.status === 'Menunggu';
-  const isCompleted = order.status === 'Selesai';
+  const isActive = currentIdx >= 0;
+  const isCompleted = order.status === 'completed';
+  const isPending = order.status === 'pending';
 
-  // Generate dynamic timeline dates based on order date
-  const orderDate = new Date(order.date);
-  const timelineDates = ORDER_STEPS.map((_, idx) => {
-    const d = new Date(orderDate);
-    d.setDate(d.getDate() + idx * 3);
-    d.setHours(14 + idx * 2, 30 + idx * 15);
-    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  });
-
-  const notes = order.timelineNotes || [
-    'Pesanan diterima sistem',
-    'Menunggu pembayaran',
-    'Menunggu tahap sebelumnya',
-    'Menunggu tahap sebelumnya',
+  const timelineSteps = [
+    { label: 'Pesanan Dibuat', date: formatDateTime(order.createdAt), note: 'Pesanan berhasil dibuat di sistem' },
+    { label: 'Pembayaran Diterima', date: order.paidAt ? formatDateTime(order.paidAt) : '-', note: order.paidAt ? 'Pembayaran telah diverifikasi' : 'Menunggu pembayaran' },
+    { label: 'Pesanan Selesai', date: order.completedAt ? formatDateTime(order.completedAt) : '-', note: order.completedAt ? 'Pesanan telah diselesaikan' : 'Menunggu proses selanjutnya' },
   ];
 
   return (
@@ -261,24 +292,18 @@ function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.1),transparent_60%)]" />
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-white/70 text-xs font-mono">{order.id}</span>
+                    <span className="text-white/70 text-xs font-mono">{order.id.substring(0, 12)}</span>
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] bg-white/20 backdrop-blur-sm text-white px-2 py-0.5 rounded-full">
-                        {order.type}
-                      </span>
-                      <span className={cn(
-                        'text-[10px] px-2 py-0.5 rounded-full font-medium',
-                        isCompleted ? 'bg-emerald-400/20 text-emerald-100' :
-                        isInProgress ? 'bg-gold/20 text-gold-light' :
-                        'bg-white/15 text-white/80'
-                      )}>
-                        {order.status}
+                        {getItemTypeLabel(order.itemType)}
                       </span>
                     </div>
                   </div>
-                  <DialogTitle className="font-serif text-lg text-white leading-tight">{order.title}</DialogTitle>
+                  <DialogTitle className="font-serif text-lg text-white leading-tight">
+                    {order.itemName || order.template?.title || 'Pesanan'}
+                  </DialogTitle>
                   <DialogDescription className="text-white/70 text-xs mt-1">
-                    Dipesan pada {new Date(order.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    Dipesan pada {formatDate(order.createdAt)}
                   </DialogDescription>
                 </div>
               </div>
@@ -287,52 +312,32 @@ function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open
                 {/* Price */}
                 <div className="flex items-center justify-between p-3 bg-cream/80 rounded-xl border border-border/30">
                   <span className="text-sm text-muted-foreground">Total Harga</span>
-                  <span className="font-serif text-lg font-bold text-charcoal">{order.price}</span>
+                  <span className="font-serif text-lg font-bold text-charcoal">{formatPrice(order.amount)}</span>
                 </div>
 
-                {/* Order Items */}
-                {order.items && order.items.length > 0 && (
+                {/* Payment Method */}
+                <div className="flex items-center justify-between p-3 bg-white rounded-xl border border-border/40">
+                  <span className="text-sm text-muted-foreground">Metode Pembayaran</span>
+                  <span className="text-sm font-medium text-charcoal">
+                    {getPaymentMethodLabel(order.paymentMethod, order.paymentCategory)}
+                  </span>
+                </div>
+
+                {/* Status Badge */}
+                <div className="flex items-center gap-2">
+                  <span className={cn('inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full', statusInfo.bgColor, statusInfo.color, statusInfo.borderColor, 'border')}>
+                    {(() => { const Icon = statusInfo.icon; return <Icon className="w-3 h-3" />; })()}
+                    {statusInfo.label}
+                  </span>
+                </div>
+
+                {/* Progress Tracker (for active orders) */}
+                {isActive && (
                   <div>
-                    <h4 className="text-sm font-semibold text-charcoal mb-3 flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-teal" />
-                      Detail Item
-                    </h4>
-                    {order.items.map((item, idx) => (
-                      <div key={idx} className="p-3 rounded-xl bg-white border border-border/40 space-y-2">
-                        <p className="text-sm font-medium text-charcoal">{item.name}</p>
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                          <span className="bg-cream/80 px-2 py-0.5 rounded-md">Format: {item.format}</span>
-                          <span className="bg-cream/80 px-2 py-0.5 rounded-md">{item.university}</span>
-                        </div>
-                      </div>
-                    ))}
+                    <h4 className="text-sm font-semibold text-charcoal mb-4">Status Pesanan</h4>
+                    <OrderProgressTracker status={order.status} />
                   </div>
                 )}
-
-                {/* Estimated delivery */}
-                {isInProgress && order.estimatedDelivery && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-3 p-3 bg-gold/5 rounded-xl border border-gold/20"
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-gold/10 flex items-center justify-center shrink-0">
-                      <Calendar className="w-4 h-4 text-gold" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Estimasi Selesai</p>
-                      <p className="text-sm font-semibold text-gold-dark">
-                        {new Date(order.estimatedDelivery).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Progress Tracker (horizontal) */}
-                <div>
-                  <h4 className="text-sm font-semibold text-charcoal mb-4">Status Pesanan</h4>
-                  <OrderProgressTracker status={order.status} />
-                </div>
 
                 <Separator />
 
@@ -343,38 +348,36 @@ function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open
                     Timeline Pesanan
                   </h4>
                   <div className="relative space-y-0">
-                    {ORDER_STEPS.map((step, idx) => {
-                      const isCompleted = idx < currentIdx;
-                      const isCurrent = idx === currentIdx;
-                      const isFuture = idx > currentIdx;
-                      const StepIcon = step.icon;
-                      const isLast = idx === ORDER_STEPS.length - 1;
+                    {timelineSteps.map((step, idx) => {
+                      const stepStatus = idx < currentIdx ? 'completed' : idx === currentIdx ? 'current' : 'future';
+                      const isLast = idx === timelineSteps.length - 1;
+                      const stepOrderStatus = ORDER_STEPS[idx]?.key || '';
 
                       return (
                         <motion.div
-                          key={step.key}
+                          key={idx}
                           initial={false}
-                          animate={{ opacity: isFuture ? 0.4 : 1 }}
+                          animate={{ opacity: stepStatus === 'future' ? 0.4 : 1 }}
                           className="flex gap-4"
                         >
                           {/* Timeline line & dot */}
                           <div className="flex flex-col items-center">
                             <div className={cn(
                               'w-8 h-8 rounded-full flex items-center justify-center border-2 shrink-0 transition-colors duration-300',
-                              isCompleted && 'bg-teal border-teal text-white',
-                              isCurrent && 'border-gold bg-gold/10 text-gold',
-                              isFuture && 'bg-white border-border text-muted-foreground/40'
+                              stepStatus === 'completed' && 'bg-teal border-teal text-white',
+                              stepStatus === 'current' && 'border-gold bg-gold/10 text-gold',
+                              stepStatus === 'future' && 'bg-white border-border text-muted-foreground/40'
                             )}>
-                              {isCompleted ? (
+                              {stepStatus === 'completed' ? (
                                 <CheckCircle className="w-4 h-4" />
                               ) : (
-                                <StepIcon className="w-3.5 h-3.5" />
+                                (() => { const StepIcon = ORDER_STEPS[idx]?.icon || ClipboardList; return <StepIcon className="w-3.5 h-3.5" />; })()
                               )}
                             </div>
                             {!isLast && (
                               <div className={cn(
                                 'w-0.5 flex-1 min-h-[24px] transition-colors duration-300',
-                                isCompleted ? 'bg-teal' : 'bg-border/50'
+                                stepStatus === 'completed' ? 'bg-teal' : 'bg-border/50'
                               )} />
                             )}
                           </div>
@@ -383,17 +386,17 @@ function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open
                           <div className={cn('pb-5', isLast && 'pb-0')}>
                             <p className={cn(
                               'text-sm font-medium',
-                              isCompleted && 'text-charcoal',
-                              isCurrent && 'text-gold-dark',
-                              isFuture && 'text-muted-foreground'
+                              stepStatus === 'completed' && 'text-charcoal',
+                              stepStatus === 'current' && 'text-gold-dark',
+                              stepStatus === 'future' && 'text-muted-foreground'
                             )}>
                               {step.label}
                             </p>
-                            <p className="text-[11px] text-muted-foreground mt-0.5">{timelineDates[idx]}</p>
+                            <p className="text-[11px] text-muted-foreground mt-0.5">{step.date}</p>
                             <p className="text-xs text-muted-foreground/80 mt-0.5 italic">
-                              {notes[idx]}
+                              {step.note}
                             </p>
-                            {isCurrent && (
+                            {stepStatus === 'current' && (
                               <span className="inline-flex items-center gap-1.5 text-[10px] text-gold-dark bg-gold/5 border border-gold/15 px-2 py-0.5 rounded-full mt-1.5">
                                 <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
                                 Sedang berlangsung
@@ -406,64 +409,31 @@ function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open
                   </div>
                 </div>
 
-                {/* File Attachments */}
-                {order.files && order.files.length > 0 && (
-                  <div>
-                    <h4 className="text-sm font-semibold text-charcoal mb-3 flex items-center gap-2">
-                      <HardDrive className="w-4 h-4 text-teal" />
-                      File Terlampir
-                    </h4>
-                    <div className="space-y-2">
-                      {order.files.map((file, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center gap-3 p-3 rounded-xl bg-white border border-border/40 hover:border-teal/20 hover:shadow-sm transition-all duration-200 group cursor-pointer"
-                        >
-                          <FileIcon type={file.type} />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-charcoal truncate">{file.name}</p>
-                            <p className="text-[11px] text-muted-foreground">{file.size}</p>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 text-teal sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 hover:bg-teal/5"
-                          >
-                            <Download className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
                 {/* Action Buttons */}
                 <div className="space-y-2 pt-1">
+                  {isPending && (
+                    <Button
+                      className="w-full bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 font-semibold min-h-[44px]"
+                      onClick={() => {
+                        onClose();
+                        // Navigate to payment with this order's item
+                        useAppStore.getState().setView('landing');
+                        toast.info('Silakan pilih item kembali untuk melakukan pembayaran');
+                      }}
+                    >
+                      <ShoppingBag className="w-4 h-4 mr-2" />
+                      Bayar Sekarang
+                    </Button>
+                  )}
                   {isCompleted && (
-                    <Button className="w-full bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 font-semibold">
+                    <Button className="w-full bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 font-semibold min-h-[44px]">
                       <Download className="w-4 h-4 mr-2" />Unduh File
                     </Button>
                   )}
-                  {isCompleted && (
+                  {isActive && !isPending && (
                     <Button
                       variant="outline"
-                      className="w-full border-border/60 hover:border-gold/30 hover:bg-gold/5 hover:text-gold-dark py-5 rounded-xl transition-all duration-200 font-medium"
-                    >
-                      <RefreshCw className="w-4 h-4 mr-2" />Minta Revisi
-                    </Button>
-                  )}
-                  {isInProgress && (
-                    <Button
-                      variant="outline"
-                      className="w-full border-border/60 hover:border-teal/30 hover:bg-teal/5 hover:text-teal py-5 rounded-xl transition-all duration-200 font-medium"
-                    >
-                      <MessageSquare className="w-4 h-4 mr-2" />Hubungi Konsultan
-                    </Button>
-                  )}
-                  {!isCompleted && (
-                    <Button
-                      variant="outline"
-                      className="w-full border-border/60 hover:border-teal/30 hover:bg-teal/5 hover:text-teal py-5 rounded-xl transition-all duration-200 font-medium"
+                      className="w-full border-border/60 hover:border-teal/30 hover:bg-teal/5 hover:text-teal py-5 rounded-xl transition-all duration-200 font-medium min-h-[44px]"
                     >
                       <MessageSquare className="w-4 h-4 mr-2" />Hubungi Konsultan
                     </Button>
@@ -483,162 +453,242 @@ function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open
 // ---------------------------------------------------------------------------
 
 export function UserPesanan() {
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const user = useAppStore((s) => s.user);
+  const mounted = useMotionMounted();
+  const [orders, setOrders] = useState<ApiOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<ApiOrder | null>(null);
+
+  const fetchOrders = useCallback(async (showRefresh = false) => {
+    if (!user?.id) return;
+    if (showRefresh) setRefreshing(true);
+    else setLoading(true);
+
+    try {
+      const res = await fetch(`/api/orders?userId=${user.id}`);
+      const data = await res.json();
+      if (data.success && data.data?.orders) {
+        setOrders(data.data.orders);
+      }
+    } catch {
+      toast.error('Gagal memuat data pesanan');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    fetchOrders();
+  }, [fetchOrders]);
+
+  const handleRefresh = () => {
+    fetchOrders(true);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20">
+        <Loader2 className="w-8 h-8 text-teal animate-spin mb-3" />
+        <p className="text-sm text-muted-foreground">Memuat pesanan...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-serif text-2xl font-bold text-charcoal">Pesanan Saya</h1>
-        <p className="text-sm text-muted-foreground mt-1">Riwayat semua pesanan Anda</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-charcoal">Pesanan Saya</h1>
+          <p className="text-sm text-muted-foreground mt-1">Riwayat semua pesanan Anda</p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="min-h-[44px] border-border/40 hover:border-teal/30 hover:text-teal transition-colors"
+        >
+          <RefreshCw className={cn('w-4 h-4 mr-2', refreshing && 'animate-spin')} />
+          {refreshing ? 'Memuat...' : 'Refresh'}
+        </Button>
       </div>
 
-      <Card className="dash-card overflow-hidden">
-        <CardContent className="p-0">
-          {/* Mobile cards */}
-          <div className="sm:hidden p-4 space-y-3">
-            {MOCK_ORDERS.map((o) => {
-              const isTracking = o.status !== 'Selesai';
-              return (
-                <motion.div
-                  key={o.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="p-4 rounded-xl border border-border/60 bg-white hover:border-teal/20 hover:shadow-md transition-all duration-300 space-y-3"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-teal/10 to-teal/5 flex items-center justify-center shrink-0 mt-0.5">
-                        <FileText className="w-4 h-4 text-teal" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-charcoal">{o.title}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{o.id} · {o.date}</p>
-                      </div>
-                    </div>
-                    <span className={getStatusStyle(o.status)}>
-                      {o.status}
-                    </span>
-                  </div>
-
-                  {isTracking && (
-                    <div className="pl-12">
-                      <div className="flex items-center gap-1">
-                        {ORDER_STEPS.map((step, idx) => {
-                          const stepIdx = getStatusIndex(o.status);
-                          const isCompleted = idx < stepIdx;
-                          const isCurrent = idx === stepIdx;
-                          return (
-                            <div
-                              key={step.key}
-                              className={cn(
-                                'h-1.5 flex-1 rounded-full transition-colors',
-                                isCompleted && 'bg-teal',
-                                isCurrent && 'bg-gold',
-                                idx > stepIdx && 'bg-border/60'
-                              )}
-                            />
-                          );
-                        })}
-                      </div>
-                      {o.estimatedDelivery && (
-                        <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          Est. {new Date(o.estimatedDelivery).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between pl-12">
-                    <span className="text-xs text-muted-foreground bg-cream/60 px-2 py-0.5 rounded-md">{o.type}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-charcoal">{o.price}</span>
-                      <button
-                        onClick={() => setSelectedOrder(o)}
-                        className="text-teal hover:text-teal-dark transition-colors p-1"
-                        aria-label="Lihat detail pesanan"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+      {orders.length === 0 ? (
+        <motion.div
+          initial={mounted ? { opacity: 0, y: 10 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex flex-col items-center justify-center py-16 text-center"
+        >
+          <div className="w-16 h-16 rounded-full bg-cream flex items-center justify-center mb-4">
+            <ShoppingBag className="w-8 h-8 text-charcoal-light" />
           </div>
+          <p className="font-serif text-lg font-semibold text-charcoal mb-1">Belum Ada Pesanan</p>
+          <p className="text-sm text-muted-foreground max-w-xs">
+            Pesanan Anda akan muncul di sini setelah Anda melakukan pembelian
+          </p>
+        </motion.div>
+      ) : (
+        <Card className="dash-card overflow-hidden">
+          <CardContent className="p-0">
+            {/* Mobile cards */}
+            <div className="sm:hidden p-4 space-y-3">
+              {orders.map((o) => {
+                const statusInfo = STATUS_MAP[o.status] || STATUS_MAP.pending;
+                const StatusIcon = statusInfo.icon;
+                const isPending = o.status === 'pending';
 
-          {/* Desktop table */}
-          <Table className="hidden sm:table">
-            <TableHeader>
-              <TableRow className="bg-cream/40 hover:bg-cream/40">
-                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">ID</TableHead>
-                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Pesanan</TableHead>
-                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Tipe</TableHead>
-                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Tanggal</TableHead>
-                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Harga</TableHead>
-                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Status</TableHead>
-                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground text-right">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {MOCK_ORDERS.map((o) => {
-                const isTracking = o.status !== 'Selesai';
                 return (
-                  <TableRow
+                  <motion.div
                     key={o.id}
-                    className="dash-table-row border-border/40 cursor-pointer hover:bg-teal/[0.03]"
-                    onClick={() => setSelectedOrder(o)}
+                    initial={mounted ? { opacity: 0, y: 10 } : false}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-4 rounded-xl border border-border/60 bg-white hover:border-teal/20 hover:shadow-md transition-all duration-300 space-y-3"
                   >
-                    <TableCell className="text-xs text-muted-foreground font-mono">{o.id}</TableCell>
-                    <TableCell className="font-medium text-sm text-charcoal">{o.title}</TableCell>
-                    <TableCell>
-                      <span className="text-xs text-muted-foreground bg-cream/60 px-2 py-0.5 rounded-md">{o.type}</span>
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{o.date}</TableCell>
-                    <TableCell className="text-sm font-semibold text-charcoal">{o.price}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <span className={`inline-flex items-center gap-1.5 ${getStatusStyle(o.status)}`}>
-                          {getStatusIcon(o.status)}
-                          {o.status}
-                        </span>
-                        {isTracking && o.estimatedDelivery && (
-                          <span className="text-[10px] text-muted-foreground hidden lg:inline-flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
-                            {new Date(o.estimatedDelivery).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
-                          </span>
-                        )}
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-start gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-teal/10 to-teal/5 flex items-center justify-center shrink-0 mt-0.5">
+                          <FileText className="w-4 h-4 text-teal" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-charcoal">{o.itemName || o.template?.title || 'Pesanan'}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{o.id.substring(0, 10)}... · {formatDate(o.createdAt)}</p>
+                        </div>
                       </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        {o.status === 'Selesai' && (
+                      <Badge variant="outline" className={cn('text-[10px] shrink-0', statusInfo.bgColor, statusInfo.color, statusInfo.borderColor)}>
+                        {statusInfo.label}
+                      </Badge>
+                    </div>
+
+                    {/* Mini progress for active orders */}
+                    {(o.status === 'pending' || o.status === 'paid') && (
+                      <div className="pl-12">
+                        <div className="flex items-center gap-1">
+                          {ORDER_STEPS.map((step, idx) => {
+                            const stepIdx = getStatusIndex(o.status);
+                            const isCompleted = idx < stepIdx;
+                            const isCurrent = idx === stepIdx;
+                            return (
+                              <div
+                                key={step.key}
+                                className={cn(
+                                  'h-1.5 flex-1 rounded-full transition-colors',
+                                  isCompleted && 'bg-teal',
+                                  isCurrent && 'bg-gold',
+                                  idx > stepIdx && 'bg-border/60'
+                                )}
+                              />
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between pl-12">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground bg-cream/60 px-2 py-0.5 rounded-md">{getItemTypeLabel(o.itemType)}</span>
+                        <span className="text-[10px] text-muted-foreground">{getPaymentMethodLabel(o.paymentMethod, o.paymentCategory)}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-charcoal">{formatPrice(o.amount)}</span>
+                        <button
+                          onClick={() => setSelectedOrder(o)}
+                          className="text-teal hover:text-teal-dark transition-colors p-1 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                          aria-label="Lihat detail pesanan"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Desktop table */}
+            <Table className="hidden sm:table">
+              <TableHeader>
+                <TableRow className="bg-cream/40 hover:bg-cream/40">
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">ID</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Pesanan</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Tipe</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Tanggal</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Metode</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Harga</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Status</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {orders.map((o) => {
+                  const statusInfo = STATUS_MAP[o.status] || STATUS_MAP.pending;
+                  const StatusIcon = statusInfo.icon;
+                  const isPending = o.status === 'pending';
+                  const isCompleted = o.status === 'completed';
+
+                  return (
+                    <TableRow
+                      key={o.id}
+                      className="dash-table-row border-border/40 cursor-pointer hover:bg-teal/[0.03]"
+                      onClick={() => setSelectedOrder(o)}
+                    >
+                      <TableCell className="text-xs text-muted-foreground font-mono">{o.id.substring(0, 10)}...</TableCell>
+                      <TableCell className="font-medium text-sm text-charcoal">{o.itemName || o.template?.title || '-'}</TableCell>
+                      <TableCell>
+                        <span className="text-xs text-muted-foreground bg-cream/60 px-2 py-0.5 rounded-md">{getItemTypeLabel(o.itemType)}</span>
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{formatDate(o.createdAt)}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{getPaymentMethodLabel(o.paymentMethod, o.paymentCategory)}</TableCell>
+                      <TableCell className="text-sm font-semibold text-charcoal">{formatPrice(o.amount)}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn('text-[10px]', statusInfo.bgColor, statusInfo.color, statusInfo.borderColor)}>
+                          {statusInfo.label}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          {isPending && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-teal text-xs h-auto p-1.5 hover:bg-teal/5 transition-colors min-h-[44px]"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toast.info('Silakan pilih item kembali untuk melakukan pembayaran');
+                              }}
+                            >
+                              <CreditCard className="w-3.5 h-3.5 mr-1" /> Bayar
+                            </Button>
+                          )}
+                          {isCompleted && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-teal text-xs h-auto p-1.5 hover:bg-teal/5 transition-colors min-h-[44px]"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <Download className="w-3.5 h-3.5 mr-1" /> Unduh
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-teal text-xs h-auto p-1.5 hover:bg-teal/5 transition-colors"
-                            onClick={(e) => e.stopPropagation()}
+                            className="text-muted-foreground text-xs h-auto p-1.5 hover:bg-cream hover:text-charcoal transition-colors min-h-[44px]"
+                            onClick={(e) => { e.stopPropagation(); setSelectedOrder(o); }}
                           >
-                            <Download className="w-3.5 h-3.5 mr-1" /> Unduh
+                            Detail
                           </Button>
-                        )}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-muted-foreground text-xs h-auto p-1.5 hover:bg-cream hover:text-charcoal transition-colors"
-                          onClick={(e) => { e.stopPropagation(); setSelectedOrder(o); }}
-                        >
-                          Detail
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Order Detail Dialog */}
       <OrderDetailDialog

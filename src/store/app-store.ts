@@ -1,10 +1,10 @@
 import { create } from "zustand";
-import type { AppView, UserSession } from "@/types";
+import type { AppView, UserSession, CheckoutItem, PaymentStep } from "@/types";
 
 const VIEW_ORDER: AppView[] = [
   'landing', 'templates', 'consultation', 'jurnal', 'ai-generator',
   'pricing', 'blog-detail', 'about', 'contact', 'privacy', 'terms', 'login', 'register',
-  'user-dashboard', 'admin-dashboard',
+  'payment', 'user-dashboard', 'admin-dashboard',
 ];
 
 function getViewDirection(from: AppView, to: AppView): number {
@@ -24,6 +24,12 @@ interface AppState {
   userDashTab: string;
   adminDashTab: string;
   selectedArticleId: number | null;
+  checkoutItem: CheckoutItem | null;
+  paymentOrderId: string | null;
+  paymentStep: PaymentStep;
+  paymentMethod: string | null;
+  paymentCategory: string | null;
+  vaNumber: string | null;
 
   setView: (view: AppView) => void;
   goBack: () => void;
@@ -34,6 +40,12 @@ interface AppState {
   setUserDashTab: (tab: string) => void;
   setAdminDashTab: (tab: string) => void;
   setSelectedArticleId: (id: number | null) => void;
+  startCheckout: (item: CheckoutItem) => void;
+  setPaymentOrderId: (id: string | null) => void;
+  setPaymentStep: (step: PaymentStep) => void;
+  setPaymentMethod: (method: string | null, category: string | null) => void;
+  setVaNumber: (va: string | null) => void;
+  clearPayment: () => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -46,6 +58,12 @@ export const useAppStore = create<AppState>((set) => ({
   userDashTab: "overview",
   adminDashTab: "overview",
   selectedArticleId: null,
+  checkoutItem: null,
+  paymentOrderId: null,
+  paymentStep: 'method',
+  paymentMethod: null,
+  paymentCategory: null,
+  vaNumber: null,
 
   setView: (view) =>
     set((state) => ({
@@ -67,4 +85,28 @@ export const useAppStore = create<AppState>((set) => ({
   setUserDashTab: (tab) => set({ userDashTab: tab }),
   setAdminDashTab: (tab) => set({ adminDashTab: tab }),
   setSelectedArticleId: (id) => set({ selectedArticleId: id }),
+  startCheckout: (item) =>
+    set({
+      checkoutItem: item,
+      paymentOrderId: null,
+      paymentStep: 'method',
+      paymentMethod: null,
+      paymentCategory: null,
+      vaNumber: null,
+      currentView: 'payment',
+      previousView: 'landing',
+    }),
+  setPaymentOrderId: (id) => set({ paymentOrderId: id }),
+  setPaymentStep: (step) => set({ paymentStep: step }),
+  setPaymentMethod: (method, category) => set({ paymentMethod: method, paymentCategory: category }),
+  setVaNumber: (va) => set({ vaNumber: va }),
+  clearPayment: () =>
+    set({
+      checkoutItem: null,
+      paymentOrderId: null,
+      paymentStep: 'method',
+      paymentMethod: null,
+      paymentCategory: null,
+      vaNumber: null,
+    }),
 }));

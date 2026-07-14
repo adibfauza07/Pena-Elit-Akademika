@@ -114,14 +114,20 @@ function FloatingDots() {
 
 export function Pricing() {
   const mounted = useMotionMounted();
-  const { setView, user } = useAppStore();
+  const { setView, user, startCheckout } = useAppStore();
   const [showComparison, setShowComparison] = useState(false);
 
   const handleOrder = (pkg: typeof PRICING_DATA[0]) => {
     if (!user) {
       setView('login');
     } else {
-      setView('templates');
+      startCheckout({
+        type: 'package',
+        id: pkg.id,
+        name: `Paket ${pkg.name}`,
+        price: pkg.price,
+        details: { description: pkg.description },
+      });
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

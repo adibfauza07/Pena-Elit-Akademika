@@ -1,0 +1,651 @@
+     1→'use client';
+     2→
+     3→import { useState } from 'react';
+     4→import { Card, CardContent } from '@/components/ui/card';
+     5→import { Button } from '@/components/ui/button';
+     6→import {
+     7→  Table,
+     8→  TableBody,
+     9→  TableCell,
+    10→  TableHead,
+    11→  TableHeader,
+    12→  TableRow,
+    13→} from '@/components/ui/table';
+    14→import {
+    15→  Dialog,
+    16→  DialogContent,
+    17→  DialogHeader,
+    18→  DialogTitle,
+    19→  DialogDescription,
+    20→} from '@/components/ui/dialog';
+    21→import { Separator } from '@/components/ui/separator';
+    22→import {
+    23→  FileText,
+    24→  Download,
+    25→  CheckCircle,
+    26→  Clock,
+    27→  Circle,
+    28→  ChevronRight,
+    29→  Calendar,
+    30→  Truck,
+    31→  CreditCard,
+    32→  ClipboardList,
+    33→  PackageCheck,
+    34→  RefreshCw,
+    35→  MessageSquare,
+    36→  FileDown,
+    37→  HardDrive,
+    38→} from 'lucide-react';
+    39→import { motion, AnimatePresence } from 'framer-motion';
+    40→import { cn } from '@/lib/utils';
+    41→
+    42→// ---------------------------------------------------------------------------
+    43→// Types & Data
+    44→// ---------------------------------------------------------------------------
+    45→
+    46→type OrderStatus = 'Menunggu' | 'Pembayaran' | 'Proses' | 'Selesai';
+    47→
+    48→interface OrderItem {
+    49→  name: string;
+    50→  format: string;
+    51→  university: string;
+    52→}
+    53→
+    54→interface OrderFile {
+    55→  name: string;
+    56→  size: string;
+    57→  type: string;
+    58→}
+    59→
+    60→interface Order {
+    61→  id: string;
+    62→  title: string;
+    63→  type: string;
+    64→  price: string;
+    65→  status: OrderStatus;
+    66→  date: string;
+    67→  estimatedDelivery?: string;
+    68→  items?: OrderItem[];
+    69→  files?: OrderFile[];
+    70→  timelineNotes?: string[];
+    71→}
+    72→
+    73→const MOCK_ORDERS: Order[] = [
+    74→  {
+    75→    id: 'ORD-001',
+    76→    title: 'Templat Skripsi Manajemen Keuangan',
+    77→    type: 'Templat',
+    78→    price: 'Rp 149.000',
+    79→    status: 'Selesai',
+    80→    date: '2025-01-10',
+    81→    items: [{ name: 'Templat Skripsi Manajemen Keuangan - Format UI', format: 'DOCX', university: 'Universitas Indonesia' }],
+    82→    files: [
+    83→      { name: 'Templat_Skripsi_Manajemen_Keuangan_UI.docx', size: '2.4 MB', type: 'docx' },
+    84→      { name: 'Panduan_Pengisian_Templat.pdf', size: '856 KB', type: 'pdf' },
+    85→    ],
+    86→    timelineNotes: ['Pesanan diterima sistem', 'Pembayaran verified otomatis', 'File templat dikirim via email', 'Pesanan diselesaikan'],
+    87→  },
+    88→  { id: 'ORD-002', title: 'Konsultasi Proposal Skripsi', type: 'Konsultasi', price: 'Rp 1.500.000', status: 'Proses', date: '2025-01-12', estimatedDelivery: '2025-01-25', items: [{ name: 'Konsultasi Proposal Skripsi - 3 Sesi', format: '-', university: 'Universitas Indonesia' }], timelineNotes: ['Pesanan dibuat', 'Menunggu pembayaran', 'Konsultan assigned: Dr. Sari Dewi', 'Sedang berjalan'] },
+    89→  { id: 'ORD-003', title: 'Proofreading Bab 1-3', type: 'Proofreading', price: 'Rp 500.000', status: 'Selesai', date: '2024-12-28', items: [{ name: 'Proofreading Bab 1-3 Skripsi', format: 'DOCX', university: 'Universitas Gadjah Mada' }], files: [{ name: 'Bab1-3_Revised.docx', size: '1.8 MB', type: 'docx' }], timelineNotes: ['Pesanan diterima', 'Pembayaran dikonfirmasi', 'Proofreading selesai dalam 2 hari', 'File revisi dikirim'] },
+    90→  { id: 'ORD-004', title: 'Simulasi Sidang', type: 'Konsultasi', price: 'Rp 750.000', status: 'Menunggu', date: '2025-01-15', estimatedDelivery: '2025-02-01', items: [{ name: 'Simulasi Sidang Skripsi - 2 Sesi', format: '-', university: 'Universitas Airlangga' }], timelineNotes: ['Pesanan dibuat', 'Menunggu pembayaran', 'Menunggu tahap sebelumnya', 'Menunggu tahap sebelumnya'] },
+    91→  { id: 'ORD-005', title: 'Templat Tesis Psikologi Klinis', type: 'Templat', price: 'Rp 199.000', status: 'Pembayaran', date: '2025-01-14', estimatedDelivery: '2025-01-30', items: [{ name: 'Templat Tesis Psikologi Klinis - Format UGM', format: 'DOCX', university: 'Universitas Gadjah Mada' }], timelineNotes: ['Pesanan dibuat', 'Pembayaran sedang diverifikasi', 'Menunggu tahap sebelumnya', 'Menunggu tahap sebelumnya'] },
+    92→];
+    93→
+    94→// ---------------------------------------------------------------------------
+    95→// Step definitions for the progress tracker
+    96→// ---------------------------------------------------------------------------
+    97→
+    98→const ORDER_STEPS = [
+    99→  { key: 'Menunggu', label: 'Pesanan Dibuat', icon: ClipboardList },
+   100→  { key: 'Pembayaran', label: 'Pembayaran Dikonfirmasi', icon: CreditCard },
+   101→  { key: 'Proses', label: 'Sedang Dikerjakan', icon: Truck },
+   102→  { key: 'Selesai', label: 'Selesai', icon: PackageCheck },
+   103→] as const;
+   104→
+   105→const TIMELINE_DATES = [
+   106→  '10 Jan 2025, 14:30',
+   107→  '10 Jan 2025, 14:35',
+   108→  '12 Jan 2025, 09:00',
+   109→  '15 Jan 2025, 16:45',
+   110→];
+   111→
+   112→const STATUS_ORDER: OrderStatus[] = ['Menunggu', 'Pembayaran', 'Proses', 'Selesai'];
+   113→
+   114→function getStatusIndex(status: OrderStatus): number {
+   115→  return STATUS_ORDER.indexOf(status);
+   116→}
+   117→
+   118→// ---------------------------------------------------------------------------
+   119→// Progress Tracker Component
+   120→// ---------------------------------------------------------------------------
+   121→
+   122→function OrderProgressTracker({ status }: { status: OrderStatus }) {
+   123→  const currentIdx = getStatusIndex(status);
+   124→
+   125→  return (
+   126→    <div className="w-full">
+   127→      <div className="flex items-center justify-between relative">
+   128→        <div className="absolute top-5 left-5 right-5 h-0.5 bg-border/60 z-0" />
+   129→        <motion.div
+   130→          className="absolute top-5 left-5 h-0.5 bg-teal z-0"
+   131→          initial={false}
+   132→          animate={{ width: `${(currentIdx / (ORDER_STEPS.length - 1)) * (100 - 10)}%` }}
+   133→          transition={{ duration: 0.6, ease: 'easeInOut' }}
+   134→        />
+   135→        {ORDER_STEPS.map((step, idx) => {
+   136→          const isCompleted = idx < currentIdx;
+   137→          const isCurrent = idx === currentIdx;
+   138→          const isFuture = idx > currentIdx;
+   139→          const StepIcon = step.icon;
+   140→
+   141→          return (
+   142→            <div key={step.key} className="flex flex-col items-center relative z-10 flex-1">
+   143→              <motion.div
+   144→                className={cn(
+   145→                  'w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors duration-300',
+   146→                  isCompleted && 'bg-teal border-teal text-white',
+   147→                  isCurrent && 'border-gold bg-gold/10 text-gold',
+   148→                  isFuture && 'bg-white border-border text-muted-foreground/40'
+   149→                )}
+   150→                animate={isCurrent ? { scale: [1, 1.08, 1] } : { scale: 1 }}
+   151→                transition={isCurrent ? { repeat: Infinity, duration: 2, ease: 'easeInOut' } : { duration: 0.3 }}
+   152→              >
+   153→                {isCompleted ? (
+   154→                  <CheckCircle className="w-4.5 h-4.5" />
+   155→                ) : (
+   156→                  <StepIcon className="w-4 h-4" />
+   157→                )}
+   158→              </motion.div>
+   159→              <span
+   160→                className={cn(
+   161→                  'text-[9px] sm:text-[11px] mt-1 sm:mt-2 font-medium text-center leading-tight hidden sm:block',
+   162→                  isCompleted && 'text-teal',
+   163→                  isCurrent && 'text-gold font-semibold',
+   164→                  isFuture && 'text-muted-foreground/50'
+   165→                )}
+   166→              >
+   167→                {step.label}
+   168→              </span>
+   169→              <span
+   170→                className={cn(
+   171→                  'text-[9px] mt-1 font-medium text-center leading-tight sm:hidden',
+   172→                  isCompleted && 'text-teal',
+   173→                  isCurrent && 'text-gold font-semibold',
+   174→                  isFuture && 'text-muted-foreground/50'
+   175→                )}
+   176→              >
+   177→                {step.label.split(' ').slice(-1)[0]}
+   178→              </span>
+   179→            </div>
+   180→          );
+   181→        })}
+   182→      </div>
+   183→    </div>
+   184→  );
+   185→}
+   186→
+   187→// ---------------------------------------------------------------------------
+   188→// Status badge helpers
+   189→// ---------------------------------------------------------------------------
+   190→
+   191→function getStatusStyle(status: string) {
+   192→  switch (status) {
+   193→    case 'Selesai': return 'status-badge status-badge-completed';
+   194→    case 'Proses': return 'status-badge status-badge-progress';
+   195→    case 'Pembayaran': return 'status-badge status-badge-progress';
+   196→    default: return 'status-badge status-badge-pending';
+   197→  }
+   198→}
+   199→
+   200→function getStatusIcon(status: string) {
+   201→  switch (status) {
+   202→    case 'Selesai': return <CheckCircle className="w-3 h-3" />;
+   203→    case 'Proses': return <Clock className="w-3 h-3" />;
+   204→    case 'Pembayaran': return <CreditCard className="w-3 h-3" />;
+   205→    default: return <Circle className="w-3 h-3" />;
+   206→  }
+   207→}
+   208→
+   209→// ---------------------------------------------------------------------------
+   210→// File Icon
+   211→// ---------------------------------------------------------------------------
+   212→
+   213→function FileIcon({ type }: { type: string }) {
+   214→  return (
+   215→    <div className="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
+   216→      <FileDown className="w-4.5 h-4.5 text-red-500" />
+   217→    </div>
+   218→  );
+   219→}
+   220→
+   221→// ---------------------------------------------------------------------------
+   222→// Enhanced Order Detail Dialog with Vertical Timeline, Files & Actions
+   223→// ---------------------------------------------------------------------------
+   224→
+   225→const dialogVariants = {
+   226→  hidden: { opacity: 0, scale: 0.95, y: 10 },
+   227→  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } },
+   228→  exit: { opacity: 0, scale: 0.95, y: 10, transition: { duration: 0.2 } },
+   229→};
+   230→
+   231→function OrderDetailDialog({ order, open, onClose }: { order: Order | null; open: boolean; onClose: () => void }) {
+   232→  if (!order) return null;
+   233→  const currentIdx = getStatusIndex(order.status);
+   234→  const isInProgress = order.status === 'Proses' || order.status === 'Pembayaran' || order.status === 'Menunggu';
+   235→  const isCompleted = order.status === 'Selesai';
+   236→
+   237→  // Generate dynamic timeline dates based on order date
+   238→  const orderDate = new Date(order.date);
+   239→  const timelineDates = ORDER_STEPS.map((_, idx) => {
+   240→    const d = new Date(orderDate);
+   241→    d.setDate(d.getDate() + idx * 3);
+   242→    d.setHours(14 + idx * 2, 30 + idx * 15);
+   243→    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+   244→  });
+   245→
+   246→  const notes = order.timelineNotes || [
+   247→    'Pesanan diterima sistem',
+   248→    'Menunggu pembayaran',
+   249→    'Menunggu tahap sebelumnya',
+   250→    'Menunggu tahap sebelumnya',
+   251→  ];
+   252→
+   253→  return (
+   254→    <Dialog open={open} onOpenChange={onClose}>
+   255→      <AnimatePresence>
+   256→        {open && (
+   257→          <DialogContent className="sm:max-w-lg p-0 gap-0 sm:rounded-2xl rounded-none border-border/40 shadow-2xl overflow-hidden max-h-[100dvh] sm:max-h-[90vh] overflow-y-auto sm:my-4 my-0">
+   258→            <motion.div variants={dialogVariants} initial="hidden" animate="visible" exit="exit">
+   259→              {/* Header */}
+   260→              <div className="bg-gradient-to-r from-teal to-teal-dark p-5 relative overflow-hidden">
+   261→                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.1),transparent_60%)]" />
+   262→                <div className="relative z-10">
+   263→                  <div className="flex items-center justify-between mb-2">
+   264→                    <span className="text-white/70 text-xs font-mono">{order.id}</span>
+   265→                    <div className="flex items-center gap-2">
+   266→                      <span className="text-[10px] bg-white/20 backdrop-blur-sm text-white px-2 py-0.5 rounded-full">
+   267→                        {order.type}
+   268→                      </span>
+   269→                      <span className={cn(
+   270→                        'text-[10px] px-2 py-0.5 rounded-full font-medium',
+   271→                        isCompleted ? 'bg-emerald-400/20 text-emerald-100' :
+   272→                        isInProgress ? 'bg-gold/20 text-gold-light' :
+   273→                        'bg-white/15 text-white/80'
+   274→                      )}>
+   275→                        {order.status}
+   276→                      </span>
+   277→                    </div>
+   278→                  </div>
+   279→                  <DialogTitle className="font-serif text-lg text-white leading-tight">{order.title}</DialogTitle>
+   280→                  <DialogDescription className="text-white/70 text-xs mt-1">
+   281→                    Dipesan pada {new Date(order.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+   282→                  </DialogDescription>
+   283→                </div>
+   284→              </div>
+   285→
+   286→              <div className="p-5 space-y-5">
+   287→                {/* Price */}
+   288→                <div className="flex items-center justify-between p-3 bg-cream/80 rounded-xl border border-border/30">
+   289→                  <span className="text-sm text-muted-foreground">Total Harga</span>
+   290→                  <span className="font-serif text-lg font-bold text-charcoal">{order.price}</span>
+   291→                </div>
+   292→
+   293→                {/* Order Items */}
+   294→                {order.items && order.items.length > 0 && (
+   295→                  <div>
+   296→                    <h4 className="text-sm font-semibold text-charcoal mb-3 flex items-center gap-2">
+   297→                      <FileText className="w-4 h-4 text-teal" />
+   298→                      Detail Item
+   299→                    </h4>
+   300→                    {order.items.map((item, idx) => (
+   301→                      <div key={idx} className="p-3 rounded-xl bg-white border border-border/40 space-y-2">
+   302→                        <p className="text-sm font-medium text-charcoal">{item.name}</p>
+   303→                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+   304→                          <span className="bg-cream/80 px-2 py-0.5 rounded-md">Format: {item.format}</span>
+   305→                          <span className="bg-cream/80 px-2 py-0.5 rounded-md">{item.university}</span>
+   306→                        </div>
+   307→                      </div>
+   308→                    ))}
+   309→                  </div>
+   310→                )}
+   311→
+   312→                {/* Estimated delivery */}
+   313→                {isInProgress && order.estimatedDelivery && (
+   314→                  <motion.div
+   315→                    initial={{ opacity: 0, y: 10 }}
+   316→                    animate={{ opacity: 1, y: 0 }}
+   317→                    className="flex items-center gap-3 p-3 bg-gold/5 rounded-xl border border-gold/20"
+   318→                  >
+   319→                    <div className="w-9 h-9 rounded-lg bg-gold/10 flex items-center justify-center shrink-0">
+   320→                      <Calendar className="w-4 h-4 text-gold" />
+   321→                    </div>
+   322→                    <div>
+   323→                      <p className="text-xs text-muted-foreground">Estimasi Selesai</p>
+   324→                      <p className="text-sm font-semibold text-gold-dark">
+   325→                        {new Date(order.estimatedDelivery).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+   326→                      </p>
+   327→                    </div>
+   328→                  </motion.div>
+   329→                )}
+   330→
+   331→                {/* Progress Tracker (horizontal) */}
+   332→                <div>
+   333→                  <h4 className="text-sm font-semibold text-charcoal mb-4">Status Pesanan</h4>
+   334→                  <OrderProgressTracker status={order.status} />
+   335→                </div>
+   336→
+   337→                <Separator />
+   338→
+   339→                {/* Vertical Timeline */}
+   340→                <div>
+   341→                  <h4 className="text-sm font-semibold text-charcoal mb-4 flex items-center gap-2">
+   342→                    <Clock className="w-4 h-4 text-teal" />
+   343→                    Timeline Pesanan
+   344→                  </h4>
+   345→                  <div className="relative space-y-0">
+   346→                    {ORDER_STEPS.map((step, idx) => {
+   347→                      const isCompleted = idx < currentIdx;
+   348→                      const isCurrent = idx === currentIdx;
+   349→                      const isFuture = idx > currentIdx;
+   350→                      const StepIcon = step.icon;
+   351→                      const isLast = idx === ORDER_STEPS.length - 1;
+   352→
+   353→                      return (
+   354→                        <motion.div
+   355→                          key={step.key}
+   356→                          initial={false}
+   357→                          animate={{ opacity: isFuture ? 0.4 : 1 }}
+   358→                          className="flex gap-4"
+   359→                        >
+   360→                          {/* Timeline line & dot */}
+   361→                          <div className="flex flex-col items-center">
+   362→                            <div className={cn(
+   363→                              'w-8 h-8 rounded-full flex items-center justify-center border-2 shrink-0 transition-colors duration-300',
+   364→                              isCompleted && 'bg-teal border-teal text-white',
+   365→                              isCurrent && 'border-gold bg-gold/10 text-gold',
+   366→                              isFuture && 'bg-white border-border text-muted-foreground/40'
+   367→                            )}>
+   368→                              {isCompleted ? (
+   369→                                <CheckCircle className="w-4 h-4" />
+   370→                              ) : (
+   371→                                <StepIcon className="w-3.5 h-3.5" />
+   372→                              )}
+   373→                            </div>
+   374→                            {!isLast && (
+   375→                              <div className={cn(
+   376→                                'w-0.5 flex-1 min-h-[24px] transition-colors duration-300',
+   377→                                isCompleted ? 'bg-teal' : 'bg-border/50'
+   378→                              )} />
+   379→                            )}
+   380→                          </div>
+   381→
+   382→                          {/* Content */}
+   383→                          <div className={cn('pb-5', isLast && 'pb-0')}>
+   384→                            <p className={cn(
+   385→                              'text-sm font-medium',
+   386→                              isCompleted && 'text-charcoal',
+   387→                              isCurrent && 'text-gold-dark',
+   388→                              isFuture && 'text-muted-foreground'
+   389→                            )}>
+   390→                              {step.label}
+   391→                            </p>
+   392→                            <p className="text-[11px] text-muted-foreground mt-0.5">{timelineDates[idx]}</p>
+   393→                            <p className="text-xs text-muted-foreground/80 mt-0.5 italic">
+   394→                              {notes[idx]}
+   395→                            </p>
+   396→                            {isCurrent && (
+   397→                              <span className="inline-flex items-center gap-1.5 text-[10px] text-gold-dark bg-gold/5 border border-gold/15 px-2 py-0.5 rounded-full mt-1.5">
+   398→                                <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+   399→                                Sedang berlangsung
+   400→                              </span>
+   401→                            )}
+   402→                          </div>
+   403→                        </motion.div>
+   404→                      );
+   405→                    })}
+   406→                  </div>
+   407→                </div>
+   408→
+   409→                {/* File Attachments */}
+   410→                {order.files && order.files.length > 0 && (
+   411→                  <div>
+   412→                    <h4 className="text-sm font-semibold text-charcoal mb-3 flex items-center gap-2">
+   413→                      <HardDrive className="w-4 h-4 text-teal" />
+   414→                      File Terlampir
+   415→                    </h4>
+   416→                    <div className="space-y-2">
+   417→                      {order.files.map((file, idx) => (
+   418→                        <div
+   419→                          key={idx}
+   420→                          className="flex items-center gap-3 p-3 rounded-xl bg-white border border-border/40 hover:border-teal/20 hover:shadow-sm transition-all duration-200 group cursor-pointer"
+   421→                        >
+   422→                          <FileIcon type={file.type} />
+   423→                          <div className="flex-1 min-w-0">
+   424→                            <p className="text-sm font-medium text-charcoal truncate">{file.name}</p>
+   425→                            <p className="text-[11px] text-muted-foreground">{file.size}</p>
+   426→                          </div>
+   427→                          <Button
+   428→                            variant="ghost"
+   429→                            size="sm"
+   430→                            className="h-8 w-8 p-0 text-teal sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 hover:bg-teal/5"
+   431→                          >
+   432→                            <Download className="w-4 h-4" />
+   433→                          </Button>
+   434→                        </div>
+   435→                      ))}
+   436→                    </div>
+   437→                  </div>
+   438→                )}
+   439→
+   440→                {/* Action Buttons */}
+   441→                <div className="space-y-2 pt-1">
+   442→                  {isCompleted && (
+   443→                    <Button className="w-full bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 font-semibold">
+   444→                      <Download className="w-4 h-4 mr-2" />Unduh File
+   445→                    </Button>
+   446→                  )}
+   447→                  {isCompleted && (
+   448→                    <Button
+   449→                      variant="outline"
+   450→                      className="w-full border-border/60 hover:border-gold/30 hover:bg-gold/5 hover:text-gold-dark py-5 rounded-xl transition-all duration-200 font-medium"
+   451→                    >
+   452→                      <RefreshCw className="w-4 h-4 mr-2" />Minta Revisi
+   453→                    </Button>
+   454→                  )}
+   455→                  {isInProgress && (
+   456→                    <Button
+   457→                      variant="outline"
+   458→                      className="w-full border-border/60 hover:border-teal/30 hover:bg-teal/5 hover:text-teal py-5 rounded-xl transition-all duration-200 font-medium"
+   459→                    >
+   460→                      <MessageSquare className="w-4 h-4 mr-2" />Hubungi Konsultan
+   461→                    </Button>
+   462→                  )}
+   463→                  {!isCompleted && (
+   464→                    <Button
+   465→                      variant="outline"
+   466→                      className="w-full border-border/60 hover:border-teal/30 hover:bg-teal/5 hover:text-teal py-5 rounded-xl transition-all duration-200 font-medium"
+   467→                    >
+   468→                      <MessageSquare className="w-4 h-4 mr-2" />Hubungi Konsultan
+   469→                    </Button>
+   470→                  )}
+   471→                </div>
+   472→              </div>
+   473→            </motion.div>
+   474→          </DialogContent>
+   475→        )}
+   476→      </AnimatePresence>
+   477→    </Dialog>
+   478→  );
+   479→}
+   480→
+   481→// ---------------------------------------------------------------------------
+   482→// Main Component
+   483→// ---------------------------------------------------------------------------
+   484→
+   485→export function UserPesanan() {
+   486→  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+   487→
+   488→  return (
+   489→    <div className="space-y-6">
+   490→      <div>
+   491→        <h1 className="font-serif text-2xl font-bold text-charcoal">Pesanan Saya</h1>
+   492→        <p className="text-sm text-muted-foreground mt-1">Riwayat semua pesanan Anda</p>
+   493→      </div>
+   494→
+   495→      <Card className="dash-card overflow-hidden">
+   496→        <CardContent className="p-0">
+   497→          {/* Mobile cards */}
+   498→          <div className="sm:hidden p-4 space-y-3">
+   499→            {MOCK_ORDERS.map((o) => {
+   500→              const isTracking = o.status !== 'Selesai';
+   501→              return (
+   502→                <motion.div
+   503→                  key={o.id}
+   504→                  initial={{ opacity: 0, y: 10 }}
+   505→                  animate={{ opacity: 1, y: 0 }}
+   506→                  className="p-4 rounded-xl border border-border/60 bg-white hover:border-teal/20 hover:shadow-md transition-all duration-300 space-y-3"
+   507→                >
+   508→                  <div className="flex items-start justify-between">
+   509→                    <div className="flex items-start gap-3">
+   510→                      <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-teal/10 to-teal/5 flex items-center justify-center shrink-0 mt-0.5">
+   511→                        <FileText className="w-4 h-4 text-teal" />
+   512→                      </div>
+   513→                      <div>
+   514→                        <p className="text-sm font-medium text-charcoal">{o.title}</p>
+   515→                        <p className="text-xs text-muted-foreground mt-0.5">{o.id} · {o.date}</p>
+   516→                      </div>
+   517→                    </div>
+   518→                    <span className={getStatusStyle(o.status)}>
+   519→                      {o.status}
+   520→                    </span>
+   521→                  </div>
+   522→
+   523→                  {isTracking && (
+   524→                    <div className="pl-12">
+   525→                      <div className="flex items-center gap-1">
+   526→                        {ORDER_STEPS.map((step, idx) => {
+   527→                          const stepIdx = getStatusIndex(o.status);
+   528→                          const isCompleted = idx < stepIdx;
+   529→                          const isCurrent = idx === stepIdx;
+   530→                          return (
+   531→                            <div
+   532→                              key={step.key}
+   533→                              className={cn(
+   534→                                'h-1.5 flex-1 rounded-full transition-colors',
+   535→                                isCompleted && 'bg-teal',
+   536→                                isCurrent && 'bg-gold',
+   537→                                idx > stepIdx && 'bg-border/60'
+   538→                              )}
+   539→                            />
+   540→                          );
+   541→                        })}
+   542→                      </div>
+   543→                      {o.estimatedDelivery && (
+   544→                        <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1">
+   545→                          <Calendar className="w-3 h-3" />
+   546→                          Est. {new Date(o.estimatedDelivery).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
+   547→                        </p>
+   548→                      )}
+   549→                    </div>
+   550→                  )}
+   551→
+   552→                  <div className="flex items-center justify-between pl-12">
+   553→                    <span className="text-xs text-muted-foreground bg-cream/60 px-2 py-0.5 rounded-md">{o.type}</span>
+   554→                    <div className="flex items-center gap-2">
+   555→                      <span className="text-sm font-semibold text-charcoal">{o.price}</span>
+   556→                      <button
+   557→                        onClick={() => setSelectedOrder(o)}
+   558→                        className="text-teal hover:text-teal-dark transition-colors p-1"
+   559→                        aria-label="Lihat detail pesanan"
+   560→                      >
+   561→                        <ChevronRight className="w-4 h-4" />
+   562→                      </button>
+   563→                    </div>
+   564→                  </div>
+   565→                </motion.div>
+   566→              );
+   567→            })}
+   568→          </div>
+   569→
+   570→          {/* Desktop table */}
+   571→          <Table className="hidden sm:table">
+   572→            <TableHeader>
+   573→              <TableRow className="bg-cream/40 hover:bg-cream/40">
+   574→                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">ID</TableHead>
+   575→                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Pesanan</TableHead>
+   576→                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Tipe</TableHead>
+   577→                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Tanggal</TableHead>
+   578→                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Harga</TableHead>
+   579→                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Status</TableHead>
+   580→                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground text-right">Aksi</TableHead>
+   581→              </TableRow>
+   582→            </TableHeader>
+   583→            <TableBody>
+   584→              {MOCK_ORDERS.map((o) => {
+   585→                const isTracking = o.status !== 'Selesai';
+   586→                return (
+   587→                  <TableRow
+   588→                    key={o.id}
+   589→                    className="dash-table-row border-border/40 cursor-pointer hover:bg-teal/[0.03]"
+   590→                    onClick={() => setSelectedOrder(o)}
+   591→                  >
+   592→                    <TableCell className="text-xs text-muted-foreground font-mono">{o.id}</TableCell>
+   593→                    <TableCell className="font-medium text-sm text-charcoal">{o.title}</TableCell>
+   594→                    <TableCell>
+   595→                      <span className="text-xs text-muted-foreground bg-cream/60 px-2 py-0.5 rounded-md">{o.type}</span>
+   596→                    </TableCell>
+   597→                    <TableCell className="text-sm text-muted-foreground">{o.date}</TableCell>
+   598→                    <TableCell className="text-sm font-semibold text-charcoal">{o.price}</TableCell>
+   599→                    <TableCell>
+   600→                      <div className="flex items-center gap-2">
+   601→                        <span className={`inline-flex items-center gap-1.5 ${getStatusStyle(o.status)}`}>
+   602→                          {getStatusIcon(o.status)}
+   603→                          {o.status}
+   604→                        </span>
+   605→                        {isTracking && o.estimatedDelivery && (
+   606→                          <span className="text-[10px] text-muted-foreground hidden lg:inline-flex items-center gap-1">
+   607→                            <Calendar className="w-3 h-3" />
+   608→                            {new Date(o.estimatedDelivery).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
+   609→                          </span>
+   610→                        )}
+   611→                      </div>
+   612→                    </TableCell>
+   613→                    <TableCell className="text-right">
+   614→                      <div className="flex items-center justify-end gap-1">
+   615→                        {o.status === 'Selesai' && (
+   616→                          <Button
+   617→                            variant="ghost"
+   618→                            size="sm"
+   619→                            className="text-teal text-xs h-auto p-1.5 hover:bg-teal/5 transition-colors"
+   620→                            onClick={(e) => e.stopPropagation()}
+   621→                          >
+   622→                            <Download className="w-3.5 h-3.5 mr-1" /> Unduh
+   623→                          </Button>
+   624→                        )}
+   625→                        <Button
+   626→                          variant="ghost"
+   627→                          size="sm"
+   628→                          className="text-muted-foreground text-xs h-auto p-1.5 hover:bg-cream hover:text-charcoal transition-colors"
+   629→                          onClick={(e) => { e.stopPropagation(); setSelectedOrder(o); }}
+   630→                        >
+   631→                          Detail
+   632→                        </Button>
+   633→                      </div>
+   634→                    </TableCell>
+   635→                  </TableRow>
+   636→                );
+   637→              })}
+   638→            </TableBody>
+   639→          </Table>
+   640→        </CardContent>
+   641→      </Card>
+   642→
+   643→      {/* Order Detail Dialog */}
+   644→      <OrderDetailDialog
+   645→        order={selectedOrder}
+   646→        open={!!selectedOrder}
+   647→        onClose={() => setSelectedOrder(null)}
+   648→      />
+   649→    </div>
+   650→  );
+   651→}

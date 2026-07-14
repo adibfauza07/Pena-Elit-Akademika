@@ -52,15 +52,23 @@ model Template {
 }
 
 model Order {
-  id            String    @id @default(cuid())
-  userId        String
-  templateId    String?
-  amount        Float
-  status        String    @default("pending") // pending, paid, completed, cancelled
-  paymentMethod String?
-  paidAt        DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id              String    @id @default(cuid())
+  userId          String
+  templateId      String?
+  consultationId  String?
+  amount          Float
+  status          String    @default("pending") // pending, paid, completed, cancelled, expired
+  paymentMethod   String?   // qris, gopay, ovo, dana, shopeepay, linkaja, bca, bri, mandiri, bni, bsi, permata, btn, danamon, cimb
+  paymentCategory String?   // qris, ewallet, bank_transfer
+  vaNumber        String?
+  expiryAt        DateTime?
+  paidAt          DateTime?
+  completedAt     DateTime?
+  itemName        String?
+  itemType        String?   // template, consultation, package
+  itemDetails     String?   // JSON string of extra details
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   user          User      @relation(fields: [userId], references: [id])
   template      Template? @relation(fields: [templateId], references: [id])

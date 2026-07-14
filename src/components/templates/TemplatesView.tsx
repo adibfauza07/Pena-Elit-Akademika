@@ -14,6 +14,8 @@ import { TEMPLATES_DATA, MAJORS_DATA, UNIVERSITIES } from '@/data/mock-data';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, FileText, Download, Star, BookOpen, GraduationCap, Sparkles, Flame, Eye, ListTree, ChevronRight, Type, AlignLeft, Image as ImageIcon, Table, Hash, FileCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAppStore } from '@/store/app-store';
+import { toast } from 'sonner';
 
 const CATEGORIES = ['Semua', 'Skripsi', 'Tesis', 'Disertasi'];
 
@@ -524,12 +526,28 @@ function TemplatePreview({ templateTitle }: { templateTitle: string }) {
 // ---------------------------------------------------------------------------
 
 export function TemplatesView() {
+  const { user, startCheckout, setView } = useAppStore();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Semua');
   const [major, setMajor] = useState('all');
   const [university, setUniversity] = useState('all');
   const [selectedTemplate, setSelectedTemplate] = useState<typeof TEMPLATES_DATA[0] | null>(null);
   const [detailTab, setDetailTab] = useState('detail');
+
+  const handlePurchase = (template: typeof TEMPLATES_DATA[0]) => {
+    if (!user) {
+      toast.error('Silakan login terlebih dahulu untuk melakukan pemesanan.');
+      setView('login');
+      return;
+    }
+    startCheckout({
+      type: 'template',
+      id: template.id,
+      name: template.title,
+      price: template.price,
+      details: { category: template.category, major: template.major, university: template.university, format: template.format },
+    });
+  };
 
   const filtered = TEMPLATES_DATA.filter((t) => {
     if (search && !t.title.toLowerCase().includes(search.toLowerCase()) && !t.description.toLowerCase().includes(search.toLowerCase())) return false;
@@ -811,7 +829,7 @@ export function TemplatesView() {
 
                     {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                      <Button className="flex-1 bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 transition-all hover:shadow-xl hover:shadow-teal/25 min-h-[44px]">
+                      <Button onClick={() => { handlePurchase(selectedTemplate); setSelectedTemplate(null); }} className="flex-1 bg-teal-gradient hover:opacity-90 text-white py-5 rounded-xl shadow-lg shadow-teal/20 transition-all hover:shadow-xl hover:shadow-teal/25 min-h-[44px]">
                         <Download className="w-4 h-4 mr-2" />Pesan Sekarang - Rp{(selectedTemplate.price / 1000).toFixed(0)}k
                       </Button>
                       <Button
@@ -839,6 +857,7 @@ export function TemplatesView() {
                       <Button
                         size="sm"
                         className="h-7 sm:h-8 text-[11px] bg-teal-gradient hover:opacity-90 text-white rounded-lg px-2.5 sm:px-3 shadow-sm shrink-0"
+                        onClick={() => { handlePurchase(selectedTemplate); setSelectedTemplate(null); }}
                       >
                         <Download className="w-3 h-3 mr-1 sm:mr-1.5" />
                         <span className="hidden sm:inline">Pesan - Rp{(selectedTemplate.price / 1000).toFixed(0)}k</span>

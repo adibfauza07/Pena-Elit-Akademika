@@ -1,0 +1,1049 @@
+     1→'use client';
+     2→
+     3→import { useState, useEffect, useCallback, useMemo } from 'react';
+     4→import { motion } from 'framer-motion';
+     5→import { useMotionMounted } from '@/lib/motion-context';
+     6→import { useAppStore } from '@/store/app-store';
+     7→import { toast } from 'sonner';
+     8→import { Button } from '@/components/ui/button';
+     9→import { Badge } from '@/components/ui/badge';
+    10→import { Checkbox } from '@/components/ui/checkbox';
+    11→import { Separator } from '@/components/ui/separator';
+    12→import {
+    13→  ArrowLeft,
+    14→  QrCode,
+    15→  Wallet,
+    16→  Smartphone,
+    17→  CreditCard,
+    18→  ShoppingBag,
+    19→  Link,
+    20→  Building2,
+    21→  Copy,
+    22→  Check,
+    23→  Clock,
+    24→  ShieldCheck,
+    25→  AlertTriangle,
+    26→  CheckCircle2,
+    27→  CircleCheckBig,
+    28→  Home,
+    29→  Package,
+    30→  Loader2,
+    31→  ExternalLink,
+    32→} from 'lucide-react';
+    33→
+    34→// ─── Helpers ───────────────────────────────────────────────────────────────────
+    35→
+    36→function formatPrice(amount: number): string {
+    37→  return `Rp ${new Intl.NumberFormat('id-ID').format(amount)}`;
+    38→}
+    39→
+    40→function getTypeBadge(type: string): { label: string; variant: 'default' | 'secondary' | 'outline' } {
+    41→  switch (type) {
+    42→    case 'template': return { label: 'Templat', variant: 'default' };
+    43→    case 'consultation': return { label: 'Konsultasi', variant: 'secondary' };
+    44→    case 'package': return { label: 'Paket', variant: 'outline' };
+    45→    default: return { label: type, variant: 'outline' };
+    46→  }
+    47→}
+    48→
+    49→function generateVANumber(bank: string, orderId: string): string {
+    50→  const bankPrefixes: Record<string, string> = {
+    51→    bca: '8808',
+    52→    bri: '8881',
+    53→    mandiri: '8900',
+    54→    bni: '8001',
+    55→    bsi: '9100',
+    56→    permata: '7210',
+    57→    btn: '2001',
+    58→    danamon: '7800',
+    59→    cimbniaga: '8008',
+    60→  };
+    61→  const prefix = bankPrefixes[bank] || '8800';
+    62→  let hash = 0;
+    63→  for (let i = 0; i < orderId.length; i++) {
+    64→    const char = orderId.charCodeAt(i);
+    65→    hash = ((hash << 5) - hash) + char;
+    66→    hash |= 0;
+    67→  }
+    68→  const suffix = Math.abs(hash).toString().padStart(12, '0').slice(0, 12);
+    69→  return `${prefix}${suffix}`;
+    70→}
+    71→
+    72→// Deterministic QR-code-like grid from order ID
+    73→function generateQRPattern(seed: string, size = 21): boolean[][] {
+    74→  let hash = 0;
+    75→  for (let i = 0; i < seed.length; i++) {
+    76→    hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
+    77→  }
+    78→  const grid: boolean[][] = Array.from({ length: size }, () => Array(size).fill(false));
+    79→
+    80→  // Finder patterns (top-left, top-right, bottom-left)
+    81→  const drawFinder = (sr: number, sc: number) => {
+    82→    for (let r = 0; r < 7; r++) {
+    83→      for (let c = 0; c < 7; c++) {
+    84→        if (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) {
+    85→          if (sr + r < size && sc + c < size) grid[sr + r][sc + c] = true;
+    86→        }
+    87→      }
+    88→    }
+    89→  };
+    90→  drawFinder(0, 0);
+    91→  drawFinder(0, size - 7);
+    92→  drawFinder(size - 7, 0);
+    93→
+    94→  // Timing patterns
+    95→  for (let i = 8; i < size - 8; i++) {
+    96→    grid[6][i] = i % 2 === 0;
+    97→    grid[i][6] = i % 2 === 0;
+    98→  }
+    99→
+   100→  // Alignment pattern
+   101→  const aR = size - 9, aC = size - 9;
+   102→  for (let r = -2; r <= 2; r++) {
+   103→    for (let c = -2; c <= 2; c++) {
+   104→      if (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) {
+   105→        grid[aR + r][aC + c] = true;
+   106→      }
+   107→    }
+   108→  }
+   109→
+   110→  // Data modules — deterministic pseudo-random fill
+   111→  let rng = Math.abs(hash) + 1;
+   112→  const nextRng = () => { rng = (rng * 16807 + 12345) % 2147483647; return rng; };
+   113→  for (let r = 0; r < size; r++) {
+   114→    for (let c = 0; c < size; c++) {
+   115→      if (grid[r][c]) continue;
+   116→      // Skip finder + separator zones
+   117→      const inFinderTL = r < 9 && c < 9;
+   118→      const inFinderTR = r < 9 && c >= size - 8;
+   119→      const inFinderBL = r >= size - 8 && c < 9;
+   120→      if (inFinderTL || inFinderTR || inFinderBL) continue;
+   121→      grid[r][c] = nextRng() % 3 !== 0;
+   122→    }
+   123→  }
+   124→  return grid;
+   125→}
+   126→
+   127→// ─── Payment Method Definitions ────────────────────────────────────────────────
+   128→
+   129→interface MethodDef {
+   130→  code: string;
+   131→  label: string;
+   132→  sublabel?: string;
+   133→  icon: typeof QrCode;
+   134→}
+   135→
+   136→const QRIS_METHODS: MethodDef[] = [
+   137→  { code: 'qris', label: 'QRIS - Scan QR', icon: QrCode },
+   138→];
+   139→
+   140→const EWALLET_METHODS: MethodDef[] = [
+   141→  { code: 'gopay', label: 'GoPay', icon: Wallet },
+   142→  { code: 'ovo', label: 'OVO', icon: Smartphone },
+   143→  { code: 'dana', label: 'DANA', icon: CreditCard },
+   144→  { code: 'shopeepay', label: 'ShopeePay', icon: ShoppingBag },
+   145→  { code: 'linkaja', label: 'LinkAja', icon: Link },
+   146→];
+   147→
+   148→const BANK_METHODS: MethodDef[] = [
+   149→  { code: 'bca', label: 'BCA', sublabel: 'Virtual Account', icon: Building2 },
+   150→  { code: 'bri', label: 'BRI', sublabel: 'Virtual Account', icon: Building2 },
+   151→  { code: 'mandiri', label: 'Mandiri', sublabel: 'Virtual Account', icon: Building2 },
+   152→  { code: 'bni', label: 'BNI', sublabel: 'Virtual Account', icon: Building2 },
+   153→  { code: 'bsi', label: 'BSI', sublabel: 'Virtual Account', icon: Building2 },
+   154→  { code: 'permata', label: 'Permata', sublabel: 'Virtual Account', icon: Building2 },
+   155→  { code: 'btn', label: 'BTN', sublabel: 'Virtual Account', icon: Building2 },
+   156→  { code: 'danamon', label: 'Danamon', sublabel: 'Virtual Account', icon: Building2 },
+   157→  { code: 'cimbniaga', label: 'CIMB Niaga', sublabel: 'Virtual Account', icon: Building2 },
+   158→];
+   159→
+   160→const CATEGORY_MAP: Record<string, MethodDef[]> = {
+   161→  qris: QRIS_METHODS,
+   162→  ewallet: EWALLET_METHODS,
+   163→  bank_transfer: BANK_METHODS,
+   164→};
+   165→
+   166→const CATEGORY_LABELS: Record<string, string> = {
+   167→  qris: 'QRIS',
+   168→  ewallet: 'E-Wallet',
+   169→  bank_transfer: 'Transfer Bank',
+   170→};
+   171→
+   172→const WALLET_APP_NAMES: Record<string, string> = {
+   173→  gopay: 'GoPay',
+   174→  ovo: 'OVO',
+   175→  dana: 'DANA',
+   176→  shopeepay: 'ShopeePay',
+   177→  linkaja: 'LinkAja',
+   178→};
+   179→
+   180→// ─── Animation Variants ────────────────────────────────────────────────────────
+   181→
+   182→const fadeUp = {
+   183→  initial: { opacity: 0, y: 16 },
+   184→  animate: { opacity: 1, y: 0 },
+   185→  exit: { opacity: 0, y: -10 },
+   186→  transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+   187→};
+   188→
+   189→const staggerContainer = {
+   190→  animate: { transition: { staggerChildren: 0.04 } },
+   191→};
+   192→
+   193→const staggerItem = {
+   194→  initial: { opacity: 0, y: 12 },
+   195→  animate: { opacity: 1, y: 0 },
+   196→};
+   197→
+   198→// ─── Sub-Components ────────────────────────────────────────────────────────────
+   199→
+   200→function PaymentHeader({ onBack }: { onBack: () => void }) {
+   201→  return (
+   202→    <div className="flex items-center gap-3 mb-6">
+   203→      <Button
+   204→        variant="ghost"
+   205→        size="icon"
+   206→        onClick={onBack}
+   207→        className="rounded-full hover:bg-teal/10 text-charcoal hover:text-teal -ml-2"
+   208→      >
+   209→        <ArrowLeft className="w-5 h-5" />
+   210→      </Button>
+   211→      <h1 className="font-serif text-xl sm:text-2xl font-bold text-charcoal">Pembayaran</h1>
+   212→    </div>
+   213→  );
+   214→}
+   215→
+   216→function OrderSummaryCard({ item, compact = false }: { item: NonNullable<ReturnType<typeof useAppStore.getState>['checkoutItem']>; compact?: boolean }) {
+   217→  const badge = getTypeBadge(item.type);
+   218→
+   219→  if (compact) {
+   220→    return (
+   221→      <div className="bg-white rounded-2xl border border-border/40 shadow-sm p-4 mb-6">
+   222→        <div className="flex items-center justify-between">
+   223→          <div className="flex items-center gap-3 min-w-0">
+   224→            <div className="w-10 h-10 rounded-xl bg-teal/10 flex items-center justify-center shrink-0">
+   225→              <Package className="w-5 h-5 text-teal" />
+   226→            </div>
+   227→            <div className="min-w-0">
+   228→              <p className="text-sm font-medium text-charcoal truncate">{item.name}</p>
+   229→              <Badge variant={badge.variant} className="text-[10px] mt-0.5">{badge.label}</Badge>
+   230→            </div>
+   231→          </div>
+   232→          <p className="text-sm font-bold text-charcoal whitespace-nowrap ml-3">{formatPrice(item.price)}</p>
+   233→        </div>
+   234→      </div>
+   235→    );
+   236→  }
+   237→
+   238→  return (
+   239→    <div className="bg-white rounded-2xl border border-border/40 shadow-sm p-5 mb-6">
+   240→      <p className="text-xs font-semibold uppercase tracking-wider text-charcoal-light mb-3">Ringkasan Pesanan</p>
+   241→      <div className="flex items-start justify-between gap-4">
+   242→        <div className="min-w-0 flex-1">
+   243→          <div className="flex items-center gap-2 mb-1">
+   244→            <h2 className="font-serif text-base font-semibold text-charcoal truncate">{item.name}</h2>
+   245→            <Badge variant={badge.variant} className="text-[10px] shrink-0">{badge.label}</Badge>
+   246→          </div>
+   247→          {item.details && Object.keys(item.details).length > 0 && (
+   248→            <div className="mt-2 space-y-1">
+   249→              {Object.entries(item.details).map(([key, value]) => (
+   250→                <p key={key} className="text-xs text-charcoal-light">
+   251→                  <span className="font-medium capitalize">{key}:</span> {value}
+   252→                </p>
+   253→              ))}
+   254→            </div>
+   255→          )}
+   256→        </div>
+   257→        <p className="text-lg font-bold text-teal whitespace-nowrap">{formatPrice(item.price)}</p>
+   258→      </div>
+   259→    </div>
+   260→  );
+   261→}
+   262→
+   263→function CategoryTabs({
+   264→  selected,
+   265→  onSelect,
+   266→}: {
+   267→  selected: string;
+   268→  onSelect: (cat: string) => void;
+   269→}) {
+   270→  const categories = Object.keys(CATEGORY_MAP);
+   271→  return (
+   272→    <div className="flex gap-2 mb-5 overflow-x-auto pb-1 scrollbar-none">
+   273→      {categories.map((cat) => (
+   274→        <button
+   275→          key={cat}
+   276→          onClick={() => onSelect(cat)}
+   277→          className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 min-h-[44px] ${
+   278→            selected === cat
+   279→              ? 'bg-teal-gradient text-white shadow-md shadow-teal/20'
+   280→              : 'bg-white text-charcoal-light border border-border/40 hover:border-teal/30 hover:text-teal'
+   281→          }`}
+   282→        >
+   283→          {CATEGORY_LABELS[cat]}
+   284→        </button>
+   285→      ))}
+   286→    </div>
+   287→  );
+   288→}
+   289→
+   290→function MethodCard({
+   291→  method,
+   292→  selected,
+   293→  onSelect,
+   294→}: {
+   295→  method: MethodDef;
+   296→  selected: boolean;
+   297→  onSelect: () => void;
+   298→}) {
+   299→  const Icon = method.icon;
+   300→  return (
+   301→    <motion.button
+   302→      whileHover={{ y: -2, boxShadow: '0 4px 12px rgba(13,148,136,0.1)' }}
+   303→      whileTap={{ scale: 0.98 }}
+   304→      onClick={onSelect}
+   305→      className={`relative w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 transition-colors duration-200 text-left min-h-[64px] ${
+   306→        selected
+   307→          ? 'border-teal bg-teal/5 shadow-sm'
+   308→          : 'border-border/40 bg-white hover:border-teal/30'
+   309→      }`}
+   310→    >
+   311→      <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+   312→        selected ? 'bg-teal/15' : 'bg-charcoal/5'
+   313→      }`}>
+   314→        <Icon className={`w-5 h-5 ${selected ? 'text-teal' : 'text-charcoal-light'}`} />
+   315→      </div>
+   316→      <div className="flex-1 min-w-0">
+   317→        <p className={`text-sm font-semibold ${selected ? 'text-teal' : 'text-charcoal'}`}>{method.label}</p>
+   318→        {method.sublabel && (
+   319→          <p className="text-xs text-charcoal-light mt-0.5">{method.sublabel}</p>
+   320→        )}
+   321→      </div>
+   322→      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+   323→        selected ? 'border-teal bg-teal' : 'border-charcoal/20'
+   324→      }`}>
+   325→        {selected && <Check className="w-3 h-3 text-white" strokeWidth={3} />}
+   326→      </div>
+   327→    </motion.button>
+   328→  );
+   329→}
+   330→
+   331→function QRCodeDisplay({ orderId }: { orderId: string }) {
+   332→  const grid = useMemo(() => generateQRPattern(orderId, 21), [orderId]);
+   333→  const cellSize = 'clamp(6px, 1.6vw, 12px)';
+   334→
+   335→  return (
+   336→    <div className="flex flex-col items-center">
+   337→      <div
+   338→        className="bg-white p-4 rounded-2xl border-2 border-charcoal/10 shadow-lg inline-block"
+   339→        style={{ imageRendering: 'pixelated' }}
+   340→      >
+   341→        <div
+   342→          className="grid gap-0 mx-auto"
+   343→          style={{
+   344→            gridTemplateColumns: `repeat(21, ${cellSize})`,
+   345→            gridTemplateRows: `repeat(21, ${cellSize})`,
+   346→            width: `fit-content`,
+   347→          }}
+   348→        >
+   349→          {grid.flat().map((filled, idx) => (
+   350→            <div
+   351→              key={idx}
+   352→              className="rounded-[0.5px]"
+   353→              style={{
+   354→                backgroundColor: filled ? '#1E293B' : '#FFFFFF',
+   355→                width: cellSize,
+   356→                height: cellSize,
+   357→              }}
+   358→            />
+   359→          ))}
+   360→        </div>
+   361→      </div>
+   362→      <p className="text-xs text-charcoal-light mt-3 text-center max-w-[280px] leading-relaxed">
+   363→        Scan QR Code di atas menggunakan aplikasi e-wallet atau mobile banking Anda
+   364→      </p>
+   365→    </div>
+   366→  );
+   367→}
+   368→
+   369→function EWalletInstructions({ methodCode }: { methodCode: string }) {
+   370→  const appName = WALLET_APP_NAMES[methodCode] || methodCode;
+   371→  return (
+   372→    <div className="text-center space-y-5">
+   373→      <div className="w-16 h-16 rounded-2xl bg-teal/10 flex items-center justify-center mx-auto">
+   374→        <Wallet className="w-8 h-8 text-teal" />
+   375→      </div>
+   376→      <div>
+   377→        <p className="text-lg font-semibold text-charcoal mb-1">Pembayaran via {appName}</p>
+   378→        <p className="text-sm text-charcoal-light leading-relaxed">
+   379→          Buka aplikasi <span className="font-semibold text-charcoal">{appName}</span> Anda dan lakukan pembayaran ke akun PENA ELIT AKADEMIKA.
+   380→        </p>
+   381→      </div>
+   382→      <Button className="bg-teal-gradient hover:opacity-90 text-white min-h-[44px] px-6">
+   383→        <ExternalLink className="w-4 h-4 mr-2" />
+   384→        Buka {appName}
+   385→      </Button>
+   386→    </div>
+   387→  );
+   388→}
+   389→
+   390→function BankTransferInstructions({ bankName, vaNumber }: { bankName: string; vaNumber: string }) {
+   391→  const [copied, setCopied] = useState(false);
+   392→
+   393→  const handleCopy = useCallback(async () => {
+   394→    try {
+   395→      await navigator.clipboard.writeText(vaNumber);
+   396→      setCopied(true);
+   397→      toast.success('Nomor VA berhasil disalin!');
+   398→      setTimeout(() => setCopied(false), 2000);
+   399→    } catch {
+   400→      // Fallback
+   401→      const ta = document.createElement('textarea');
+   402→      ta.value = vaNumber;
+   403→      document.body.appendChild(ta);
+   404→      ta.select();
+   405→      document.execCommand('copy');
+   406→      document.body.removeChild(ta);
+   407→      setCopied(true);
+   408→      toast.success('Nomor VA berhasil disalin!');
+   409→      setTimeout(() => setCopied(false), 2000);
+   410→    }
+   411→  }, [vaNumber]);
+   412→
+   413→  return (
+   414→    <div className="space-y-5">
+   415→      <div className="flex items-center gap-3">
+   416→        <div className="w-12 h-12 rounded-2xl bg-teal/10 flex items-center justify-center">
+   417→          <Building2 className="w-6 h-6 text-teal" />
+   418→        </div>
+   419→        <div>
+   420→          <p className="text-base font-semibold text-charcoal">{bankName}</p>
+   421→          <p className="text-xs text-charcoal-light">Virtual Account</p>
+   422→        </div>
+   423→      </div>
+   424→
+   425→      <div className="bg-cream rounded-xl p-4 border border-gold/10">
+   426→        <p className="text-xs text-charcoal-light mb-2">Nomor Virtual Account</p>
+   427→        <div className="flex items-center gap-3">
+   428→          <p className="text-xl sm:text-2xl font-mono font-bold text-charcoal tracking-wider flex-1 break-all">
+   429→            {vaNumber}
+   430→          </p>
+   431→          <Button
+   432→            variant={copied ? 'default' : 'outline'}
+   433→            size="sm"
+   434→            onClick={handleCopy}
+   435→            className={`shrink-0 min-h-[44px] min-w-[44px] ${
+   436→              copied
+   437→                ? 'bg-teal-gradient text-white border-0'
+   438→                : 'border-teal/30 text-teal hover:bg-teal/5'
+   439→            }`}
+   440→          >
+   441→            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+   442→            <span className="hidden sm:inline ml-1.5">{copied ? 'Tersalin' : 'Salin'}</span>
+   443→          </Button>
+   444→        </div>
+   445→      </div>
+   446→
+   447→      <div className="bg-white rounded-xl border border-border/40 p-4">
+   448→        <p className="text-xs font-semibold uppercase tracking-wider text-charcoal-light mb-3">Cara Pembayaran</p>
+   449→        <ol className="space-y-2.5 text-sm text-charcoal/80">
+   450→          <li className="flex gap-2.5">
+   451→            <span className="w-5 h-5 rounded-full bg-teal/10 text-teal text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+   452→            <span>Buka aplikasi m-banking atau ATM {bankName} Anda</span>
+   453→          </li>
+   454→          <li className="flex gap-2.5">
+   455→            <span className="w-5 h-5 rounded-full bg-teal/10 text-teal text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+   456→            <span>Pilih menu <strong>Pembayaran</strong> &rarr; <strong>Virtual Account</strong></span>
+   457→          </li>
+   458→          <li className="flex gap-2.5">
+   459→            <span className="w-5 h-5 rounded-full bg-teal/10 text-teal text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+   460→            <span>Masukkan nomor VA di atas</span>
+   461→          </li>
+   462→          <li className="flex gap-2.5">
+   463→            <span className="w-5 h-5 rounded-full bg-teal/10 text-teal text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+   464→            <span>Periksa nominal dan konfirmasi pembayaran</span>
+   465→          </li>
+   466→        </ol>
+   467→      </div>
+   468→    </div>
+   469→  );
+   470→}
+   471→
+   472→function CountdownTimer({ expiresAt }: { expiresAt: Date }) {
+   473→  const [timeLeft, setTimeLeft] = useState('');
+   474→  const [isUrgent, setIsUrgent] = useState(false);
+   475→
+   476→  useEffect(() => {
+   477→    const update = () => {
+   478→      const now = Date.now();
+   479→      const diff = Math.max(0, expiresAt.getTime() - now);
+   480→      const minutes = Math.floor(diff / 60000);
+   481→      const seconds = Math.floor((diff % 60000) / 1000);
+   482→      setTimeLeft(`${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`);
+   483→      setIsUrgent(minutes < 5);
+   484→      if (diff <= 0) {
+   485→        useAppStore.getState().setPaymentStep('expired');
+   486→      }
+   487→    };
+   488→    update();
+   489→    const interval = setInterval(update, 1000);
+   490→    return () => clearInterval(interval);
+   491→  }, [expiresAt]);
+   492→
+   493→  return (
+   494→    <div className="flex items-center gap-2 text-sm">
+   495→      <Clock className={`w-4 h-4 ${isUrgent ? 'text-red-500' : 'text-charcoal-light'}`} />
+   496→      <span className={`font-mono font-bold ${isUrgent ? 'text-red-500' : 'text-charcoal'}`}>
+   497→        {timeLeft}
+   498→      </span>
+   499→      <span className={`text-xs ${isUrgent ? 'text-red-400' : 'text-charcoal-light'}`}>tersisa</span>
+   500→    </div>
+   501→  );
+   502→}
+   503→
+   504→// ─── Step Components ───────────────────────────────────────────────────────────
+   505→
+   506→function StepMethod({ mounted }: { mounted: boolean }) {
+   507→  const store = useAppStore();
+   508→  const [category, setCategory] = useState<string>('qris');
+   509→  const methods = CATEGORY_MAP[category] || [];
+   510→
+   511→  const selectedMethod = useMemo(() => {
+   512→    if (!store.paymentMethod || !store.paymentCategory) return null;
+   513→    if (store.paymentCategory !== category) return null;
+   514→    return methods.find((m) => m.code === store.paymentMethod);
+   515→  }, [store.paymentMethod, store.paymentCategory, category, methods]);
+   516→
+   517→  const handleSelect = (method: MethodDef) => {
+   518→    store.setPaymentMethod(method.code, category);
+   519→  };
+   520→
+   521→  const handlePay = async () => {
+   522→    if (!store.checkoutItem || !store.paymentMethod || !store.paymentCategory) return;
+   523→
+   524→    const item = store.checkoutItem;
+   525→    store.setPaymentStep('pay');
+   526→
+   527→    try {
+   528→      const res = await fetch('/api/orders', {
+   529→        method: 'POST',
+   530→        headers: { 'Content-Type': 'application/json' },
+   531→        body: JSON.stringify({
+   532→          userId: store.user?.id || 'guest',
+   533→          templateId: item.id,
+   534→          amount: item.price,
+   535→          paymentMethod: store.paymentMethod,
+   536→          paymentCategory: store.paymentCategory,
+   537→          itemName: item.name,
+   538→          itemType: item.type,
+   539→          itemDetails: item.details,
+   540→        }),
+   541→      });
+   542→      const data = await res.json();
+   543→
+   544→      if (data.success && data.data?.id) {
+   545→        store.setPaymentOrderId(data.data.id);
+   546→
+   547→        // Generate VA number for bank transfers
+   548→        if (store.paymentCategory === 'bank_transfer') {
+   549→          const va = generateVANumber(store.paymentMethod, data.data.id);
+   550→          store.setVaNumber(va);
+   551→        } else {
+   552→          store.setVaNumber(null);
+   553→        }
+   554→      }
+   555→    } catch {
+   556→      toast.error('Gagal membuat pesanan. Silakan coba lagi.');
+   557→      store.setPaymentStep('method');
+   558→    }
+   559→  };
+   560→
+   561→  return (
+   562→    <motion.div
+   563→      key="step-method"
+   564→      initial={mounted ? fadeUp.initial : false}
+   565→      animate={fadeUp.animate}
+   566→      exit={fadeUp.exit}
+   567→      transition={fadeUp.transition}
+   568→    >
+   569→      <PaymentHeader onBack={() => store.goBack()} />
+   570→
+   571→      {store.checkoutItem && <OrderSummaryCard item={store.checkoutItem} />}
+   572→
+   573→      <motion.div
+   574→        variants={staggerContainer}
+   575→        initial="initial"
+   576→        animate="animate"
+   577→      >
+   578→        <motion.div variants={staggerItem}>
+   579→          <CategoryTabs selected={category} onSelect={setCategory} />
+   580→        </motion.div>
+   581→
+   582→        <motion.div
+   583→          variants={staggerContainer}
+   584→          className="grid gap-3 max-h-[420px] overflow-y-auto pr-1 custom-scrollbar"
+   585→        >
+   586→          {methods.map((method) => (
+   587→            <motion.div key={method.code} variants={staggerItem}>
+   588→              <MethodCard
+   589→                method={method}
+   590→                selected={selectedMethod?.code === method.code}
+   591→                onSelect={() => handleSelect(method)}
+   592→              />
+   593→            </motion.div>
+   594→          ))}
+   595→        </motion.div>
+   596→      </motion.div>
+   597→
+   598→      {/* Sticky Bottom Button */}
+   599→      <div className="mt-6">
+   600→        <div className="bg-white/80 backdrop-blur-sm border border-border/30 rounded-2xl p-4 shadow-sm">
+   601→          <div className="flex items-center justify-between mb-3">
+   602→            <div className="flex items-center gap-2">
+   603→              <ShieldCheck className="w-4 h-4 text-teal" />
+   604→              <span className="text-xs text-charcoal-light">Pembayaran Aman & Terenkripsi</span>
+   605→            </div>
+   606→            {store.checkoutItem && (
+   607→              <p className="text-lg font-bold text-teal">{formatPrice(store.checkoutItem.price)}</p>
+   608→            )}
+   609→          </div>
+   610→          <Button
+   611→            className="w-full bg-teal-gradient text-white font-semibold min-h-[48px] text-base rounded-xl hover:opacity-90 shadow-md shadow-teal/20 transition-all duration-200"
+   612→            disabled={!selectedMethod}
+   613→            onClick={handlePay}
+   614→          >
+   615→            Bayar Sekarang
+   616→            {store.checkoutItem && (
+   617→              <span className="ml-2 opacity-80 text-sm">{formatPrice(store.checkoutItem.price)}</span>
+   618→            )}
+   619→          </Button>
+   620→        </div>
+   621→      </div>
+   622→    </motion.div>
+   623→  );
+   624→}
+   625→
+   626→function StepPay({ mounted }: { mounted: boolean }) {
+   627→  const store = useAppStore();
+   628→  const [loading, setLoading] = useState(false);
+   629→
+   630→  const [orderExpiresAt] = useState(() => {
+   631→    // Use a stable expiry: 15 minutes from mount
+   632→    return new Date(Date.now() + 15 * 60 * 1000);
+   633→  });
+   634→
+   635→  const selectedMethodDef = useMemo(() => {
+   636→    if (!store.paymentMethod || !store.paymentCategory) return null;
+   637→    const list = CATEGORY_MAP[store.paymentCategory] || [];
+   638→    return list.find((m) => m.code === store.paymentMethod) || null;
+   639→  }, [store.paymentMethod, store.paymentCategory]);
+   640→
+   641→  const handleConfirm = () => {
+   642→    store.setPaymentStep('confirm');
+   643→  };
+   644→
+   645→  const handleAlreadyPaid = async () => {
+   646→    if (!store.paymentOrderId) return;
+   647→    setLoading(true);
+   648→    try {
+   649→      const res = await fetch('/api/payments/confirm', {
+   650→        method: 'POST',
+   651→        headers: { 'Content-Type': 'application/json' },
+   652→        body: JSON.stringify({ orderId: store.paymentOrderId }),
+   653→      });
+   654→      const data = await res.json();
+   655→      if (data.success) {
+   656→        store.setPaymentStep('success');
+   657→      } else {
+   658→        toast.error(data.error || 'Gagal mengkonfirmasi pembayaran');
+   659→        store.setPaymentStep('confirm');
+   660→      }
+   661→    } catch {
+   662→      toast.error('Terjadi kesalahan. Silakan coba lagi.');
+   663→      store.setPaymentStep('confirm');
+   664→    } finally {
+   665→      setLoading(false);
+   666→    }
+   667→  };
+   668→
+   669→  return (
+   670→    <motion.div
+   671→      key="step-pay"
+   672→      initial={mounted ? fadeUp.initial : false}
+   673→      animate={fadeUp.animate}
+   674→      exit={fadeUp.exit}
+   675→      transition={fadeUp.transition}
+   676→    >
+   677→      <PaymentHeader
+   678→        onBack={() => {
+   679→          store.setPaymentStep('method');
+   680→          store.setPaymentMethod(null, null);
+   681→        }}
+   682→      />
+   683→
+   684→      {store.checkoutItem && <OrderSummaryCard item={store.checkoutItem} compact />}
+   685→
+   686→      {/* Timer */}
+   687→      <div className="bg-white rounded-2xl border border-border/40 shadow-sm p-4 mb-5">
+   688→        <div className="flex items-center justify-between">
+   689→          <div className="flex items-center gap-2">
+   690→            <div className="w-2 h-2 rounded-full bg-teal animate-pulse" />
+   691→            <span className="text-sm font-medium text-charcoal">Menunggu Pembayaran</span>
+   692→          </div>
+   693→          <CountdownTimer expiresAt={orderExpiresAt} />
+   694→        </div>
+   695→        {store.paymentOrderId && (
+   696→          <p className="text-xs text-charcoal-light mt-2">
+   697→            ID Pesanan: <span className="font-mono font-medium text-charcoal">{store.paymentOrderId}</span>
+   698→          </p>
+   699→        )}
+   700→      </div>
+   701→
+   702→      {/* Payment Instructions */}
+   703→      <div className="bg-white rounded-2xl border border-border/40 shadow-sm p-5 sm:p-6 mb-6">
+   704→        <h3 className="font-serif text-lg font-semibold text-charcoal mb-5">Instruksi Pembayaran</h3>
+   705→
+   706→        {store.paymentCategory === 'qris' && (
+   707→          <motion.div
+   708→            initial={mounted ? { opacity: 0, scale: 0.95 } : false}
+   709→            animate={{ opacity: 1, scale: 1 }}
+   710→            transition={{ duration: 0.4, delay: 0.1 }}
+   711→          >
+   712→            <QRCodeDisplay orderId={store.paymentOrderId || 'demo-order'} />
+   713→          </motion.div>
+   714→        )}
+   715→
+   716→        {store.paymentCategory === 'ewallet' && store.paymentMethod && (
+   717→          <motion.div
+   718→            initial={mounted ? { opacity: 0, y: 12 } : false}
+   719→            animate={{ opacity: 1, y: 0 }}
+   720→            transition={{ duration: 0.4, delay: 0.1 }}
+   721→          >
+   722→            <EWalletInstructions methodCode={store.paymentMethod} />
+   723→          </motion.div>
+   724→        )}
+   725→
+   726→        {store.paymentCategory === 'bank_transfer' && selectedMethodDef && store.vaNumber && (
+   727→          <motion.div
+   728→            initial={mounted ? { opacity: 0, y: 12 } : false}
+   729→            animate={{ opacity: 1, y: 0 }}
+   730→            transition={{ duration: 0.4, delay: 0.1 }}
+   731→          >
+   732→            <BankTransferInstructions
+   733→              bankName={selectedMethodDef.label}
+   734→              vaNumber={store.vaNumber}
+   735→            />
+   736→          </motion.div>
+   737→        )}
+   738→      </div>
+   739→
+   740→      {/* Bottom Action */}
+   741→      <div className="bg-white/80 backdrop-blur-sm border border-border/30 rounded-2xl p-4 shadow-sm">
+   742→        <Button
+   743→          className="w-full bg-teal-gradient text-white font-semibold min-h-[48px] text-base rounded-xl hover:opacity-90 shadow-md shadow-teal/20 transition-all duration-200"
+   744→          onClick={handleAlreadyPaid}
+   745→          disabled={loading}
+   746→        >
+   747→          {loading ? (
+   748→            <Loader2 className="w-5 h-5 animate-spin mr-2" />
+   749→          ) : (
+   750→            <CircleCheckBig className="w-5 h-5 mr-2" />
+   751→          )}
+   752→          {loading ? 'Memproses...' : 'Saya Sudah Membayar'}
+   753→        </Button>
+   754→        <p className="text-xs text-center text-charcoal-light mt-3">
+   755→          Klik tombol di atas setelah Anda melakukan pembayaran
+   756→        </p>
+   757→      </div>
+   758→    </motion.div>
+   759→  );
+   760→}
+   761→
+   762→function StepConfirm({ mounted }: { mounted: boolean }) {
+   763→  const store = useAppStore();
+   764→  const [checked, setChecked] = useState(false);
+   765→  const [loading, setLoading] = useState(false);
+   766→
+   767→  const handleSubmit = async () => {
+   768→    if (!checked || !store.paymentOrderId) return;
+   769→    setLoading(true);
+   770→    try {
+   771→      const res = await fetch('/api/payments/confirm', {
+   772→        method: 'POST',
+   773→        headers: { 'Content-Type': 'application/json' },
+   774→        body: JSON.stringify({ orderId: store.paymentOrderId }),
+   775→      });
+   776→      const data = await res.json();
+   777→      if (data.success) {
+   778→        store.setPaymentStep('success');
+   779→      } else {
+   780→        toast.error(data.error || 'Konfirmasi gagal. Coba lagi.');
+   781→      }
+   782→    } catch {
+   783→      toast.error('Terjadi kesalahan jaringan. Silakan coba lagi.');
+   784→    } finally {
+   785→      setLoading(false);
+   786→    }
+   787→  };
+   788→
+   789→  return (
+   790→    <motion.div
+   791→      key="step-confirm"
+   792→      initial={mounted ? fadeUp.initial : false}
+   793→      animate={fadeUp.animate}
+   794→      exit={fadeUp.exit}
+   795→      transition={fadeUp.transition}
+   796→      className="flex flex-col items-center justify-center min-h-[60vh] px-4"
+   797→    >
+   798→      <motion.div
+   799→        initial={mounted ? { scale: 0.8, opacity: 0 } : false}
+   800→        animate={{ scale: 1, opacity: 1 }}
+   801→        transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
+   802→        className="bg-white rounded-2xl border border-border/40 shadow-sm p-6 sm:p-8 max-w-md w-full"
+   803→      >
+   804→        <div className="w-16 h-16 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-5">
+   805→          <ShieldCheck className="w-8 h-8 text-gold" />
+   806→        </div>
+   807→
+   808→        <h2 className="font-serif text-xl font-bold text-charcoal text-center mb-2">
+   809→          Konfirmasi Pembayaran
+   810→        </h2>
+   811→        <p className="text-sm text-charcoal-light text-center mb-6 leading-relaxed">
+   812→          Pastikan Anda sudah melakukan pembayaran sesuai instruksinya sebelum melanjutkan.
+   813→        </p>
+   814→
+   815→        <div className="bg-cream rounded-xl p-4 mb-6 space-y-3 text-sm">
+   816→          {store.checkoutItem && (
+   817→            <div className="flex justify-between">
+   818→              <span className="text-charcoal-light">Item</span>
+   819→              <span className="font-medium text-charcoal truncate ml-4 text-right">{store.checkoutItem.name}</span>
+   820→            </div>
+   821→          )}
+   822→          <Separator />
+   823→          {store.checkoutItem && (
+   824→            <div className="flex justify-between">
+   825→              <span className="text-charcoal-light">Total</span>
+   826→              <span className="font-bold text-teal">{formatPrice(store.checkoutItem.price)}</span>
+   827→            </div>
+   828→          )}
+   829→        </div>
+   830→
+   831→        <label className="flex items-start gap-3 cursor-pointer mb-6">
+   832→          <Checkbox
+   833→            checked={checked}
+   834→            onCheckedChange={(val) => setChecked(val === true)}
+   835→            className="mt-0.5 data-[state=checked]:bg-teal data-[state=checked]:border-teal"
+   836→          />
+   837→          <span className="text-sm text-charcoal leading-relaxed">
+   838→            Saya menyatakan sudah melakukan pembayaran sesuai dengan nominal yang tertera
+   839→          </span>
+   840→        </label>
+   841→
+   842→        <Button
+   843→          className="w-full bg-teal-gradient text-white font-semibold min-h-[48px] text-base rounded-xl hover:opacity-90 shadow-md shadow-teal/20 transition-all duration-200"
+   844→          disabled={!checked || loading}
+   845→          onClick={handleSubmit}
+   846→        >
+   847→          {loading ? (
+   848→            <Loader2 className="w-5 h-5 animate-spin mr-2" />
+   849→          ) : null}
+   850→          Konfirmasi Pembayaran
+   851→        </Button>
+   852→      </motion.div>
+   853→    </motion.div>
+   854→  );
+   855→}
+   856→
+   857→function StepSuccess({ mounted }: { mounted: boolean }) {
+   858→  const store = useAppStore();
+   859→
+   860→  const methodLabel = useMemo(() => {
+   861→    if (!store.paymentMethod) return '-';
+   862→    const list = CATEGORY_MAP[store.paymentCategory || ''] || [];
+   863→    const found = list.find((m) => m.code === store.paymentMethod);
+   864→    return found?.label || store.paymentMethod.toUpperCase();
+   865→  }, [store.paymentMethod, store.paymentCategory]);
+   866→
+   867→  return (
+   868→    <motion.div
+   869→      key="step-success"
+   870→      initial={mounted ? fadeUp.initial : false}
+   871→      animate={fadeUp.animate}
+   872→      exit={fadeUp.exit}
+   873→      transition={fadeUp.transition}
+   874→      className="flex flex-col items-center justify-center min-h-[60vh] px-4"
+   875→    >
+   876→      <motion.div
+   877→        initial={mounted ? { scale: 0 } : false}
+   878→        animate={{ scale: 1 }}
+   879→        transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.15 }}
+   880→        className="w-24 h-24 rounded-full bg-emerald-100 flex items-center justify-center mb-6"
+   881→      >
+   882→        <motion.div
+   883→          initial={mounted ? { scale: 0, rotate: -30 } : false}
+   884→          animate={{ scale: 1, rotate: 0 }}
+   885→          transition={{ type: 'spring', stiffness: 300, damping: 15, delay: 0.35 }}
+   886→        >
+   887→          <CheckCircle2 className="w-14 h-14 text-emerald-500" />
+   888→        </motion.div>
+   889→      </motion.div>
+   890→
+   891→      <motion.h2
+   892→        initial={mounted ? { opacity: 0, y: 10 } : false}
+   893→        animate={{ opacity: 1, y: 0 }}
+   894→        transition={{ delay: 0.45 }}
+   895→        className="font-serif text-2xl sm:text-3xl font-bold text-charcoal text-center mb-2"
+   896→      >
+   897→        Pembayaran Berhasil!
+   898→      </motion.h2>
+   899→      <motion.p
+   900→        initial={mounted ? { opacity: 0 } : false}
+   901→        animate={{ opacity: 1 }}
+   902→        transition={{ delay: 0.55 }}
+   903→        className="text-sm text-charcoal-light text-center mb-8 max-w-sm"
+   904→      >
+   905→        Terima kasih atas pembayaran Anda. Pesanan Anda sedang diproses.
+   906→      </motion.p>
+   907→
+   908→      <motion.div
+   909→        initial={mounted ? { opacity: 0, y: 12 } : false}
+   910→        animate={{ opacity: 1, y: 0 }}
+   911→        transition={{ delay: 0.65 }}
+   912→        className="bg-white rounded-2xl border border-border/40 shadow-sm p-5 sm:p-6 max-w-md w-full mb-8"
+   913→      >
+   914→        <div className="space-y-3.5 text-sm">
+   915→          <div className="flex justify-between">
+   916→            <span className="text-charcoal-light">ID Pesanan</span>
+   917→            <span className="font-mono font-medium text-charcoal">{store.paymentOrderId || '-'}</span>
+   918→          </div>
+   919→          <Separator />
+   920→          <div className="flex justify-between">
+   921→            <span className="text-charcoal-light">Item</span>
+   922→            <span className="font-medium text-charcoal text-right max-w-[60%] truncate">{store.checkoutItem?.name || '-'}</span>
+   923→          </div>
+   924→          <Separator />
+   925→          <div className="flex justify-between">
+   926→            <span className="text-charcoal-light">Jumlah</span>
+   927→            <span className="font-bold text-teal">{store.checkoutItem ? formatPrice(store.checkoutItem.price) : '-'}</span>
+   928→          </div>
+   929→          <Separator />
+   930→          <div className="flex justify-between">
+   931→            <span className="text-charcoal-light">Metode</span>
+   932→            <span className="font-medium text-charcoal">{methodLabel}</span>
+   933→          </div>
+   934→        </div>
+   935→      </motion.div>
+   936→
+   937→      <motion.div
+   938→        initial={mounted ? { opacity: 0 } : false}
+   939→        animate={{ opacity: 1 }}
+   940→        transition={{ delay: 0.75 }}
+   941→        className="flex flex-col sm:flex-row gap-3 max-w-md w-full"
+   942→      >
+   943→        <Button
+   944→          className="flex-1 bg-teal-gradient text-white font-semibold min-h-[48px] rounded-xl hover:opacity-90 shadow-md shadow-teal/20 transition-all duration-200"
+   945→          onClick={() => {
+   946→            store.clearPayment();
+   947→            store.setUserDashTab('pesanan');
+   948→            store.setView('user-dashboard');
+   949→            window.scrollTo({ top: 0, behavior: 'smooth' });
+   950→          }}
+   951→        >
+   952→          <Package className="w-4 h-4 mr-2" />
+   953→          Lihat Pesanan Saya
+   954→        </Button>
+   955→        <Button
+   956→          variant="outline"
+   957→          className="flex-1 border-teal/20 text-teal font-semibold min-h-[48px] rounded-xl hover:bg-teal/5 transition-all duration-200"
+   958→          onClick={() => {
+   959→            store.clearPayment();
+   960→            store.setView('landing');
+   961→            window.scrollTo({ top: 0, behavior: 'smooth' });
+   962→          }}
+   963→        >
+   964→          <Home className="w-4 h-4 mr-2" />
+   965→          Kembali ke Beranda
+   966→        </Button>
+   967→      </motion.div>
+   968→    </motion.div>
+   969→  );
+   970→}
+   971→
+   972→function StepExpired({ mounted }: { mounted: boolean }) {
+   973→  const store = useAppStore();
+   974→
+   975→  return (
+   976→    <motion.div
+   977→      key="step-expired"
+   978→      initial={mounted ? fadeUp.initial : false}
+   979→      animate={fadeUp.animate}
+   980→      exit={fadeUp.exit}
+   981→      transition={fadeUp.transition}
+   982→      className="flex flex-col items-center justify-center min-h-[60vh] px-4"
+   983→    >
+   984→      <motion.div
+   985→        initial={mounted ? { scale: 0.8, opacity: 0 } : false}
+   986→        animate={{ scale: 1, opacity: 1 }}
+   987→        transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
+   988→        className="bg-white rounded-2xl border border-border/40 shadow-sm p-6 sm:p-8 max-w-md w-full text-center"
+   989→      >
+   990→        <motion.div
+   991→          initial={mounted ? { scale: 0 } : false}
+   992→          animate={{ scale: 1 }}
+   993→          transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.2 }}
+   994→          className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-5"
+   995→        >
+   996→          <AlertTriangle className="w-10 h-10 text-red-500" />
+   997→        </motion.div>
+   998→
+   999→        <h2 className="font-serif text-xl sm:text-2xl font-bold text-charcoal mb-3">
+  1000→          Waktu Pembayaran Habis
+  1001→        </h2>
+  1002→        <p className="text-sm text-charcoal-light leading-relaxed mb-6">
+  1003→          Batas waktu pembayaran Anda telah berakhir. Pesanan ini dibatalkan secara otomatis. Anda dapat membuat pesanan baru dengan memilih metode pembayaran yang sama atau berbeda.
+  1004→        </p>
+  1005→
+  1006→        <Button
+  1007→          className="w-full bg-teal-gradient text-white font-semibold min-h-[48px] text-base rounded-xl hover:opacity-90 shadow-md shadow-teal/20 transition-all duration-200"
+  1008→          onClick={() => {
+  1009→            store.setPaymentStep('method');
+  1010→            store.setPaymentMethod(null, null);
+  1011→            store.setVaNumber(null);
+  1012→            store.setPaymentOrderId(null);
+  1013→          }}
+  1014→        >
+  1015→          <Clock className="w-4 h-4 mr-2" />
+  1016→          Coba Lagi
+  1017→        </Button>
+  1018→      </motion.div>
+  1019→    </motion.div>
+  1020→  );
+  1021→}
+  1022→
+  1023→// ─── Main Component ────────────────────────────────────────────────────────────
+  1024→
+  1025→export function PaymentView() {
+  1026→  const mounted = useMotionMounted();
+  1027→  const { checkoutItem, paymentStep } = useAppStore();
+  1028→
+  1029→  // Redirect if no checkout item
+  1030→  useEffect(() => {
+  1031→    if (!checkoutItem) {
+  1032→      useAppStore.getState().setView('landing');
+  1033→    }
+  1034→  }, [checkoutItem]);
+  1035→
+  1036→  if (!checkoutItem) return null;
+  1037→
+  1038→  return (
+  1039→    <div className="min-h-screen bg-gradient-to-b from-cream/50 to-white">
+  1040→      <div className="max-w-lg mx-auto px-4 sm:px-6 py-6 sm:py-10">
+  1041→        {paymentStep === 'method' && <StepMethod mounted={mounted} />}
+  1042→        {paymentStep === 'pay' && <StepPay mounted={mounted} />}
+  1043→        {paymentStep === 'confirm' && <StepConfirm mounted={mounted} />}
+  1044→        {paymentStep === 'success' && <StepSuccess mounted={mounted} />}
+  1045→        {paymentStep === 'expired' && <StepExpired mounted={mounted} />}
+  1046→      </div>
+  1047→    </div>
+  1048→  );
+  1049→}
