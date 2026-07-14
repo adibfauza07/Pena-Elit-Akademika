@@ -1405,3 +1405,22 @@ Stage Summary:
 - Real API-connected order tracking in user dashboard
 - Auto-payment simulation for demo/testing purposes
 - Lint clean, dev server running without errors
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Add receiving bank account info (BTN) to payment gateway
+
+Work Log:
+- Added "Rekening Tujuan Transfer" section to BankTransferInstructions in PaymentView.tsx
+  - Bank: Bank Tabungan Negara (BTN)
+  - No. Rekening: 46401880000840 (with copy button)
+  - Atas Nama: Fazanime Media Teknologi
+- Updated e-wallet fallback instruction text with actual account info
+- Updated QRIS scan description with account info reference
+- Replaced generic "PT PENA ELIT AKADEMIKA" with real account details
+
+Stage Summary:
+- Bank account info now displayed prominently in all bank transfer payment instructions
+- E-wallet and QRIS sections reference the BTN account
+- Lint clean, no errors

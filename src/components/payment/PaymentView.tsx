@@ -365,7 +365,7 @@ function QRCodeDisplay({ orderId }: { orderId: string }) {
       <div className="mt-4 text-center">
         <p className="text-sm font-semibold text-charcoal mb-1">Scan dengan aplikasi pembayaran Anda</p>
         <p className="text-xs text-charcoal-light leading-relaxed max-w-[300px]">
-          Scan dengan <span className="font-medium">GoPay, OVO, DANA, ShopeePay,</span> atau mobile banking manapun
+          Scan dengan <span className="font-medium">GoPay, OVO, DANA, ShopeePay,</span> atau mobile banking manapun. Pembayaran diterima ke rekening <span className="font-medium">BTN 46401880000840</span> a.n. <span className="font-medium">Fazanime Media Teknologi</span>
         </p>
       </div>
     </div>
@@ -407,7 +407,7 @@ function EWalletInstructions({ methodCode }: { methodCode: string }) {
         )) : (
           <li className="flex gap-2.5 text-sm text-charcoal/80">
             <span className="w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" style={{ backgroundColor: brandColor }}>1</span>
-            <span>Buka aplikasi <strong>{appName}</strong> dan lakukan pembayaran ke akun PENA ELIT AKADEMIKA</span>
+            <span>Buka aplikasi <strong>{appName}</strong> dan lakukan pembayaran ke rekening BTN <strong>46401880000840</strong> a.n. <strong>Fazanime Media Teknologi</strong></span>
           </li>
         )}
       </div>
@@ -474,9 +474,41 @@ function BankTransferInstructions({ bankName, vaNumber, brandColor }: { bankName
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-border/40 p-4">
-        <p className="text-xs text-charcoal-light mb-2">Nama Pemilik Rekening</p>
-        <p className="text-base font-semibold text-charcoal">PT PENA ELIT AKADEMIKA</p>
+      {/* Rekening Tujuan */}
+      <div className="bg-gradient-to-br from-teal/[0.04] to-teal/[0.02] rounded-xl p-4 border border-teal/15">
+        <p className="text-xs font-semibold uppercase tracking-wider text-teal-dark mb-3 flex items-center gap-1.5">
+          <Building2 className="w-3.5 h-3.5" />
+          Rekening Tujuan Transfer
+        </p>
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-charcoal-light">Bank</span>
+            <span className="text-sm font-semibold text-charcoal">Bank Tabungan Negara (BTN)</span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-charcoal-light">No. Rekening</span>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-mono font-bold text-charcoal tracking-wide">46401880000840</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText('46401880000840');
+                    toast.success('Nomor rekening berhasil disalin!');
+                  } catch { /* ignore */ }
+                }}
+                className="text-teal hover:text-teal-dark transition-colors"
+                title="Salin nomor rekening"
+              >
+                <Copy className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-charcoal-light">Atas Nama</span>
+            <span className="text-sm font-semibold text-charcoal">Fazanime Media Teknologi</span>
+          </div>
+        </div>
       </div>
 
       <div className="bg-white rounded-xl border border-border/40 p-4">
