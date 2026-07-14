@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { PRICING_DATA } from '@/data/mock-data';
 import { useAppStore } from '@/store/app-store';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useMotionMounted } from '@/lib/motion-context';
 import { Check, Crown, Zap, ArrowRight, Sparkles, CheckCircle2, X, ChevronDown, Info } from 'lucide-react';
 
 type CellValue = string;
@@ -112,6 +113,7 @@ function FloatingDots() {
 }
 
 export function Pricing() {
+  const mounted = useMotionMounted();
   const { setView, user } = useAppStore();
   const [showComparison, setShowComparison] = useState(false);
 
@@ -135,13 +137,13 @@ export function Pricing() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="text-center mb-14"
         >
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={mounted ? { opacity: 0, y: 15 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
@@ -163,7 +165,7 @@ export function Pricing() {
           {PRICING_DATA.map((pkg, i) => (
             <motion.div
               key={pkg.id}
-              initial={{ opacity: 0, y: 30 }}
+              initial={mounted ? { opacity: 0, y: 30 } : false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.15, type: 'spring', stiffness: 100, damping: 20 }}
@@ -212,7 +214,7 @@ export function Pricing() {
                     {pkg.features.map((f, fi) => (
                       <motion.li
                         key={fi}
-                        initial={{ opacity: 0, x: -10 }}
+                        initial={mounted ? { opacity: 0, x: -10 } : false}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: 0.3 + fi * 0.08, duration: 0.3 }}
@@ -258,7 +260,7 @@ export function Pricing() {
 
         {/* Feature Comparison Table Toggle */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.3 }}
@@ -282,7 +284,7 @@ export function Pricing() {
         <AnimatePresence>
           {showComparison && (
             <motion.div
-              initial={{ opacity: 0, height: 0, marginTop: 0 }}
+              initial={mounted ? { opacity: 0, height: 0, marginTop: 0 } : false}
               animate={{ opacity: 1, height: 'auto', marginTop: 32 }}
               exit={{ opacity: 0, height: 0, marginTop: 0 }}
               transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}

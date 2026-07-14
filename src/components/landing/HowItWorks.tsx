@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { useMotionMounted } from '@/lib/motion-context';
 import { Search, FileText, Sparkles, ArrowRight, Check, Trophy, Quote } from 'lucide-react';
 import { useAppStore } from '@/store/app-store';
 import { Button } from '@/components/ui/button';
@@ -37,16 +38,17 @@ const STEPS = [
 const CONFETTI_COLORS = ['#0D9488', '#D4A853', '#14B8A6', '#E8C97A', '#0F766E', '#B8922E'];
 
 function AnimatedCheckmark() {
+  const mounted = useMotionMounted();
   return (
     <motion.div
-      initial={{ scale: 0, rotate: -180 }}
+      initial={mounted ? { scale: 0, rotate: -180 } : false}
       whileInView={{ scale: 1, rotate: 0 }}
       viewport={{ once: true }}
       transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.3 }}
       className="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-400/30"
     >
       <motion.div
-        initial={{ pathLength: 0 }}
+        initial={mounted ? { pathLength: 0 } : false}
         whileInView={{ pathLength: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.4, delay: 0.6 }}
@@ -58,16 +60,25 @@ function AnimatedCheckmark() {
 }
 
 function ConfettiParticles() {
-  const [particles] = useState(() =>
-    Array.from({ length: 12 }, (_, i) => ({
+  const [particles, setParticles] = useState<Array<{id:number;color:string;left:string;delay:number;size:number;rotation:number}>>([]);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const p = Array.from({ length: 12 }, (_, i) => ({
       id: i,
       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
       left: `${15 + Math.random() * 70}%`,
       delay: Math.random() * 0.5,
       size: 4 + Math.random() * 4,
       rotation: Math.random() * 360,
-    }))
-  );
+    }));
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setParticles(p);
+    setMounted(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  if (!mounted) return null;
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -81,7 +92,7 @@ function ConfettiParticles() {
             top: '20%',
             width: p.size,
             height: p.size,
-            borderRadius: Math.random() > 0.5 ? '50%' : '1px',
+            borderRadius: '50%',
             transform: `rotate(${p.rotation}deg)`,
             animationDelay: `${p.delay}s`,
           }}
@@ -92,6 +103,7 @@ function ConfettiParticles() {
 }
 
 export function HowItWorks() {
+  const mounted = useMotionMounted();
   const { setView } = useAppStore();
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -109,13 +121,13 @@ export function HowItWorks() {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="text-center mb-12 lg:mb-20"
         >
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={mounted ? { opacity: 0, y: 15 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
@@ -126,7 +138,7 @@ export function HowItWorks() {
             <div className="h-px w-8 bg-gradient-to-l from-transparent to-teal/30" />
           </motion.div>
           <motion.h2
-            initial={{ opacity: 0, y: 20 }}
+            initial={mounted ? { opacity: 0, y: 20 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
@@ -135,7 +147,7 @@ export function HowItWorks() {
             Cara Kerja Pena Elit
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 15 }}
+            initial={mounted ? { opacity: 0, y: 15 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
@@ -152,7 +164,7 @@ export function HowItWorks() {
             <div className="w-full h-full bg-gradient-to-r from-teal/20 via-teal/40 to-emerald-400/40 rounded-full" />
             <motion.div
               className="absolute inset-y-0 left-0 bg-gradient-to-r from-teal to-emerald-400 rounded-full"
-              initial={{ width: '0%' }}
+              initial={mounted ? { width: '0%' } : false}
               whileInView={{ width: '100%' }}
               viewport={{ once: true }}
               transition={{ duration: 1.5, delay: 0.5, ease: 'easeInOut' }}
@@ -164,7 +176,7 @@ export function HowItWorks() {
             <div className="w-full h-full bg-gradient-to-b from-teal/20 via-teal/40 to-emerald-400/40 rounded-full" />
             <motion.div
               className="absolute top-0 left-0 right-0 bg-gradient-to-b from-teal to-emerald-400 rounded-full"
-              initial={{ height: '0%' }}
+              initial={mounted ? { height: '0%' } : false}
               whileInView={{ height: '100%' }}
               viewport={{ once: true }}
               transition={{ duration: 1.5, delay: 0.5, ease: 'easeInOut' }}
@@ -176,7 +188,7 @@ export function HowItWorks() {
             {STEPS.map((item, i) => (
               <motion.div
                 key={item.step}
-                initial={{ opacity: 0, y: 30 }}
+                initial={mounted ? { opacity: 0, y: 30 } : false}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.12, duration: 0.5 }}
@@ -226,7 +238,7 @@ export function HowItWorks() {
                 {/* Desktop decorative arrow between steps */}
                 {i < STEPS.length - 1 && (
                   <motion.div
-                    initial={{ opacity: 0, x: -5 }}
+                    initial={mounted ? { opacity: 0, x: -5 } : false}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.12 + 0.3 }}
@@ -242,7 +254,7 @@ export function HowItWorks() {
 
         {/* Testimonial Quote */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.5, duration: 0.6 }}
@@ -269,7 +281,7 @@ export function HowItWorks() {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.4 }}

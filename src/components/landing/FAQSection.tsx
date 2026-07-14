@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { useMotionMounted } from '@/lib/motion-context';
 import {
   Accordion,
   AccordionContent,
@@ -191,6 +192,7 @@ const itemVariants = {
 };
 
 export function FAQSection() {
+  const mounted = useMotionMounted();
   const [activeCategory, setActiveCategory] = useState<FAQCategory | 'Semua'>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -218,14 +220,14 @@ export function FAQSection() {
       <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Title */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="text-center mb-10"
         >
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={mounted ? { opacity: 0, y: 15 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
@@ -245,7 +247,7 @@ export function FAQSection() {
 
         {/* Search Input */}
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
+          initial={mounted ? { opacity: 0, y: 15 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
@@ -273,7 +275,7 @@ export function FAQSection() {
 
         {/* Category Tabs */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={mounted ? { opacity: 0, y: 10 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.15 }}
@@ -337,7 +339,7 @@ export function FAQSection() {
                 ))
               ) : (
                 <motion.div
-                  initial={{ opacity: 0 }}
+                  initial={mounted ? { opacity: 0 } : false}
                   animate={{ opacity: 1 }}
                   className="py-12 text-center"
                 >

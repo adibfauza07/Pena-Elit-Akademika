@@ -306,11 +306,11 @@ export function AdminDashboard() {
                       </div>
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-muted-foreground">Email Kontak</label>
-                        <Input defaultValue="info@penaelit.co.id" className="input-premium bg-cream/30" />
+                        <Input defaultValue="adibfauza07@gmail.com" className="input-premium bg-cream/30" />
                       </div>
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-muted-foreground">No. WhatsApp</label>
-                        <Input defaultValue="+62 812-3456-7890" className="input-premium bg-cream/30" />
+                        <Input defaultValue="081770450775" className="input-premium bg-cream/30" />
                       </div>
                       <Button className="w-full sm:w-auto bg-teal hover:bg-teal-dark text-white font-semibold shadow-md shadow-teal/20 hover:shadow-lg hover:shadow-teal/25 transition-all duration-200">Simpan</Button>
                     </CardContent>

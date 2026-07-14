@@ -50,7 +50,7 @@ const sections = [
     content: [
       'Sebagai pengguna, Anda memiliki beberapa hak terkait data pribadi Anda sesuai dengan peraturan perundang-undangan yang berlaku. Anda berhak untuk mengakses dan memperoleh salinan data pribadi Anda yang kami simpan, meminta perbaikan atau pembaruan data yang tidak akurat atau tidak lengkap.',
       'Anda juga berhak untuk meminta penghapusan data pribadi Anda dari sistem kami, kecuali jika penyimpanan data tersebut diperlukan untuk memenuhi kewajiban hukum, penyelesaian sengketa, atau pelaksanaan perjanjian. Anda dapat menarik persetujuan yang sebelumnya telah diberikan kapan saja, dan kami akan menghentikan pemrosesan data yang bergantung pada persetujuan tersebut.',
-      'Untuk mengajukan permintaan terkait hak-hak Anda, silakan hubungi tim Perlindungan Data kami melalui email privasi@penaelit.co.id. Kami akan merespons permintaan Anda dalam waktu paling lambat 14 hari kerja.',
+      'Untuk mengajukan permintaan terkait hak-hak Anda, silakan hubungi tim Perlindungan Data kami melalui email adibfauza07@gmail.com. Kami akan merespons permintaan Anda dalam waktu paling lambat 14 hari kerja.',
     ],
   },
   {
@@ -85,7 +85,7 @@ const sections = [
     title: 'Hubungi Kami',
     content: [
       'Jika Anda memiliki pertanyaan, keluhan, atau permintaan terkait Kebijakan Privasi ini atau praktik penanganan data pribadi kami, silakan hubungi kami melalui informasi kontak berikut:',
-      'Tim Perlindungan Data — Pena Elit Akademika\nEmail: privasi@penaelit.co.id\nTelepon: +62 812-3456-7890\nAlamat: Jakarta Selatan, Indonesia',
+      'Tim Perlindungan Data — Pena Elit Akademika\nEmail: adibfauza07@gmail.com\nTelepon: 081770450775\nAlamat: Kp. Sukarata, Cipaisan, Purwakarta, Jawa Barat - 41113',
       'Kami berkomitmen untuk menanggap setiap pertanyaan atau permintaan Anda dengan serius dan akan berusaha memberikan respons yang komprehensif dalam waktu 14 hari kerja.',
     ],
   },

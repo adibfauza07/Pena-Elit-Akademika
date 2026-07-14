@@ -388,13 +388,13 @@ export async function POST() {
         value:
           "Layanan akademik premium untuk mahasiswa Indonesia - Templat Skripsi, Konsultasi, dan AI Generator Judul",
       },
-      { key: "site_email", value: "info@penaelit.com" },
-      { key: "site_phone", value: "0812-3456-7890" },
-      { key: "site_whatsapp", value: "6281234567890" },
+      { key: "site_email", value: "adibfauza07@gmail.com" },
+      { key: "site_phone", value: "081770450775" },
+      { key: "site_whatsapp", value: "6281770450775" },
       {
         key: "site_address",
         value:
-          "Jl. Akademika No. 42, Gedung Pena Elit Lt. 3, Jakarta Selatan 12345",
+          "Kp. Sukarata, Cipaisan, Purwakarta, Jawa Barat - 41113",
       },
       {
         key: "site_instagram",

@@ -94,7 +94,7 @@ export function LoginForm() {
 
   const handleForgotPassword = () => {
     toast.info('Fitur reset password akan segera tersedia', {
-      description: 'Hubungi support@penaelit.co.id untuk bantuan sementara.',
+      description: 'Hubungi adibfauza07@gmail.com untuk bantuan sementara.',
       duration: 4000,
     });
   };

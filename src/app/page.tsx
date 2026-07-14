@@ -37,11 +37,13 @@ import { BlogDetailView } from '@/components/blog/BlogDetailView';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, GraduationCap, Award, BookOpen, Star, Mail, Zap, Clock, TrendingUp, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { MotionMountedProvider, useMotionMounted } from '@/lib/motion-context';
 import { toast } from 'sonner';
 
 function CTASection() {
   const { setView } = useAppStore();
+  const mounted = useMotionMounted();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -73,7 +75,7 @@ function CTASection() {
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
@@ -139,7 +141,7 @@ function CTASection() {
               </form>
             ) : (
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={mounted ? { opacity: 0, scale: 0.95 } : false}
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex items-center justify-center gap-2 text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 rounded-xl py-3 px-6"
               >
@@ -160,7 +162,7 @@ function CTASection() {
             ].map((item, i) => (
               <motion.div
                 key={item.label}
-                initial={{ opacity: 0, y: 15 }}
+                initial={mounted ? { opacity: 0, y: 15 } : false}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
@@ -199,6 +201,7 @@ const pageTransitionVariants = {
 
 export default function Home() {
   const { currentView, viewDirection } = useAppStore();
+  const mounted = useMotionMounted();
 
   const isDashboard = currentView === 'user-dashboard' || currentView === 'admin-dashboard';
   const isAuth = currentView === 'login' || currentView === 'register';
@@ -238,6 +241,7 @@ export default function Home() {
   };
 
   return (
+    <MotionMountedProvider>
     <div className="min-h-screen flex flex-col">
       {!isAuth && !isDashboard && <Header />}
 
@@ -247,7 +251,7 @@ export default function Home() {
             key={currentView}
             custom={viewDirection}
             variants={pageTransitionVariants}
-            initial="enter"
+            initial={mounted ? 'enter' : false}
             animate="center"
             exit="exit"
             transition={{
@@ -270,5 +274,6 @@ export default function Home() {
       <CookieConsent />
       <OnboardingModal />
     </div>
+    </MotionMountedProvider>
   );
 }

@@ -7,7 +7,7 @@ import { useAppStore } from '@/store/app-store';
 import { AnimatePresence, motion } from 'framer-motion';
 
 const WA_LINK =
-  'https://wa.me/6281234567890?text=Halo%20Pena%20Elit%20Akademika%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20Anda.';
+  'https://wa.me/6281770450775?text=Halo%20Pena%20Elit%20Akademika%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20Anda.';
 
 export function WhatsAppButton() {
   const { currentView } = useAppStore();

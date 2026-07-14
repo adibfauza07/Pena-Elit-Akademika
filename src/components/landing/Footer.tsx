@@ -174,15 +174,15 @@ export function Footer() {
             <ul className="space-y-3.5">
               <li className="flex items-start gap-3 text-sm text-white/60">
                 <Mail className="w-4 h-4 mt-0.5 text-gold shrink-0" />
-                <span>info@penaelit.co.id</span>
+                <span>adibfauza07@gmail.com</span>
               </li>
               <li className="flex items-start gap-3 text-sm text-white/60">
                 <Phone className="w-4 h-4 mt-0.5 text-gold shrink-0" />
-                <span>+62 812-3456-7890</span>
+                <span>081770450775</span>
               </li>
               <li className="flex items-start gap-3 text-sm text-white/60">
                 <MapPin className="w-4 h-4 mt-0.5 text-gold shrink-0" />
-                <span>Jakarta Selatan, Indonesia</span>
+                <span>Kp. Sukarata, Cipaisan, Purwakarta, Jawa Barat - 41113</span>
               </li>
             </ul>
           </div>

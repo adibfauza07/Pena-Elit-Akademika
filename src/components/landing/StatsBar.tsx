@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { useMotionMounted } from '@/lib/motion-context';
 import { Users, Building2, FileText, ThumbsUp } from 'lucide-react';
 
 const STATS = [
@@ -78,6 +79,7 @@ function StatCounter({
   index: number;
   isInView: boolean;
 }) {
+  const mounted = useMotionMounted();
   const staggerDelay = index * 250; // 0ms, 250ms, 500ms, 750ms
   const [hasStarted, setHasStarted] = useState(false);
 
@@ -92,7 +94,7 @@ function StatCounter({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24, scale: 0.92 }}
+      initial={mounted ? { opacity: 0, y: 24, scale: 0.92 } : false}
       animate={
         isInView
           ? { opacity: 1, y: 0, scale: 1 }
@@ -143,7 +145,7 @@ function StatCounter({
           {hasStarted && !isCounting && (
             <motion.span
               className="absolute inset-0 rounded-md bg-gold/[0.06] blur-sm"
-              initial={{ opacity: 0.8 }}
+              initial={mounted ? { opacity: 0.8 } : false}
               animate={{ opacity: [0.8, 0, 0.8] }}
               transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
             />

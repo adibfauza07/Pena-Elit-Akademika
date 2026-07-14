@@ -5,13 +5,17 @@ import { useAppStore } from '@/store/app-store';
 import Image from 'next/image';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Sparkles, ShieldCheck, Headphones, Gift } from 'lucide-react';
-import { useMemo, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useMotionMounted } from '@/lib/motion-context';
 
 function FloatingParticles() {
-  const particles = useMemo(() => {
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const [particles, setParticles] = useState<Array<{id:number;x:number;y:number;size:number;duration:number;delay:number;opacity:number}>>([]);
+
+  useEffect(() => {
+    const isMobile = window.innerWidth < 768;
     const count = isMobile ? 8 : 18;
-    return Array.from({ length: count }, (_, i) => ({
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setParticles(Array.from({ length: count }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
@@ -19,8 +23,11 @@ function FloatingParticles() {
       duration: Math.random() * 8 + 10,
       delay: Math.random() * 5,
       opacity: Math.random() * 0.3 + 0.1,
-    }));
+    })));
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
+
+  if (particles.length === 0) return null;
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -116,9 +123,10 @@ function GeometricDecoration() {
 
 export function Hero() {
   const { setView } = useAppStore();
+  const mounted = useMotionMounted();
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden">
+    <section className="relative min-h-screen flex items-center overflow-hidden lg:items-start lg:pt-28">
       {/* Background */}
       <div className="absolute inset-0">
         <Image
@@ -148,11 +156,11 @@ export function Hero() {
         <div className="max-w-3xl lg:max-w-[52rem]">
           {/* Top badge */}
           <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
+            initial={mounted ? { opacity: 0, y: 30, scale: 0.95 } : false}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="inline-flex items-center gap-2.5 bg-white/[0.07] backdrop-blur-md border border-white/[0.12] rounded-full px-5 py-2.5 mb-8 shadow-lg shadow-black/10">
+            <div className="inline-flex items-center gap-2.5 bg-white/[0.07] backdrop-blur-md border border-white/[0.12] rounded-full px-5 py-2.5 mb-3 shadow-lg shadow-black/10">
               <div className="relative">
                 <Sparkles className="w-4 h-4 text-gold" />
                 <motion.div
@@ -169,7 +177,7 @@ export function Hero() {
 
           {/* Headline */}
           <motion.h1
-            initial={{ opacity: 0, y: 30 }}
+            initial={mounted ? { opacity: 0, y: 30 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="font-serif text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white leading-[1.08] mb-5 tracking-tight"
@@ -180,7 +188,7 @@ export function Hero() {
 
           {/* Subheadline with typing cursor effect */}
           <motion.p
-            initial={{ opacity: 0, y: 30 }}
+            initial={mounted ? { opacity: 0, y: 30 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="text-sm sm:text-base lg:text-lg text-white/65 leading-relaxed mb-10 max-w-2xl"
@@ -191,7 +199,7 @@ export function Hero() {
 
           {/* CTA Buttons */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={mounted ? { opacity: 0, y: 30 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center"
@@ -217,7 +225,7 @@ export function Hero() {
                 size="lg"
                 variant="outline"
                 onClick={() => { setView('consultation'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className="border-white/25 text-white hover:bg-white/[0.08] hover:text-white hover:border-white/40 text-sm sm:text-base font-semibold px-7 sm:px-9 py-[1.35rem] sm:py-6 backdrop-blur-md w-full sm:w-auto justify-center shadow-lg shadow-black/10 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] rounded-xl relative z-10"
+                className="bg-transparent border-white/25 text-white hover:bg-white/[0.08] hover:text-white hover:border-white/40 text-sm sm:text-base font-semibold px-7 sm:px-9 py-[1.35rem] sm:py-6 backdrop-blur-md w-full sm:w-auto justify-center shadow-lg shadow-black/10 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] rounded-xl relative z-10"
               >
                 Jadwalkan Konsultasi
               </Button>
@@ -226,10 +234,10 @@ export function Hero() {
 
           {/* Trust indicators - pill badges with icons */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={mounted ? { opacity: 0, y: 20 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-12 sm:mt-14 flex flex-wrap items-center gap-3"
+            className="mt-16 sm:mt-20 lg:mt-20 flex flex-wrap items-center gap-3 sm:gap-4"
           >
             {[
               { icon: Gift, label: 'Gratis Konsultasi Awal' },
@@ -238,12 +246,12 @@ export function Hero() {
             ].map((item, i) => (
               <motion.div
                 key={item.label}
-                initial={{ opacity: 0, x: -10 }}
+                initial={mounted ? { opacity: 0, x: -10 } : false}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.9 + i * 0.12 }}
-                className="inline-flex items-center gap-2 bg-white/[0.06] backdrop-blur-sm border border-white/[0.1] rounded-full px-4 py-2 text-white/70 text-xs sm:text-sm hover:bg-white/[0.1] hover:text-white/90 transition-all duration-300 cursor-default"
+                className="inline-flex items-center gap-2.5 bg-white/[0.06] backdrop-blur-sm border border-white/[0.1] rounded-full px-5 py-2.5 text-white/70 text-xs sm:text-sm hover:bg-white/[0.1] hover:text-white/90 transition-all duration-300 cursor-default"
               >
-                <item.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400/80" />
+                <item.icon className="w-4 h-4 text-emerald-400/80" />
                 <span className="font-medium">{item.label}</span>
               </motion.div>
             ))}

@@ -1,0 +1,784 @@
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[error] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+%s%s https://react.dev/link/hydration-mismatch 
+
+  ...
+    <Home params={Promise} searchParams={Promise}>
+      <div className="min-h-scre...">
+        <Header>
+        <main className="flex-1">
+          <AnimatePresence mode="wait" custom={1}>
+            <PresenceChild isPresent={true} initial={undefined} custom={1} presenceAffectsLayout={true} mode="wait" ...>
+              <motion.div custom={1} variants={{...}} initial="enter" animate="center" exit="exit" transition={{...}}>
+                <div style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+                  <Hero>
+                    <section className="relative m...">
+                      <div>
+                      <FloatingParticles>
+                        <div className="absolute i...">
+                          <motion.div className="absolute r..." style={{left:"72.2...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "72.20222481475997%"
+-                               left: "11.8523%"
++                               top: "23.599963729003214%"
+-                               top: "19.1887%"
++                               width: 4.212530588059394
+-                               width: "3.27391px"
++                               height: 4.212530588059394
+-                               height: "3.27391px"
++                               background: "rgba(212, 168, 83, 0.6)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(212, 168, 83, 0.6)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"81.7...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "81.77898129384262%"
+-                               left: "49.6464%"
++                               top: "73.45810025915466%"
+-                               top: "35.2135%"
++                               width: 2.156884842383664
+-                               width: "2.24153px"
++                               height: 2.156884842383664
+-                               height: "2.24153px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"14.5...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "14.55637684527229%"
+-                               left: "16.7958%"
++                               top: "6.470523379354853%"
+-                               top: "37.1524%"
++                               width: 2.340040741450277
+-                               width: "4.45159px"
++                               height: 2.340040741450277
+-                               height: "4.45159px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"44.3...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "44.305409778762105%"
+-                               left: "8.63832%"
++                               top: "83.15435432196765%"
+-                               top: "99.9888%"
++                               width: 2.408496982341116
+-                               width: "2.05486px"
++                               height: 2.408496982341116
+-                               height: "2.05486px"
++                               background: "rgba(212, 168, 83, 0.6)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(212, 168, 83, 0.6)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"12.8...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "12.882263729748743%"
+-                               left: "42.0102%"
++                               top: "82.15954228591288%"
+-                               top: "65.7078%"
++                               width: 2.3955194930221535
+-                               width: "2.70588px"
++                               height: 2.3955194930221535
+-                               height: "2.70588px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"38.8...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "38.80384366327445%"
+-                               left: "24.6985%"
++                               top: "19.64648533669473%"
+-                               top: "81.7556%"
++                               width: 4.059452738997458
+-                               width: "4.24829px"
++                               height: 4.059452738997458
+-                               height: "4.24829px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"80.2...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "80.29501214470775%"
+-                               left: "50.0147%"
++                               top: "14.107574724577743%"
+-                               top: "40.3405%"
++                               width: 2.3300545278235
+-                               width: "2.21967px"
++                               height: 2.3300545278235
+-                               height: "2.21967px"
++                               background: "rgba(212, 168, 83, 0.6)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(212, 168, 83, 0.6)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"7.54...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "7.547075948597959%"
+-                               left: "2.84339%"
++                               top: "73.70602850698951%"
+-                               top: "85.7751%"
++                               width: 2.29356919038504
+-                               width: "2.12704px"
++                               height: 2.29356919038504
+-                               height: "2.12704px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"23.1...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "23.10832770191632%"
+-                               left: "92.0138%"
++                               top: "45.01009847114915%"
+-                               top: "12.8983%"
++                               width: 2.2366413118368067
+-                               width: "2.9474px"
++                               height: 2.2366413118368067
+-                               height: "2.9474px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"46.9...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "46.957947185188054%"
+-                               left: "95.5059%"
++                               top: "34.16927558474963%"
+-                               top: "61.7129%"
++                               width: 1.5234369646038366
+-                               width: "3.80656px"
++                               height: 1.5234369646038366
+-                               height: "3.80656px"
++                               background: "rgba(212, 168, 83, 0.6)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(212, 168, 83, 0.6)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"68.9...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "68.97887607761137%"
+-                               left: "94.4423%"
++                               top: "49.91456732192824%"
+-                               top: "40.1243%"
++                               width: 2.383786078949666
+-                               width: "2.5304px"
++                               height: 2.383786078949666
+-                               height: "2.5304px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"44.5...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "44.55485993852029%"
+-                               left: "50.5546%"
++                               top: "64.20024393648656%"
+-                               top: "22.4164%"
++                               width: 3.367422075006291
+-                               width: "3.84309px"
++                               height: 3.367422075006291
+-                               height: "3.84309px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"6.04...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "6.047227703934732%"
+-                               left: "23.9784%"
++                               top: "90.86236755928837%"
+-                               top: "38.3347%"
++                               width: 3.178314290761039
+-                               width: "3.72835px"
++                               height: 3.178314290761039
+-                               height: "3.72835px"
++                               background: "rgba(212, 168, 83, 0.6)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(212, 168, 83, 0.6)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"1.52...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "1.5224483913056752%"
+-                               left: "98.9121%"
++                               top: "6.107530564604402%"
+-                               top: "36.2794%"
++                               width: 2.4608296933227596
+-                               width: "3.5928px"
++                               height: 2.4608296933227596
+-                               height: "3.5928px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"40.9...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "40.90171432182794%"
+-                               left: "38.92%"
++                               top: "96.4449686870955%"
+-                               top: "63.5621%"
++                               width: 1.7271027021462058
+-                               width: "1.95656px"
++                               height: 1.7271027021462058
+-                               height: "1.95656px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"55.9...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "55.95173229930674%"
+-                               left: "77.2736%"
++                               top: "38.3243356305732%"
+-                               top: "64.2252%"
++                               width: 2.4452487566375143
+-                               width: "1.65504px"
++                               height: 2.4452487566375143
+-                               height: "1.65504px"
++                               background: "rgba(212, 168, 83, 0.6)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(212, 168, 83, 0.6)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"75.1...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "75.19785288151071%"
+-                               left: "14.9%"
++                               top: "7.272716436625803%"
+-                               top: "55.9917%"
++                               width: 2.113281325031415
+-                               width: "1.89191px"
++                               height: 2.113281325031415
+-                               height: "1.89191px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                          <motion.div className="absolute r..." style={{left:"69.9...", ...}} ...>
+                            <div
+                              className="absolute rounded-full"
+                              style={{
++                               left: "69.99706807656926%"
+-                               left: "26.7798%"
++                               top: "82.19950390317192%"
+-                               top: "26.905%"
++                               width: 3.635506404713583
+-                               width: "1.70943px"
++                               height: 3.635506404713583
+-                               height: "1.70943px"
++                               background: "rgba(255, 255, 255, 0.4)"
+-                               background-image: "initial"
+-                               background-position-x: "initial"
+-                               background-position-y: "initial"
+-                               background-size: "initial"
+-                               background-repeat: "initial"
+-                               background-attachment: "initial"
+-                               background-origin: "initial"
+-                               background-clip: "initial"
+-                               background-color: "rgba(255, 255, 255, 0.4)"
+                              }}
+                              ref={function useMotionRef.useCallback}
+                            >
+                      ...
+                  <StatsBar>
+                  <Features>
+                  ...
+                    <div className="grid grid-...">
+                      <motion.div>
+                      <motion.div>
+                      <motion.div>
+                      <motion.div initial={{opacity:0,y:30}} whileInView={{opacity:1,y:0}} viewport={{once:true}} ...>
+                        <div className="relative" style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+                          <div className="relative b...">
+                            <ConfettiParticles>
+                              <div className="absolute i...">
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#0D9488"
++                                   left: "19.464946071575636%"
+-                                   left: "27.3921%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 6.063736009858305
+-                                   width: "6.76016px"
++                                   height: 6.063736009858305
+-                                   height: "6.76016px"
++                                   borderRadius: "50%"
++                                   transform: "rotate(243.58699252919644deg)"
+-                                   transform: "rotate(186.226deg)"
++                                   animationDelay: "0.23462035478363863s"
+-                                   background-color: "rgb(13, 148, 136)"
+-                                   border-top-left-radius: "50%"
+-                                   border-top-right-radius: "50%"
+-                                   border-bottom-right-radius: "50%"
+-                                   border-bottom-left-radius: "50%"
+-                                   animation-delay: "0.363535s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#D4A853"
++                                   left: "69.37149327397154%"
+-                                   left: "60.4034%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 5.101900837433476
+-                                   width: "7.65444px"
++                                   height: 5.101900837433476
+-                                   height: "7.65444px"
++                                   borderRadius: "50%"
++                                   transform: "rotate(71.09313278837669deg)"
+-                                   transform: "rotate(315.339deg)"
++                                   animationDelay: "0.2115965840903501s"
+-                                   background-color: "rgb(212, 168, 83)"
+-                                   border-top-left-radius: "1px"
+-                                   border-top-right-radius: "1px"
+-                                   border-bottom-right-radius: "1px"
+-                                   border-bottom-left-radius: "1px"
+-                                   animation-delay: "0.261023s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#14B8A6"
++                                   left: "47.13050648471421%"
+-                                   left: "26.2026%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 5.983226372829279
+-                                   width: "5.56463px"
++                                   height: 5.983226372829279
+-                                   height: "5.56463px"
++                                   borderRadius: "1px"
++                                   transform: "rotate(147.95725284478806deg)"
+-                                   transform: "rotate(248.194deg)"
++                                   animationDelay: "0.09957187640568477s"
+-                                   background-color: "rgb(20, 184, 166)"
+-                                   border-top-left-radius: "50%"
+-                                   border-top-right-radius: "50%"
+-                                   border-bottom-right-radius: "50%"
+-                                   border-bottom-left-radius: "50%"
+-                                   animation-delay: "0.244078s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#E8C97A"
++                                   left: "81.11749961197874%"
+-                                   left: "61.431%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 7.125533599114735
+-                                   width: "7.3171px"
++                                   height: 7.125533599114735
+-                                   height: "7.3171px"
++                                   borderRadius: "50%"
++                                   transform: "rotate(245.40591092918763deg)"
+-                                   transform: "rotate(157.232deg)"
++                                   animationDelay: "0.32897749936608317s"
+-                                   background-color: "rgb(232, 201, 122)"
+-                                   border-top-left-radius: "1px"
+-                                   border-top-right-radius: "1px"
+-                                   border-bottom-right-radius: "1px"
+-                                   border-bottom-left-radius: "1px"
+-                                   animation-delay: "0.281889s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#0F766E"
++                                   left: "76.4228781178036%"
+-                                   left: "73.1173%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 6.528289956205587
+-                                   width: "6.90851px"
++                                   height: 6.528289956205587
+-                                   height: "6.90851px"
++                                   borderRadius: "50%"
++                                   transform: "rotate(92.28502618457065deg)"
+-                                   transform: "rotate(349.222deg)"
++                                   animationDelay: "0.13034396579586305s"
+-                                   background-color: "rgb(15, 118, 110)"
+-                                   border-top-left-radius: "1px"
+-                                   border-top-right-radius: "1px"
+-                                   border-bottom-right-radius: "1px"
+-                                   border-bottom-left-radius: "1px"
+-                                   animation-delay: "0.0523483s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#B8922E"
++                                   left: "35.5007860813048%"
+-                                   left: "47.4864%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 7.040655766911277
+-                                   width: "4.30424px"
++                                   height: 7.040655766911277
+-                                   height: "4.30424px"
++                                   borderRadius: "50%"
++                                   transform: "rotate(192.30511859324787deg)"
+-                                   transform: "rotate(190.457deg)"
++                                   animationDelay: "0.006310208099345849s"
+-                                   background-color: "rgb(184, 146, 46)"
+-                                   border-top-left-radius: "50%"
+-                                   border-top-right-radius: "50%"
+-                                   border-bottom-right-radius: "50%"
+-                                   border-bottom-left-radius: "50%"
+-                                   animation-delay: "0.472316s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#0D9488"
++                                   left: "48.35646842118852%"
+-                                   left: "30.9269%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 7.411395154945479
+-                                   width: "5.57613px"
++                                   height: 7.411395154945479
+-                                   height: "5.57613px"
++                                   borderRadius: "1px"
++                                   transform: "rotate(4.05694068222171deg)"
+-                                   transform: "rotate(168.027deg)"
++                                   animationDelay: "0.01111430995027507s"
+-                                   background-color: "rgb(13, 148, 136)"
+-                                   border-top-left-radius: "50%"
+-                                   border-top-right-radius: "50%"
+-                                   border-bottom-right-radius: "50%"
+-                                   border-bottom-left-radius: "50%"
+-                                   animation-delay: "0.239271s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#D4A853"
++                                   left: "16.66781933032626%"
+-                                   left: "46.7168%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 6.623679660466429
+-                                   width: "6.6463px"
++                                   height: 6.623679660466429
+-                                   height: "6.6463px"
++                                   borderRadius: "1px"
++                                   transform: "rotate(93.6240431080648deg)"
+-                                   transform: "rotate(51.1958deg)"
++                                   animationDelay: "0.22875730317273707s"
+-                                   background-color: "rgb(212, 168, 83)"
+-                                   border-top-left-radius: "50%"
+-                                   border-top-right-radius: "50%"
+-                                   border-bottom-right-radius: "50%"
+-                                   border-bottom-left-radius: "50%"
+-                                   animation-delay: "0.406285s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#14B8A6"
++                                   left: "60.60140019368322%"
+-                                   left: "83.7138%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 7.741666107729165
+-                                   width: "6.52753px"
++                                   height: 7.741666107729165
+-                                   height: "6.52753px"
++                                   borderRadius: "1px"
++                                   transform: "rotate(349.17240827142274deg)"
+-                                   transform: "rotate(46.1171deg)"
++                                   animationDelay: "0.40412782348097703s"
+-                                   background-color: "rgb(20, 184, 166)"
+-                                   border-top-left-radius: "50%"
+-                                   border-top-right-radius: "50%"
+-                                   border-bottom-right-radius: "50%"
+-                                   border-bottom-left-radius: "50%"
+-                                   animation-delay: "0.107666s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#E8C97A"
++                                   left: "56.74749330900145%"
+-                                   left: "62.4129%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 5.819280450010067
+-                                   width: "6.48054px"
++                                   height: 5.819280450010067
+-                                   height: "6.48054px"
++                                   borderRadius: "50%"
++                                   transform: "rotate(67.89661790784949deg)"
+-                                   transform: "rotate(345.431deg)"
++                                   animationDelay: "0.4919229876881583s"
+-                                   background-color: "rgb(232, 201, 122)"
+-                                   border-top-left-radius: "50%"
+-                                   border-top-right-radius: "50%"
+-                                   border-bottom-right-radius: "50%"
+-                                   border-bottom-left-radius: "50%"
+-                                   animation-delay: "0.308207s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#0F766E"
++                                   left: "40.6257110333301%"
+-                                   left: "78.65%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 6.404016763649095
+-                                   width: "5.51319px"
++                                   height: 6.404016763649095
+-                                   height: "5.51319px"
++                                   borderRadius: "1px"
++                                   transform: "rotate(355.669209651333deg)"
+-                                   transform: "rotate(116.083deg)"
++                                   animationDelay: "0.022256347701226642s"
+-                                   background-color: "rgb(15, 118, 110)"
+-                                   border-top-left-radius: "1px"
+-                                   border-top-right-radius: "1px"
+-                                   border-bottom-right-radius: "1px"
+-                                   border-bottom-left-radius: "1px"
+-                                   animation-delay: "0.405973s"
+                                  }}
+                                >
+                                <div
+                                  className="confetti-particle"
+                                  style={{
++                                   backgroundColor: "#B8922E"
++                                   left: "73.15764672568125%"
+-                                   left: "16.6636%"
++                                   top: "20%"
+-                                   top: "20%"
++                                   width: 6.362666867626853
+-                                   width: "7.17798px"
++                                   height: 6.362666867626853
+-                                   height: "7.17798px"
++                                   borderRadius: "1px"
++                                   transform: "rotate(265.5191108790914deg)"
+-                                   transform: "rotate(30.6921deg)"
++                                   animationDelay: "0.04948680264596916s"
+-                                   background-color: "rgb(184, 146, 46)"
+-                                   border-top-left-radius: "50%"
+-                                   border-top-right-radius: "50%"
+-                                   border-bottom-right-radius: "50%"
+-                                   border-bottom-left-radius: "50%"
+-                                   animation-delay: "0.177891s"
+                                  }}
+                                >
+                            ...
+                  ...
+        ...
+
+[warning] Please ensure that the container has a non-static position, like 'relative', 'fixed', or 'absolute' to ensure scroll offset is calculated correctly.

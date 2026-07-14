@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MAJORS_DATA } from '@/data/mock-data';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useMotionMounted } from '@/lib/motion-context';
 import { Sparkles, Loader2, Copy, BookmarkPlus, Lightbulb, CheckCircle, Wand2 } from 'lucide-react';
 import { useAppStore } from '@/store/app-store';
 
@@ -16,6 +17,7 @@ interface GeneratedTitle {
 }
 
 export function AISection() {
+  const mounted = useMotionMounted();
   const { setView, user } = useAppStore();
   const [major, setMajor] = useState('');
   const [specialization, setSpecialization] = useState('');
@@ -76,7 +78,7 @@ export function AISection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-12">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={mounted ? { opacity: 0, y: 20 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
@@ -94,7 +96,7 @@ export function AISection() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={mounted ? { opacity: 0, y: 30 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
@@ -166,7 +168,7 @@ export function AISection() {
                 <AnimatePresence>
                   {loading && (
                     <motion.div
-                      initial={{ opacity: 0 }}
+                      initial={mounted ? { opacity: 0 } : false}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       className="flex items-center justify-center gap-3 mt-4"
@@ -201,7 +203,7 @@ export function AISection() {
                     {results.slice(0, 3).map((item, i) => (
                       <motion.div
                         key={i}
-                        initial={{ opacity: 0, x: -20 }}
+                        initial={mounted ? { opacity: 0, x: -20 } : false}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.1, type: 'spring', stiffness: 120, damping: 20 }}
                         className="result-card p-4 rounded-xl bg-white/80 backdrop-blur-sm"

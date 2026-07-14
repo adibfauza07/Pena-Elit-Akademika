@@ -4,10 +4,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/store/app-store';
 import { motion } from 'framer-motion';
+import { useMotionMounted } from '@/lib/motion-context';
 import { cn } from '@/lib/utils';
 import { FileText, Pencil, ArrowRight, CheckCircle2, Sparkles, BookOpen, Star, Shield, Diamond } from 'lucide-react';
 
 export function Features() {
+  const mounted = useMotionMounted();
   const { setView } = useAppStore();
 
   const mainFeatures = [
@@ -56,7 +58,7 @@ export function Features() {
         {/* Section Title with decorative elements */}
         <div className="text-center mb-12 lg:mb-20">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={mounted ? { opacity: 0, y: 20 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
@@ -68,7 +70,7 @@ export function Features() {
             </div>
           </motion.div>
           <motion.h2
-            initial={{ opacity: 0, y: 20 }}
+            initial={mounted ? { opacity: 0, y: 20 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
@@ -77,7 +79,7 @@ export function Features() {
             Layanan Premium Kami
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 15 }}
+            initial={mounted ? { opacity: 0, y: 15 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -92,7 +94,7 @@ export function Features() {
           {mainFeatures.map((feature, i) => (
             <motion.div
               key={feature.title}
-              initial={{ opacity: 0, y: 30 }}
+              initial={mounted ? { opacity: 0, y: 30 } : false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.15, duration: 0.6 }}
@@ -156,7 +158,7 @@ export function Features() {
 
         {/* Extra Services Grid */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={mounted ? { opacity: 0, y: 25 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
@@ -175,7 +177,7 @@ export function Features() {
               {extraServices.map((service, i) => (
                 <motion.button
                   key={service.title}
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={mounted ? { opacity: 0, y: 15 } : false}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08, duration: 0.4 }}

@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TESTIMONIALS_DATA } from '@/data/mock-data';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useMotionMounted } from '@/lib/motion-context';
 import { Star, ChevronLeft, ChevronRight, Diamond } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import type { Testimonial } from '@/types';
@@ -62,6 +63,7 @@ const slideVariants = {
 /*  Individual Testimonial Card                                        */
 /* ------------------------------------------------------------------ */
 function TestimonialCard({ testimonial: t }: { testimonial: Testimonial }) {
+  const mounted = useMotionMounted();
   return (
     <Card className="h-full bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-400 overflow-hidden border-0 group relative">
       {/* Gradient left border accent */}
@@ -73,7 +75,7 @@ function TestimonialCard({ testimonial: t }: { testimonial: Testimonial }) {
       {/* Animated quote mark decorative element */}
       <motion.div
         className="absolute top-3 right-4 z-[2] pointer-events-none select-none"
-        initial={{ opacity: 0, scale: 0.8 }}
+        initial={mounted ? { opacity: 0, scale: 0.8 } : false}
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6, delay: 0.2 }}
@@ -109,7 +111,7 @@ function TestimonialCard({ testimonial: t }: { testimonial: Testimonial }) {
           {Array.from({ length: 5 }).map((_, si) => (
             <motion.div
               key={si}
-              initial={{ opacity: 0, scale: 0 }}
+              initial={mounted ? { opacity: 0, scale: 0 } : false}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 + si * 0.08, duration: 0.3, ease: 'easeOut' }}
@@ -152,6 +154,7 @@ function TestimonialCard({ testimonial: t }: { testimonial: Testimonial }) {
 /*  Main Testimonials Section                                          */
 /* ------------------------------------------------------------------ */
 export function Testimonials() {
+  const mounted = useMotionMounted();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -220,7 +223,7 @@ export function Testimonials() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* -------- Section Header with Diamond decorator -------- */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
@@ -242,7 +245,7 @@ export function Testimonials() {
 
         {/* -------- Carousel -------- */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={mounted ? { opacity: 0, y: 30 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="max-w-6xl mx-auto relative"
@@ -309,7 +312,7 @@ export function Testimonials() {
 
         {/* -------- University Logos -------- */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="mt-16 text-center"
@@ -328,7 +331,7 @@ export function Testimonials() {
             ].map((uni, i) => (
               <motion.div
                 key={uni}
-                initial={{ opacity: 0, y: 10 }}
+                initial={mounted ? { opacity: 0, y: 10 } : false}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}

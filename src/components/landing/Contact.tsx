@@ -120,7 +120,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h4 className="font-semibold text-charcoal text-sm mb-1">Email</h4>
-                  <p className="text-sm text-muted-foreground">info@penaelit.co.id</p>
+                  <p className="text-sm text-muted-foreground">adibfauza07@gmail.com</p>
                 </div>
               </CardContent>
             </Card>
@@ -131,7 +131,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h4 className="font-semibold text-charcoal text-sm mb-1">WhatsApp</h4>
-                  <p className="text-sm text-muted-foreground">+62 812-3456-7890</p>
+                  <p className="text-sm text-muted-foreground">081770450775</p>
                 </div>
               </CardContent>
             </Card>
@@ -143,9 +143,9 @@ export function Contact() {
                 <div>
                   <h4 className="font-semibold text-charcoal text-sm mb-1">Lokasi</h4>
                   <p className="text-sm text-muted-foreground">
-                    Jakarta, Indonesia
+                    Kp. Sukarata, Cipaisan, Purwakarta,
                     <br />
-                    (Layanan Online 100%)
+                    Jawa Barat - 41113
                   </p>
                 </div>
               </CardContent>

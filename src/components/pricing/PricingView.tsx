@@ -116,7 +116,7 @@ export function PricingView() {
           >
             <p className="text-sm text-muted-foreground mb-4">Masih punya pertanyaan?</p>
             <a
-              href="https://wa.me/6281234567890?text=Halo%20Pena%20Elit%20Akademika%2C%20saya%20ingin%20bertanya."
+              href="https://wa.me/6281770450775?text=Halo%20Pena%20Elit%20Akademika%2C%20saya%20ingin%20bertanya."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-teal-gradient text-white text-sm font-semibold shadow-lg shadow-teal/20 hover:shadow-xl hover:shadow-teal/30 transition-all duration-300 hover:scale-[1.02] shimmer-btn"

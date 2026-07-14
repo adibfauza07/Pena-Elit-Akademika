@@ -3,6 +3,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
+import { useMotionMounted } from '@/lib/motion-context';
 import { ArrowRight, Clock, BookOpen, Diamond } from 'lucide-react';
 import { useAppStore } from '@/store/app-store';
 
@@ -70,6 +71,7 @@ const articles: Article[] = [
 ];
 
 export function BlogSection() {
+  const mounted = useMotionMounted();
   const { setView, setSelectedArticleId } = useAppStore();
 
   const handleArticleClick = (id: number) => {
@@ -98,7 +100,7 @@ export function BlogSection() {
         {/* Section Header */}
         <div className="text-center mb-14 lg:mb-16">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={mounted ? { opacity: 0, y: 20 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
@@ -110,7 +112,7 @@ export function BlogSection() {
             </div>
           </motion.div>
           <motion.h2
-            initial={{ opacity: 0, y: 20 }}
+            initial={mounted ? { opacity: 0, y: 20 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
@@ -119,7 +121,7 @@ export function BlogSection() {
             Artikel & Tips Akademik
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 15 }}
+            initial={mounted ? { opacity: 0, y: 15 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -134,7 +136,7 @@ export function BlogSection() {
           {articles.map((article, i) => (
             <motion.div
               key={article.id}
-              initial={{ opacity: 0, y: 30 }}
+              initial={mounted ? { opacity: 0, y: 30 } : false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.15, duration: 0.6 }}
@@ -248,7 +250,7 @@ export function BlogSection() {
 
         {/* View All Button */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={mounted ? { opacity: 0, y: 20 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.4 }}

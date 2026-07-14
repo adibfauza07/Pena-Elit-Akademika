@@ -38,8 +38,8 @@ Pena Elit Akademika adalah layanan akademik premium yang membantu mahasiswa Indo
 3. **Paket Skripsi Lengkap** (Rp 4.500.000) — Semua fitur Paket Proposal + Bimbingan Bab 1-5 (1-on-1), Olah Data (SPSS/AMOS/SmartPLS/NVivo), Proofreading & Editing Profesional, Simulasi Sidang (2x Sesi), Revisi Unlimited hingga ACC Dosen, Prioritas Respon 24 Jam, Sertifikat Konsultasi
 
 ## Informasi Kontak
-- Email: info@penaelit.com
-- Phone/WA: 0812-3456-7890
+- Email: adibfauza07@gmail.com
+- Phone/WA: 081770450775
 - Instagram: @penaelitakademika
 
 ## FAQ

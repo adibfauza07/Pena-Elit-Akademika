@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/s
 import { Menu, X, LogIn, UserCircle, LayoutDashboard, LogOut, Sun, Moon } from 'lucide-react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { useMotionMounted } from '@/lib/motion-context';
 import { NotificationCenter } from './NotificationCenter';
 import { useTheme } from 'next-themes';
 
@@ -25,6 +26,7 @@ const NAV_ITEMS: { label: string; view: AppView }[] = [
 export function Header() {
   const { currentView, setView, user, setUser, isMobileMenuOpen, setMobileMenuOpen } = useAppStore();
   const { theme, setTheme } = useTheme();
+  const motionMounted = useMotionMounted();
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -126,7 +128,7 @@ export function Header() {
               >
                 <motion.div
                   key={theme}
-                  initial={{ rotate: -90, opacity: 0, scale: 0.5 }}
+                  initial={motionMounted ? { rotate: -90, opacity: 0, scale: 0.5 } : false}
                   animate={{ rotate: 0, opacity: 1, scale: 1 }}
                   transition={{ duration: 0.3, type: 'spring', stiffness: 200 }}
                 >
@@ -202,7 +204,7 @@ export function Header() {
                     return (
                       <motion.button
                         key={item.view}
-                        initial={{ opacity: 0, x: 30, filter: 'blur(4px)' }}
+                        initial={motionMounted ? { opacity: 0, x: 30, filter: 'blur(4px)' } : false}
                         animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                         transition={{ delay: 0.08 + i * 0.05, duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
                         onClick={() => handleNav(item.view)}
@@ -220,7 +222,7 @@ export function Header() {
                   })}
                   {user && (
                     <motion.button
-                      initial={{ opacity: 0, x: 30, filter: 'blur(4px)' }}
+                      initial={motionMounted ? { opacity: 0, x: 30, filter: 'blur(4px)' } : false}
                       animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                       transition={{ delay: 0.08 + NAV_ITEMS.length * 0.05, duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
                       onClick={() => handleNav(user.role === 'admin' ? 'admin-dashboard' : 'user-dashboard')}

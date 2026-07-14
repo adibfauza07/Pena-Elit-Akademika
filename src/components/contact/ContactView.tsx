@@ -113,9 +113,9 @@ export function ContactView() {
                     Informasi Kontak
                   </h3>
                   {[
-                    { icon: Mail, label: 'Email', value: 'info@penaelit.co.id' },
-                    { icon: Phone, label: 'WhatsApp', value: '+62 812-3456-7890' },
-                    { icon: MapPin, label: 'Alamat', value: 'Jakarta Selatan, DKI Jakarta, Indonesia' },
+                    { icon: Mail, label: 'Email', value: 'adibfauza07@gmail.com' },
+                    { icon: Phone, label: 'WhatsApp', value: '081770450775' },
+                    { icon: MapPin, label: 'Alamat', value: 'Kp. Sukarata, Cipaisan, Purwakarta, Jawa Barat - 41113' },
                     { icon: Clock, label: 'Jam Operasional', value: 'Senin - Sabtu, 08:00 - 21:00 WIB' },
                   ].map((c) => (
                     <div key={c.label} className="flex items-start gap-3 bg-white/[0.06] rounded-xl p-3 hover:bg-white/[0.12] transition-colors">
@@ -158,7 +158,7 @@ export function ContactView() {
                     <div className="relative z-10 flex flex-col items-center">
                       <div className="w-5 h-5 rounded-full bg-teal relative pulse-pin shadow-lg shadow-teal/30" />
                       <div className="w-2 h-2 rounded-full bg-teal-dark mt-1" />
-                      <span className="text-[10px] text-teal font-medium mt-1.5 tracking-wide">Jakarta Selatan</span>
+                      <span className="text-[10px] text-teal font-medium mt-1.5 tracking-wide">Purwakarta, Jawa Barat</span>
                     </div>
                   </div>
                 </CardContent>

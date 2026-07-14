@@ -83,7 +83,7 @@ const sections = [
     title: 'Hukum yang Berlaku',
     content: [
       'Syarat dan Ketentuan ini diatur dan ditafsirkan sesuai dengan hukum Negara Republik Indonesia. Setiap perselisihan yang timbul dari atau terkait dengan Syarat dan Ketentuan ini akan diselesaikan melalui musyawarah untuk mufakat terlebih dahulu.',
-      'Apabila musyawarah tidak menghasilkan kesepakatan dalam waktu 30 hari kalender, kedua belah pihak sepakat untuk menyelesaikan perselisihan melalui Pengadilan Negeri Jakarta Selatan. Para pengguna tetap memiliki hak untuk mengajukan penyelesaian sengketa melalui lembaga penyelesaian sengketa alternatif yang diakui oleh pemerintah Republik Indonesia.',
+      'Apabila musyawarah tidak menghasilkan kesepakatan dalam waktu 30 hari kalender, kedua belah pihak sepakat untuk menyelesaikan perselisihan melalui Pengadilan Negeri Purwakarta. Para pengguna tetap memiliki hak untuk mengajukan penyelesaian sengketa melalui lembaga penyelesaian sengketa alternatif yang diakui oleh pemerintah Republik Indonesia.',
       'Ketentuan dalam Syarat dan Ketentuan ini yang dinyatakan tidak sah oleh pengadilan yang berwenang tidak akan mempengaruhi keabsahan dari ketentuan lainnya, yang akan tetap berlaku dan dapat dilaksanakan secara penuh.',
     ],
   },
@@ -92,7 +92,7 @@ const sections = [
     title: 'Hubungi Kami',
     content: [
       'Jika Anda memiliki pertanyaan, saran, atau keluhan terkait Syarat dan Ketentuan ini, silakan hubungi kami melalui informasi kontak berikut:',
-      'Tim Layanan Pelanggan — Pena Elit Akademika\nEmail: support@penaelit.co.id\nTelepon: +62 812-3456-7890\nWhatsApp: +62 812-3456-7890\nAlamat: Jakarta Selatan, Indonesia',
+      'Tim Layanan Pelanggan — Pena Elit Akademika\nEmail: adibfauza07@gmail.com\nTelepon: 081770450775\nWhatsApp: 081770450775\nAlamat: Kp. Sukarata, Cipaisan, Purwakarta, Jawa Barat - 41113',
       'Kami berkomitmen untuk merespons setiap pertanyaan dan permintaan Anda dalam waktu 1x24 jam pada hari kerja. Kami menghargai umpan balik dari pengguna dan akan terus berupaya meningkatkan kualitas layanan kami.',
     ],
   },
