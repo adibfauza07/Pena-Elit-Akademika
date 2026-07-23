@@ -1,6 +1,82 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ============================================================
+# PENA ELIT AKADEMIKA - .gitignore
+# Melindungi file rahasia agar tidak terpublish ke GitHub publik
+# ============================================================
 
-# dependencies
+# ============================================================
+# 🔒 RAHASIA - API Keys, Credentials & Sensitive Data
+# ============================================================
+# Environment variables (berisi API keys, database URLs, secrets)
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Database files (berisi data pengguna, pesanan, dll)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/db/*.db
+
+# Certificate & Key files
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.cer
+
+# Payment gateway credentials / config
+# payment-config.json
+# midtrans-config.json
+
+# Auth / Session secrets
+auth.json
+session.json
+credentials.json
+token.json
+
+# ============================================================
+# 🚫 NEXT.JS & BUILD ARTIFACTS
+# ============================================================
+/.next/
+/out/
+/build
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# ============================================================
+# 📁 DEVELOPMENT TOOLING (Internal only, JANGAN di-push)
+# ============================================================
+# QA screenshots, debug logs, dan tool result files
+/tool-results/
+
+# User upload files (screenshot verifikasi, dll)
+/upload/
+
+# Generated output files (PDF, HTML panduan)
+/output/
+
+# Agent development context files
+/agent-ctx/
+
+# Internal worklog dan progress tracking
+/worklog.md
+
+# Download artifacts
+/download/
+
+# Mini services (internal)
+/mini-services/
+
+# Examples (untuk development reference)
+/examples/
+
+# ============================================================
+# 🛠️ DEPENDENCIES
+# ============================================================
 node_modules
 /.pnp
 .pnp.*
@@ -10,45 +86,94 @@ node_modules
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# ============================================================
+# 🧪 TESTING
+# ============================================================
 /coverage
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+__tests__/
 
-# next.js
-/.next/
-/out/
+# ============================================================
+# 🖥️ IDE & EDITOR
+# ============================================================
+.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-workspace
+*.sublime-project
 
-# production
-/build
-
-# misc
+# ============================================================
+# 💻 OS SYSTEM FILES
+# ============================================================
 .DS_Store
-*.pem
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
-# debug
+# ============================================================
+# 🐛 DEBUG & LOG FILES
+# ============================================================
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-local-*
-.claude
-.z-ai-config
-*.log
+debug.log
 dev.log
 dev.out.log
+server.log
+bun.out.log
+
+# ============================================================
+# ☁️ CLOUD & DEPLOYMENT
+# ============================================================
+.vercel
+.netlify
+.turbo
+.firebase/
+
+# ============================================================
+# 🔧 AI TOOLING & SKILLS (Internal)
+# ============================================================
+/skills/
+.claude
+.z-ai-config
+--full-page
+
+# ============================================================
+# 📦 MISCELLANEOUS
+# ============================================================
+# Temp files
+*.tmp
+*.temp
+*.bak
+*.cache
+
+# Lock files (opsional - uncomment jika tidak ingin push)
+# bun.lock
+# package-lock.json
+# yarn.lock
+
+# Test / prompt directories
 test
 prompt
 
-server.log
-# Skills directory
-/skills/
+# Local development references
+local-*
